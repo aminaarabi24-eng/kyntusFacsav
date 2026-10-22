@@ -49,10 +49,14 @@ class FactureController extends Controller
         // =========================================================
 
         $request->validate([
-            'excel_file'  => 'required|file|max:51200',
-            'sav_mc_file' => 'nullable|file|max:51200',
-            'third_file'  => 'nullable|file|max:51200',
+            'excel_file'   => 'required|file|max:102400',
+            'sav_mc_file'  => 'nullable|file|max:102400',
+            'third_file'   => 'nullable|file|max:102400',
+            'facture_mode' => 'nullable|in:kyntus,tisseo',
         ]);
+
+        // Mode de facture choisi ('kyntus' ou 'tisseo')
+        $factureMode = $request->input('facture_mode', 'kyntus');
 
         foreach (['excel_file', 'sav_mc_file', 'third_file'] as $field) {
             if (
@@ -92,7 +96,7 @@ class FactureController extends Controller
             ? $this->readFirstSheet($request->file('sav_mc_file'))
             : [];
 
-                $savMap = [];
+        $savMap = [];
 
         if (!empty($savRows)) {
 
@@ -101,6 +105,7 @@ class FactureController extends Controller
                 $savRows[0]
             );
 
+            // Dans ce fichier, chaque occurrence d'Intervention compte une fois.
             $colSavIdRdv = array_search(
                 'Intervention',
                 $savHeader,
@@ -108,12 +113,7 @@ class FactureController extends Controller
             );
 
             if ($colSavIdRdv !== false) {
-
-                // SAV MC = nombre de fois où l'EPS apparaît dans ce fichier
-                foreach (
-                    array_slice($savRows, 1) as $savRow
-                ) {
-
+                foreach (array_slice($savRows, 1) as $savRow) {
                     $id = isset($savRow[$colSavIdRdv])
                         ? trim((string) $savRow[$colSavIdRdv])
                         : '';
@@ -126,6 +126,7 @@ class FactureController extends Controller
                 }
             }
         }
+
         // =========================================================
         // 4. LECTURE DU 3ÈME FICHIER (PBO)
         // =========================================================
@@ -182,7 +183,7 @@ class FactureController extends Controller
             }
         }
 
-        // Libérer la mémoire (plus utiles après construction des maps)
+        // Libérer la mémoire
         unset($savRows, $thirdRows);
 
         // =========================================================
@@ -318,15 +319,15 @@ class FactureController extends Controller
         // 9. NOUVEAUX INDEX
         // =========================================================
 
-        $colInstallation  = array_search('INSTALLATION', $header, true);
-        $colDeplacement   = array_search('DEPLACEMENT', $header, true);
-        $colCodeResultat  = array_search('CODE_RESULTAT', $header, true);
-        $colTotal         = array_search('TOTAL', $header, true);
-        $colIdRdv         = array_search('CODE_INTER', $header, true);
+        $colInstallation   = array_search('INSTALLATION', $header, true);
+        $colDeplacement    = array_search('DEPLACEMENT', $header, true);
+        $colCodeResultat   = array_search('CODE_RESULTAT', $header, true);
+        $colTotal          = array_search('TOTAL', $header, true);
+        $colIdRdv          = array_search('CODE_INTER', $header, true);
         $colCodePartenaire = array_search('CODE_PARTENAIRE', $header, true);
-        $colNonFacturable = array_search('Non Facturable', $header, true);
-        $colSavMc         = array_search('SAV MC', $header, true);
-        $colPbo           = array_search('PBO_PHOTO_NACELLE', $header, true);
+        $colNonFacturable  = array_search('Non Facturable', $header, true);
+        $colSavMc          = array_search('SAV MC', $header, true);
+        $colPbo            = array_search('PBO_PHOTO_NACELLE', $header, true);
 
         // =========================================================
         // 10. SUPPRESSION DES LIGNES SANS CODE_INTER
@@ -405,9 +406,7 @@ class FactureController extends Controller
                 continue;
             }
 
-            $codeResultat = isset($row[$colCodeResultat])
-                ? trim((string) $row[$colCodeResultat])
-                : '';
+            $codeResultat = isset($row[$colCodeResultat]) ? trim((string) $row[$colCodeResultat]) : '';
 
             if (
                 (float) $row[$colInstallation] > 68 &&
@@ -428,9 +427,7 @@ class FactureController extends Controller
                 continue;
             }
 
-            $codeResultat = isset($row[$colCodeResultat])
-                ? trim((string) $row[$colCodeResultat])
-                : '';
+            $codeResultat = isset($row[$colCodeResultat]) ? trim((string) $row[$colCodeResultat]) : '';
 
             if (in_array($codeResultat, $nonFacturableCodes, true)) {
                 $row[$colNonFacturable] = $codeResultat;
@@ -449,17 +446,12 @@ class FactureController extends Controller
                 continue;
             }
 
-            // On vérifie INSTALLATION et DEPLACEMENT,
-            // et non plus TOTAL.
             if (
                 $row[$colNonFacturable] === '#N/A' &&
                 (float) $row[$colInstallation] == 0 &&
                 (float) $row[$colDeplacement] == 0
             ) {
                 $row[$colInstallation] = 68;
-
-         
-                
             }
         }
         unset($row);
@@ -468,7 +460,6 @@ class FactureController extends Controller
         // 16. RÈGLE 5
         // =========================================================
 
-        // Colonnes de prix à remettre à 0 pour les lignes non facturables
         $zeroColumns = [];
 
         foreach ([
@@ -518,25 +509,24 @@ class FactureController extends Controller
         // 17. RET4a
         // =========================================================
 
+       $colSupport = array_search('SUPPORT', array_map('strtoupper', $header), true);
+
         foreach ($primaryRows as $index => &$row) {
             if ($index === 0) {
                 continue;
             }
 
-            $codeResultat = isset($row[$colCodeResultat])
-                ? trim((string) $row[$colCodeResultat])
-                : '';
+            $codeResultat = isset($row[$colCodeResultat]) ? strtoupper(trim((string) $row[$colCodeResultat])) : '';
 
-            if ($codeResultat === 'RET4a') {
-                if (
-                    is_numeric($row[$colDeplacement]) &&
-                    (float) $row[$colDeplacement] == 30
-                ) {
+            if ($codeResultat === 'RET4A') {
+                // Remet SUPPORT à 0 pour toute ligne RET4a
+                if ($colSupport !== false) {
+                    $row[$colSupport] = 0;
+                }
+
+                if (is_numeric($row[$colDeplacement]) && (float) $row[$colDeplacement] == 30) {
                     $row[$colInstallation] = 0;
-                } elseif (
-                    is_numeric($row[$colDeplacement]) &&
-                    (float) $row[$colDeplacement] == 0
-                ) {
+                } elseif (is_numeric($row[$colDeplacement]) && (float) $row[$colDeplacement] == 0) {
                     $row[$colInstallation] = 0;
                     $row[$colDeplacement]  = 49;
                 }
@@ -553,30 +543,19 @@ class FactureController extends Controller
                 continue;
             }
 
-            $idRdv = isset($row[$colIdRdv])
-                ? trim((string) $row[$colIdRdv])
-                : '';
+            $idRdv = isset($row[$colIdRdv]) ? trim((string) $row[$colIdRdv]) : '';
 
             // SAV MC
             if ($idRdv !== '' && array_key_exists($idRdv, $savMap)) {
                 $savValue = $savMap[$idRdv];
-
-                $row[$colSavMc] =
-                    ($savValue === null || trim((string) $savValue) === '')
-                        ? '#N/A'
-                        : $savValue;
+                $row[$colSavMc] = ($savValue === null || trim((string) $savValue) === '') ? '#N/A' : $savValue;
             } else {
                 $row[$colSavMc] = '#N/A';
             }
 
             // PBO
-            if ($idRdv !== '' && array_key_exists($idRdv, $thirdMap)) {
-                $pboValue = $thirdMap[$idRdv];
-
-                $row[$colPbo] =
-                    ($pboValue === null || trim((string) $pboValue) === '')
-                        ? '#N/A'
-                        : $pboValue;
+            if ($idRdv !== '' && array_key_exists($idRdv,$thirdMap)) {
+                $pboValue =$thirdMap[$idRdv];$row[$colPbo] = ($pboValue === null || trim((string) $pboValue) === '') ? '#N/A' : $pboValue;
             } else {
                 $row[$colPbo] = '#N/A';
             }
@@ -592,34 +571,33 @@ class FactureController extends Controller
                 continue;
             }
 
-            $codePartenaire =
-                ($colCodePartenaire !== false && isset($row[$colCodePartenaire]))
-                    ? strtoupper(trim((string) $row[$colCodePartenaire]))
-                    : '';
+            $codePartenaire = ($colCodePartenaire !== false && isset($row[$colCodePartenaire]))
+                ? strtoupper(trim((string) $row[$colCodePartenaire]))
+                : '';
 
             if (str_contains($codePartenaire, 'IMC')) {
-
-                // Toutes les lignes IMC : DEPLACEMENT = 0
                 $row[$colDeplacement] = 0;
 
                 if ($row[$colSavMc] === '#N/A') {
                     $row[$colSavMc] = 0;
                 }
 
-                if (is_numeric($row[$colSavMc])) {
-                    $sav = (float) $row[$colSavMc];
+                if (is_numeric($row[$colSavMc])) {$sav = (float) $row[$colSavMc];
 
-                    if ($sav >= 0 && $sav <= 1) {
+                    if ($sav >= 0 &&$sav <= 1) {
                         $row[$colInstallation] = 68;
-                    } elseif ($sav >= 2 && $sav <= 3) {
+                    } elseif ($sav >= 2 &&$sav <= 3) {
                         $row[$colInstallation] = 110;
-                    } elseif ($sav >= 4 && $sav <= 9) {
+                    } elseif ($sav >= 4 &&$sav <= 9) {
                         $row[$colInstallation] = 180;
-                    } elseif ($sav >= 10 && $sav < 32) {
+                    } elseif ($sav >= 10 &&$sav < 33) {
                         $row[$colInstallation] = 220;
-                    } elseif ($sav >= 32 && $sav <= 64) {
+                    } elseif ($sav >= 33 &&$sav <= 64) {
                         $row[$colInstallation] = 580;
+                    }elseif ($sav >= 65 &&$sav <= 128) {
+                        $row[$colInstallation] = 840;
                     }
+
                 }
             }
         }
@@ -634,18 +612,10 @@ class FactureController extends Controller
                 continue;
             }
 
-            $pbo = isset($row[$colPbo])
-                ? trim((string) $row[$colPbo])
-                : '';
+            $pbo = isset($row[$colPbo]) ? trim((string) $row[$colPbo]) : '';
 
-            if (
-                $pbo !== '' &&
-                strtoupper($pbo) !== '#N/A'
-            ) {
-                if (
-                    is_numeric($row[$colInstallation]) &&
-                    (float) $row[$colInstallation] == 68
-                ) {
+            if ($pbo !== '' && strtoupper($pbo) !== '#N/A') {
+                if (is_numeric($row[$colInstallation]) && (float) $row[$colInstallation] == 68) {
                     $row[$colInstallation] = 113;
                 }
             }
@@ -656,7 +626,6 @@ class FactureController extends Controller
         // 21. CONTRÔLE FINAL & TOTAL
         // =========================================================
 
-        // Colonnes dont la somme donne le TOTAL
         $sumColumns = [];
 
         foreach ([
@@ -670,163 +639,165 @@ class FactureController extends Controller
             'SUPPORT',
             'LOGISTIQUE',
             'DEPLACEMENT',
-        ] as $sumColName) {
-            $sumColIndex = array_search(
-                $sumColName,
-                $header,
-                true
-            );
+        ] as $sumColName) {$sumColIndex = array_search($sumColName,$header, true);
 
             if ($sumColIndex !== false) {
-                $sumColumns[] = $sumColIndex;
+                $sumColumns[] =$sumColIndex;
             }
         }
 
         $finalRows   = [];
-        $finalRows[] = $header;
+        $finalRows[] =$header;
 
-        foreach (array_slice($primaryRows, 1) as $row) {
-
-            while (count($row) < count($header)) {
-                $row[] = '';
+        foreach (array_slice($primaryRows, 1) as$row) {
+            while (count($row) < count($header)) {$row[] = '';
             }
 
-            if (count($row) > count($header)) {
-                $row = array_slice(
-                    $row,
-                    0,
-                    count($header)
-                );
+            if (count($row) > count($header)) {$row = array_slice($row, 0, count($header));
             }
 
-            $idRdv = isset($row[$colIdRdv])
-                ? trim((string) $row[$colIdRdv])
-                : '';
+            $idRdv = isset($row[$colIdRdv]) ? trim((string) $row[$colIdRdv]) : '';
 
             if ($idRdv === '') {
                 continue;
             }
 
-            if (
-                !isset($row[$colInstallation]) ||
-                trim((string) $row[$colInstallation]) === '' ||
-                !is_numeric($row[$colInstallation])
-            ) {
+            if (!isset($row[$colInstallation]) || trim((string) $row[$colInstallation]) === '' || !is_numeric($row[$colInstallation])) {
                 $row[$colInstallation] = 0;
             }
 
-            if (
-                !isset($row[$colDeplacement]) ||
-                trim((string) $row[$colDeplacement]) === '' ||
-                !is_numeric($row[$colDeplacement])
-            ) {
+            if (!isset($row[$colDeplacement]) || trim((string) $row[$colDeplacement]) === '' || !is_numeric($row[$colDeplacement])) {
                 $row[$colDeplacement] = 0;
             }
 
-            if (
-                !isset($row[$colSavMc]) ||
-                trim((string) $row[$colSavMc]) === ''
-            ) {
+            if (!isset($row[$colSavMc]) || trim((string) $row[$colSavMc]) === '') {
                 $row[$colSavMc] = '#N/A';
             }
 
-            if (
-                !isset($row[$colPbo]) ||
-                trim((string) $row[$colPbo]) === ''
-            ) {
+            if (!isset($row[$colPbo]) || trim((string) $row[$colPbo]) === '') {
                 $row[$colPbo] = '#N/A';
             }
 
-            if (
-                !isset($row[$colNonFacturable]) ||
-                trim((string) $row[$colNonFacturable]) === ''
-            ) {
+            if (!isset($row[$colNonFacturable]) || trim((string) $row[$colNonFacturable]) === '') {
                 $row[$colNonFacturable] = '#N/A';
             }
 
-            // Calcul du TOTAL = somme de toutes les colonnes de prix
+            // Calcul du TOTAL
             $totalLigne = 0;
 
-            foreach ($sumColumns as $sumColIndex) {
-                if (
-                    isset($row[$sumColIndex]) &&
-                    is_numeric($row[$sumColIndex])
-                ) {
-                    $totalLigne += (float) $row[$sumColIndex];
+            foreach ($sumColumns as$sumColIndex) {
+                if (isset($row[$sumColIndex]) && is_numeric($row[$sumColIndex])) {$totalLigne += (float) $row[$sumColIndex];
                 }
             }
 
-            $row[$colTotal] = $totalLigne;
+            $row[$colTotal] =$totalLigne;
 
-            $finalRows[] = $row;
+            $finalRows[] =$row;
         }
 
-        $primaryRows = $finalRows;
+        $primaryRows =$finalRows;
 
         // =========================================================
-        // 22. EXPORT EXCEL
+        // 22. EXPORT EXCEL : FACTURE Kyntus ou FACTURE Tisseo
         // =========================================================
 
-        $fileName =
-            'facture_complete_' .
-            date('Y-m-d_H-i-s') .
-            '.xlsx';
+        $timestamp  = date('Y-m-d_H-i-s');
+        $colSupport = array_search('SUPPORT',$header, true);
 
-        // Colonnes au format 0.00
-        // (INSTALLATION, DEPLACEMENT, TOTAL)
-        $numericCols = [
-            $colInstallation,
-            $colDeplacement,
-            $colTotal
-        ];
+        // Si le mode est Tisseo, appliquer la grille tarifaire Tisseo
+        if ($factureMode === 'tisseo') {
 
-        return response()->streamDownload(
-            function () use ($primaryRows, $numericCols) {
+            $tarifInstallation = [
+                0   => 0,
+                20  => 16.50,
+                68  => 92.93,
+                99  => 113.41,
+                110 => 110.40,
+                113 => 147.93,
+                180 => 180.00,
+                218 => 275.27,
+                220 => 352.00,
+                250 => 297.48,
+                580 => 759.00,
+                840 => 1089.00,
+            ];
 
-                $writer = new Writer();
-                $writer->openToFile('php://output');
+            $tarifSupport = [
+                75 => 85.80,
+                150 => 171.60,
+            ];
 
-                $numStyle = (new Style())
-                    ->setFormat('0.00');
+            $tarifDeplacement = [
+                30 => 53.90,
+                49 => 53.90,
+            ];
 
-                foreach ($primaryRows as $i => $row) {
-
-                    // Ligne d'en-tête
-                    if ($i === 0) {
-                        $writer->addRow(
-                            Row::fromValues($row)
-                        );
-                        continue;
-                    }
-
-                    $cells = [];
-
-                    foreach ($row as $k => $value) {
-                        $cells[] = in_array(
-                            $k,
-                            $numericCols,
-                            true
-                        )
-                            ? Cell::fromValue(
-                                $value,
-                                $numStyle
-                            )
-                            : Cell::fromValue($value);
-                    }
-
-                    $writer->addRow(
-                        new Row($cells)
-                    );
+            $convertir = function ($valeur, array$tarif) {
+                if (!is_numeric($valeur)) {
+                    return $valeur;
                 }
 
-                $writer->close();
+                $cle = (string) (float)$valeur;
+                return array_key_exists($cle, $tarif) ?$tarif[$cle] :$valeur;
+            };
 
-            },
-            $fileName,
-            [
-                'Content-Type' =>
-                    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            ]
-        );
+            foreach ($primaryRows as $index => &$row) {
+                if ($index === 0) {
+                    continue;
+                }
+
+                $row[$colInstallation] = $convertir($row[$colInstallation] ?? 0,$tarifInstallation);
+                $row[$colDeplacement]  = $convertir($row[$colDeplacement] ?? 0,$tarifDeplacement);
+
+                if ($colSupport !== false) {
+                    $row[$colSupport] = $convertir($row[$colSupport] ?? 0,$tarifSupport);
+                }
+
+                // Recalculer le TOTAL pour Tisseo
+                $totalLigne = 0;
+                foreach ($sumColumns as$sumColIndex) {
+                    if (isset($row[$sumColIndex]) && is_numeric($row[$sumColIndex])) {$totalLigne += (float) $row[$sumColIndex];
+                    }
+                }
+                $row[$colTotal] =$totalLigne;
+            }
+            unset($row);
+
+            $fileName = 'facture_Tisseo_' .$timestamp . '.xlsx';
+
+            $numericCols = [$colInstallation, $colDeplacement,$colTotal];
+            if ($colSupport !== false) {
+                $numericCols[] =$colSupport;
+            }
+            $numericCols = array_values(array_unique($numericCols));
+
+        } else {
+            // Facture Kyntus
+            $fileName = 'facture_Kyntus_' .$timestamp . '.xlsx';
+            $numericCols = [$colInstallation, $colDeplacement,$colTotal];
+        }
+
+        // Génération directe en téléchargement
+        return response()->streamDownload(function () use ($primaryRows, $numericCols) {$writer = new Writer();
+            $writer->openToFile('php://output');$numStyle = (new Style())->setFormat('0.00');
+
+            foreach ($primaryRows as $i =>$row) {
+                if ($i === 0) {
+                    $writer->addRow(Row::fromValues($row));
+                    continue;
+                }
+
+                $cells = [];
+                foreach ($row as$k => $value) {$cells[] = in_array($k,$numericCols, true)
+                        ? Cell::fromValue($value,$numStyle)
+                        : Cell::fromValue($value);
+                }
+                $writer->addRow(new Row($cells));
+            }
+
+            $writer->close();
+        }, $fileName, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
     }
 }
