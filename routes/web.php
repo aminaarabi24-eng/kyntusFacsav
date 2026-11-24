@@ -1,21 +1,148 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FactureController;
+use App\Http\Controllers\ArchiveController;
+use App\Http\Controllers\EpCheckController;
+use App\Http\Controllers\EpExportController;
+use App\Http\Controllers\EpEnrichController;
+use App\Http\Controllers\B2bController;
 use App\Http\Middleware\CheckAuth;
 
+// ==========================================
+// AUTHENTIFICATION
+// ==========================================
 
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::get('/login', [AuthController::class, 'showLogin'])
+    ->name('login');
+
+Route::post('/login', [AuthController::class, 'login'])
+    ->name('login.submit');
+
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->name('logout');
+
+
+// ==========================================
+// ROUTES PROTEGEES
+// ==========================================
 
 Route::middleware([CheckAuth::class])->group(function () {
 
+    // --------------------------------------
+    // PAGE D'ACCUEIL PRINCIPALE
+    // --------------------------------------
+
     Route::get('/', function () {
-        return view('welcome');
+        return view('home');
     })->name('home');
 
-    Route::post('/process-excel', [FactureController::class, 'processExcel'])->name('process.excel');
+
+    // --------------------------------------
+    // MODULE FACTURES SAV (ANCIENNE PAGE)
+    // --------------------------------------
+
+    Route::get('/factures', function () {
+        return view('welcome');
+    })->name('factures.index');
+
+    Route::post('/process-excel', [FactureController::class, 'processExcel'])
+        ->name('process.excel');
+
+
+    // --------------------------------------
+    // ARCHIVES DES FACTURES
+    // --------------------------------------
+
+    Route::get('/archive', [ArchiveController::class, 'index'])
+        ->name('archive.index');
+
+    Route::get('/archive/mensuelle', [ArchiveController::class, 'monthly'])
+        ->name('archive.monthly');
+
+    Route::get('/archive/mensuelle/{month}/{type}', [ArchiveController::class, 'monthlyDownload'])
+        ->name('archive.monthly.download');
+
+    Route::get('/archive/{facture}/download', [ArchiveController::class, 'download'])
+        ->name('archive.download');
+
+    Route::delete('/archive/{facture}', [ArchiveController::class, 'destroy'])
+        ->name('archive.destroy');
+
+
+    // --------------------------------------
+    // VERIFICATION DES EP
+    // --------------------------------------
+
+    Route::get('/verification-eps', [EpCheckController::class, 'index'])
+        ->name('eps.check');
+
+    Route::post('/verification-eps', [EpCheckController::class, 'check'])
+        ->name('eps.check.run');
+
+    Route::post('/verification-eps/generate', [EpCheckController::class, 'generate'])
+        ->name('eps.check.generate');
+
+    Route::post('/verification-eps/export', [EpCheckController::class, 'export'])
+        ->name('eps.check.export');
+
+
+    // --------------------------------------
+    // VERIFICATION EP A PARTIR D'UN EXPORT
+    // --------------------------------------
+
+    Route::get('/verification-eps-export', [EpExportController::class, 'index'])
+        ->name('eps.export');
+
+    Route::post('/verification-eps-export', [EpExportController::class, 'check'])
+        ->name('eps.export.run');
+
+    Route::post('/verification-eps-export/generate', [EpExportController::class, 'generate'])
+        ->name('eps.export.generate');
+
+    Route::post('/verification-eps-export/download', [EpExportController::class, 'export'])
+        ->name('eps.export.download');
+
+
+    // --------------------------------------
+    // COMPLETION CONTESTATION
+    // --------------------------------------
+
+    Route::get('/completion-contestation', [EpEnrichController::class, 'index'])
+        ->name('eps.enrich');
+
+    Route::post('/completion-contestation', [EpEnrichController::class, 'run'])
+        ->name('eps.enrich.run');
+
+    Route::post('/completion-contestation/download', [EpEnrichController::class, 'download'])
+        ->name('eps.enrich.download');
+
+
+    // --------------------------------------
+    // MODULE FACTURATION B2B
+    // --------------------------------------
+
+    Route::get('/b2b', [B2bController::class, 'index'])
+        ->name('b2b.index');
+
+    Route::post('/b2b', [B2bController::class, 'store'])
+        ->name('b2b.store');
+
+    Route::get('/b2b/{batch}', [B2bController::class, 'show'])
+        ->name('b2b.show');
+
+    Route::post('/b2b/{batch}/metrage', [B2bController::class, 'saveMetrage'])
+        ->name('b2b.metrage');
+
+    Route::delete('/b2b/{batch}', [B2bController::class, 'destroy'])
+        ->name('b2b.destroy');
+
+    Route::post('/b2b/{batch}/facture', [B2bController::class, 'generate'])
+        ->name('b2b.facture');
+
+    Route::get('/b2b/{batch}/facture/download', [B2bController::class, 'download'])
+        ->name('b2b.download');
 
 });

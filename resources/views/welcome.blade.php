@@ -258,6 +258,46 @@
             box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
         }
 
+
+        .btn-nav {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            border-radius: 50px;
+            border: 1px solid var(--line-strong);
+            background: #ffffff;
+            color: var(--blue-700);
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+
+        .btn-nav:hover {
+            background: var(--blue-50);
+            border-color: var(--blue-500);
+            color: var(--blue-800);
+        }
+
+        .nav-sep {
+            width: 1px;
+            height: 26px;
+            background: var(--line-strong);
+        }
+
+        .btn-nav.b2b {
+            background: #eef2ff;
+            border-color: rgba(67, 56, 202, 0.35);
+            color: #4338ca;
+        }
+
+        .btn-nav.b2b:hover {
+            background: #4338ca;
+            border-color: #4338ca;
+            color: #ffffff;
+        }
+
         .btn-logout {
             background: rgba(239, 68, 68, 0.07);
             border: 1px solid rgba(239, 68, 68, 0.35);
@@ -1193,7 +1233,8 @@
                 font-size: 14px;
             }
 
-            .nav-pill {
+            .nav-pill,
+            .nav-sep {
                 display: none;
             }
 
@@ -1263,6 +1304,34 @@
                     <span class="dot"></span>
                     Session active
                 </span>
+               
+               <a href="{{ route('home') }}" class="btn-nav">
+                  <i class="fa-solid fa-house"></i>
+                    Accueil
+                </a>
+
+                <a href="{{ route('archive.index') }}" class="btn-nav">
+                    <i class="fa-solid fa-box-archive"></i>
+                    Archive
+                </a>
+
+                <a href="{{ route('eps.check') }}" class="btn-nav">
+                    <i class="fa-solid fa-magnifying-glass-dollar"></i>
+                    Vérification EP
+                </a>
+
+                <a href="{{ route('eps.export') }}" class="btn-nav">
+                    <i class="fa-solid fa-file-import"></i>
+                    Vérification (Export)
+                </a>
+
+                <a href="{{ route('eps.enrich') }}" class="btn-nav">
+                    <i class="fa-solid fa-table-list"></i> Complétion Contestation
+                </a>
+
+                <span class="nav-sep"></span>
+
+                
 
                 <form action="{{ route('logout') }}" method="POST" class="d-inline m-0">
                     @csrf
@@ -1675,7 +1744,7 @@
                     response.headers.get('Content-Disposition');
 
 
-                let fileName = 'facture_complete.xlsx';
+                let fileName = 'facture.xlsx';
 
 
                 if (contentDisposition) {
@@ -1711,7 +1780,11 @@
                    ✅ AFFICHER LE TOAST DE SUCCÈS
                 ========================================= */
 
-                showSuccessToast('Fichier traité avec succès — Téléchargement lancé !');
+                if (response.headers.get('X-Archived') === '0') {
+                    showSuccessToast('Téléchargement lancé — mais la facture n\'a PAS été archivée (voir storage/logs/laravel.log)');
+                } else {
+                    showSuccessToast('Fichier traité avec succès — Téléchargement lancé et facture archivée !');
+                }
 
 
             } catch (error) {

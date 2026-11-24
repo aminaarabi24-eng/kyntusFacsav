@@ -14,404 +14,420 @@
         rel="stylesheet"
     >
 
-    <!-- FontAwesome Icons -->
+    <!-- Bootstrap Icons -->
     <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
         rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     >
 
     <style>
 
-        /* =====================================================
-           PALETTE : fond blanc + accents bleus
-        ===================================================== */
-
         :root {
-            --blue-900: #0b2a6f;
-            --blue-800: #0a3d91;
-            --blue-700: #0b4fb3;
-            --blue-600: #0d63d6;
-            --blue-500: #1a7af0;
-            --blue-400: #3b95ff;
-            --blue-300: #7cb8ff;
-            --blue-100: #e4efff;
+            --blue-900: #0b3d91;
+            --blue-700: #1250c4;
+            --blue-600: #1a63d8;
+            --blue-500: #2f7cf0;
+            --blue-100: #e3eeff;
             --blue-50:  #f2f7ff;
-
-            --ink-900: #0f1f3d;
-            --ink-700: #34466b;
-            --ink-500: #5a6b8f;
-            --ink-400: #66779a;
-
-            --line:        rgba(13, 99, 214, 0.16);
-            --line-strong: rgba(13, 99, 214, 0.42);
+            --text:     #1e293b;
+            --muted:    #64748b;
+            --border:   #dbe5f3;
         }
 
         * {
             box-sizing: border-box;
-        }
-
-        [hidden] {
-            display: none !important;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        html, body {
-            min-height: 100vh;
-            background: #ffffff;
-            color: var(--ink-900);
-            font-family: 'Inter', 'Segoe UI', -apple-system, Tahoma, sans-serif;
-            position: relative;
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
+            margin: 0;
+            padding: 0;
         }
 
 
         /* =====================================================
-           FOND ANIMÉ
+           BACKGROUND CLAIR (même thème que le Tableau de Bord)
         ===================================================== */
 
-        .aurora {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
+        body {
+            min-height: 100vh;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-family: "Segoe UI", -apple-system, Arial, sans-serif;
+
+            background:
+                radial-gradient(900px 500px at 0% 0%, #dbe9ff 0%, transparent 60%),
+                radial-gradient(800px 500px at 100% 100%, #e6f0ff 0%, transparent 60%),
+                #f7faff;
+
             overflow: hidden;
-            pointer-events: none;
+            position: relative;
         }
 
-        .aurora::before,
-        .aurora::after {
-            content: "";
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(110px);
-            opacity: 0.38;
-        }
 
-        .aurora::before {
-            width: 700px;
-            height: 700px;
-            background: radial-gradient(circle, #8cc0ff, transparent 70%);
-            top: -250px;
-            left: -250px;
-            animation: aurora1 18s ease-in-out infinite alternate;
-        }
-
-        .aurora::after {
-            width: 600px;
-            height: 600px;
-            background: radial-gradient(circle, #b9d8ff, transparent 70%);
-            bottom: -200px;
-            right: -200px;
-            animation: aurora2 22s ease-in-out infinite alternate;
-        }
-
-        @keyframes aurora1 {
-            0%   { transform: translate(0, 0) scale(1); }
-            50%  { transform: translate(200px, 150px) scale(1.2); }
-            100% { transform: translate(100px, 300px) scale(0.9); }
-        }
-
-        @keyframes aurora2 {
-            0%   { transform: translate(0, 0) scale(1); }
-            50%  { transform: translate(-180px, -120px) scale(1.15); }
-            100% { transform: translate(-80px, -250px) scale(0.95); }
-        }
+        /* GRILLE SUBTILE */
 
         .grid-overlay {
             position: fixed;
             inset: 0;
-            z-index: 1;
+            z-index: 0;
             pointer-events: none;
 
             background-image:
-                linear-gradient(rgba(13, 99, 214, 0.07) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(13, 99, 214, 0.07) 1px, transparent 1px);
+                linear-gradient(rgba(47, 124, 240, 0.07) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(47, 124, 240, 0.07) 1px, transparent 1px);
 
             background-size: 60px 60px;
 
-            mask-image: radial-gradient(circle at 50% 50%, black 30%, transparent 80%);
-            -webkit-mask-image: radial-gradient(circle at 50% 50%, black 30%, transparent 80%);
+            mask-image: radial-gradient(circle at 50% 50%, black 20%, transparent 85%);
+            -webkit-mask-image: radial-gradient(circle at 50% 50%, black 20%, transparent 85%);
         }
+
+
+        /* PETITS POINTS BLEUS */
 
         .background-circles {
             position: fixed;
             inset: 0;
             overflow: hidden;
-            z-index: 2;
+            z-index: 1;
             pointer-events: none;
         }
 
         .circle {
             position: absolute;
             border-radius: 50%;
-            background: var(--blue-400);
-            box-shadow:
-                0 0 10px rgba(59, 149, 255, 0.55),
-                0 0 22px rgba(59, 149, 255, 0.25);
+            background: #5aa0ff;
+            box-shadow: 0 0 10px rgba(47, 124, 240, 0.45);
             animation: floatCircle linear infinite;
         }
 
-        .circle:nth-child(1)  { width: 6px;  height: 6px;  left: 8%;  top: 20%; animation-duration: 12s; animation-delay: -3s;  }
+        .circle:nth-child(1)  { width: 7px;  height: 7px;  left: 8%;  top: 20%; animation-duration: 12s; animation-delay: -3s;  }
         .circle:nth-child(2)  { width: 4px;  height: 4px;  left: 18%; top: 75%; animation-duration: 17s; animation-delay: -8s;  }
-        .circle:nth-child(3)  { width: 8px;  height: 8px;  left: 28%; top: 15%; animation-duration: 20s; animation-delay: -10s; }
+        .circle:nth-child(3)  { width: 9px;  height: 9px;  left: 28%; top: 15%; animation-duration: 20s; animation-delay: -10s; }
         .circle:nth-child(4)  { width: 5px;  height: 5px;  left: 38%; top: 85%; animation-duration: 14s; animation-delay: -5s;  }
         .circle:nth-child(5)  { width: 6px;  height: 6px;  left: 48%; top: 10%; animation-duration: 18s; animation-delay: -7s;  }
         .circle:nth-child(6)  { width: 4px;  height: 4px;  left: 58%; top: 80%; animation-duration: 15s; animation-delay: -4s;  }
-        .circle:nth-child(7)  { width: 7px;  height: 7px;  left: 68%; top: 25%; animation-duration: 22s; animation-delay: -12s; }
+        .circle:nth-child(7)  { width: 8px;  height: 8px;  left: 68%; top: 25%; animation-duration: 22s; animation-delay: -12s; }
         .circle:nth-child(8)  { width: 5px;  height: 5px;  left: 78%; top: 70%; animation-duration: 16s; animation-delay: -6s;  }
-        .circle:nth-child(9)  { width: 9px;  height: 9px;  left: 88%; top: 15%; animation-duration: 19s; animation-delay: -9s;  }
+        .circle:nth-child(9)  { width: 10px; height: 10px; left: 88%; top: 15%; animation-duration: 19s; animation-delay: -9s;  }
         .circle:nth-child(10) { width: 4px;  height: 4px;  left: 93%; top: 85%; animation-duration: 13s; animation-delay: -2s;  }
+        .circle:nth-child(11) { width: 6px;  height: 6px;  left: 13%; top: 45%; animation-duration: 21s; animation-delay: -11s; }
+        .circle:nth-child(12) { width: 5px;  height: 5px;  left: 83%; top: 50%; animation-duration: 17s; animation-delay: -5s;  }
 
         @keyframes floatCircle {
-            0%   { transform: translate(0, 0) scale(1);            opacity: 0.2; }
-            25%  { transform: translate(60px, -80px) scale(1.3);   opacity: 0.7; }
-            50%  { transform: translate(-40px, -150px) scale(0.8); opacity: 0.35; }
-            75%  { transform: translate(90px, -60px) scale(1.2);   opacity: 0.6; }
-            100% { transform: translate(0, 0) scale(1);            opacity: 0.2; }
+            0%   { transform: translate(0, 0) scale(1);            opacity: 0.25; }
+            25%  { transform: translate(40px, -60px) scale(1.3);   opacity: 0.8;  }
+            50%  { transform: translate(-30px, -110px) scale(0.8); opacity: 0.4;  }
+            75%  { transform: translate(60px, -45px) scale(1.2);   opacity: 0.7;  }
+            100% { transform: translate(0, 0) scale(1);            opacity: 0.25; }
         }
 
 
-        
-.hero-icon {
-            position: relative;
-
-            width: 68px;
-            height: 68px;
-            margin: 0 auto 16px;
-
-            border-radius: 22px;
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            font-size: 28px;
-            color: #ffffff;
-
-            background: linear-gradient(135deg, var(--blue-700), var(--blue-400));
-
-            box-shadow:
-                0 14px 30px rgba(13, 99, 214, 0.35),
-                0 0 0 6px rgba(26, 122, 240, 0.10);
-        }
-
-        .hero-icon::after {
-            content: "";
-            position: absolute;
-            inset: -10px;
-            border-radius: 28px;
-            border: 1.5px solid rgba(26, 122, 240, 0.3);
-            animation: ring 3s ease-out infinite;
-        }
-
-        @keyframes ring {
-            0%   { transform: scale(0.92); opacity: 0.9; }
-            100% { transform: scale(1.25); opacity: 0; }
-        }
-
-        body {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px 16px;
-        }
+        /* =====================================================
+           CARTE DE CONNEXION
+        ===================================================== */
 
         .login-card {
             position: relative;
             z-index: 10;
+
             width: 100%;
             max-width: 460px;
-            padding: 42px 42px 30px;
+
+            padding: 44px 42px 30px;
+
             border-radius: 28px;
-            background: rgba(255, 255, 255, 0.94);
-            backdrop-filter: blur(24px) saturate(180%);
-            -webkit-backdrop-filter: blur(24px) saturate(180%);
-            border: 1px solid var(--line);
-            box-shadow: 0 30px 70px rgba(13, 79, 179, 0.16), 0 0 0 1px rgba(255,255,255,0.8) inset;
+
+            background: #ffffff;
+            border: 1px solid var(--border);
+
+            box-shadow:
+                0 25px 60px rgba(30, 80, 170, 0.12),
+                0 4px 12px rgba(30, 80, 170, 0.06);
+
+            animation: cardAppear 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+
             overflow: hidden;
-            animation: riseIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
 
+        /* Barre bleue en haut de la carte */
         .login-card::before {
             content: "";
             position: absolute;
-            top: 0; left: 0; right: 0;
+            top: 0;
+            left: 0;
+            right: 0;
             height: 4px;
-            background: linear-gradient(90deg, var(--blue-700), var(--blue-400), var(--blue-700));
-            background-size: 200% 100%;
-            animation: shimmer 6s linear infinite;
+            background: linear-gradient(90deg, var(--blue-700), var(--blue-500));
         }
 
-        @keyframes shimmer { from { background-position: 0% 0; } to { background-position: 200% 0; } }
-        @keyframes riseIn {
-            from { opacity: 0; transform: translateY(24px) scale(0.985); }
+        @keyframes cardAppear {
+            from { opacity: 0; transform: translateY(24px) scale(0.97); }
             to   { opacity: 1; transform: translateY(0) scale(1); }
         }
 
+
+        /* =====================================================
+           LOGO (carré bleu + halo)
+        ===================================================== */
+
+        .logo-halo {
+            width: 96px;
+            height: 96px;
+            margin: 0 auto 16px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 30px;
+            background: var(--blue-50);
+            border: 1px solid var(--blue-100);
+        }
+
+        .logo {
+            width: 68px;
+            height: 68px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 20px;
+
+            font-size: 30px;
+            color: #ffffff;
+
+            background: linear-gradient(135deg, var(--blue-700) 0%, var(--blue-500) 100%);
+
+            box-shadow: 0 10px 24px rgba(26, 99, 216, 0.35);
+        }
+
+
+        /* =====================================================
+           TITRE
+        ===================================================== */
+
         .login-title {
-            font-size: 24px;
+            font-size: 26px;
             font-weight: 800;
-            letter-spacing: -0.4px;
-            text-align: center;
+
+            color: var(--blue-900);
+
             margin-bottom: 8px;
-            background: linear-gradient(135deg, var(--blue-900), var(--blue-600));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            text-align: center;
+
+            letter-spacing: -0.3px;
         }
 
         .login-subtitle {
-            font-size: 13px;
-            color: var(--ink-500);
+            font-size: 13.5px;
+            color: var(--muted);
+            margin-bottom: 30px;
             text-align: center;
             line-height: 1.6;
-            margin-bottom: 26px;
         }
 
-        .secure-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 4px 12px;
-            margin-bottom: 6px;
-            border-radius: 50px;
-            background: var(--blue-50);
-            border: 1px solid var(--line);
-            color: var(--blue-700);
-            font-size: 11.5px;
-            font-weight: 600;
-        }
+
+        /* =====================================================
+           LABEL + INPUT
+        ===================================================== */
 
         .form-label {
-            color: var(--ink-700);
+            color: var(--blue-900);
             font-size: 13px;
             font-weight: 700;
             margin-bottom: 8px;
             display: block;
         }
 
-        .input-wrapper { position: relative; }
+        .input-wrapper {
+            position: relative;
+        }
 
         .input-icon {
             position: absolute;
             left: 16px;
             top: 50%;
             transform: translateY(-50%);
-            font-size: 15px;
-            color: var(--ink-400);
+            font-size: 16px;
+            color: var(--blue-600);
+            opacity: 0.75;
             z-index: 3;
             pointer-events: none;
-            transition: color 0.25s;
+            transition: 0.25s;
         }
-
-        .input-wrapper:focus-within .input-icon { color: var(--blue-600); }
 
         .form-control {
             height: 52px;
+
             border-radius: 14px;
-            border: 1.5px solid var(--line);
+            border: 1px solid var(--border);
+
             background: var(--blue-50);
+
             padding-left: 46px;
             padding-right: 46px;
+
             font-size: 14px;
-            color: var(--ink-900);
+            color: var(--text);
+
             transition: all 0.25s ease;
             outline: none;
         }
 
-        .form-control::placeholder { color: #8d9bb8; opacity: 1; }
+        .form-control::placeholder {
+            color: #94a3b8;
+            opacity: 1;
+        }
 
         .form-control:focus {
             border-color: var(--blue-500);
             background: #ffffff;
-            color: var(--ink-900);
-            box-shadow: 0 0 0 4px rgba(26, 122, 240, 0.16);
+            color: var(--text);
+            box-shadow: 0 0 0 4px rgba(47, 124, 240, 0.15);
         }
+
+        .input-wrapper:focus-within .input-icon {
+            opacity: 1;
+        }
+
+
+        /* AFFICHER / MASQUER MOT DE PASSE */
 
         .password-toggle {
             position: absolute;
             right: 12px;
             top: 50%;
             transform: translateY(-50%);
-            width: 32px;
-            height: 32px;
+
             border: none;
             background: transparent;
-            color: var(--ink-400);
-            border-radius: 8px;
             cursor: pointer;
+
+            font-size: 17px;
+            color: var(--muted);
+
+            padding: 4px 8px;
+            border-radius: 8px;
+
             z-index: 5;
             transition: 0.25s;
         }
 
-        .password-toggle:hover { color: var(--blue-600); background: var(--blue-100); }
+        .password-toggle:hover {
+            color: var(--blue-600);
+            background: var(--blue-100);
+        }
+
+
+        /* =====================================================
+           BOUTON (bleu foncé, arrondi)
+        ===================================================== */
 
         .login-button {
             height: 52px;
             width: 100%;
+
             border: none;
-            border-radius: 50px;
-            background: linear-gradient(135deg, var(--blue-700) 0%, var(--blue-500) 50%, var(--blue-400) 100%);
-            background-size: 200% 200%;
+            border-radius: 999px;
+
+            background: linear-gradient(135deg, #0b4bb8 0%, #1a63d8 60%, #2f7cf0 100%);
+
             color: #ffffff;
-            font-size: 14px;
+
+            font-size: 14.5px;
             font-weight: 700;
             letter-spacing: 0.3px;
-            box-shadow: 0 12px 26px rgba(13, 99, 214, 0.36), 0 0 0 1px rgba(255,255,255,0.25) inset;
+
+            box-shadow: 0 12px 26px rgba(26, 99, 216, 0.38);
+
             transition: all 0.3s ease;
             cursor: pointer;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .login-button::after {
-            content: "";
-            position: absolute;
-            top: 0; left: -100%;
-            width: 100%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
-            transition: 0.6s;
         }
 
         .login-button:hover {
             transform: translateY(-2px);
-            background-position: 100% 50%;
-            box-shadow: 0 18px 34px rgba(13, 99, 214, 0.46);
+            box-shadow: 0 16px 34px rgba(26, 99, 216, 0.5);
         }
 
-        .login-button:hover::after { left: 100%; }
-        .login-button:active { transform: translateY(0); }
+        .login-button:active {
+            transform: translateY(0);
+        }
+
+
+        /* =====================================================
+           FOOTER
+        ===================================================== */
 
         .footer {
             margin-top: 26px;
             padding-top: 18px;
+
             text-align: center;
-            font-size: 11px;
+
+            font-size: 12px;
             line-height: 1.7;
-            color: var(--ink-400);
-            border-top: 1px solid var(--line);
+
+            color: var(--muted);
+
+            border-top: 1px solid #e8eef8;
         }
 
-        .alert-modern {
+        .footer i {
+            color: var(--blue-600);
+            margin-right: 4px;
+        }
+
+
+        /* =====================================================
+           ALERTE
+        ===================================================== */
+
+        .alert {
             border-radius: 14px;
-            font-size: 12.5px;
+            font-size: 13px;
             padding: 12px 16px;
             margin-bottom: 20px;
-            border: 1px solid rgba(220, 38, 38, 0.3);
+
+            border: 1px solid #fecaca;
             background: #fef2f2;
             color: #b91c1c;
         }
 
-        @media (max-width: 550px) {
-            .login-card { padding: 32px 22px 24px; border-radius: 22px; }
-            .login-title { font-size: 21px; }
-        }
 
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after { animation: none !important; transition: none !important; }
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 550px) {
+
+            .login-card {
+                max-width: 92%;
+                padding: 34px 24px 24px;
+                border-radius: 22px;
+            }
+
+            .login-title {
+                font-size: 22px;
+            }
+
+            .logo-halo {
+                width: 84px;
+                height: 84px;
+            }
+
+            .logo {
+                width: 60px;
+                height: 60px;
+                font-size: 26px;
+            }
+
+            .form-control,
+            .login-button {
+                height: 50px;
+            }
+
         }
 
     </style>
@@ -421,55 +437,81 @@
 
 <body>
 
-    <div class="aurora"></div>
+    <!-- Grille -->
     <div class="grid-overlay"></div>
 
+    <!-- Points animés -->
     <div class="background-circles">
-        <span class="circle"></span><span class="circle"></span><span class="circle"></span>
-        <span class="circle"></span><span class="circle"></span><span class="circle"></span>
-        <span class="circle"></span><span class="circle"></span><span class="circle"></span>
+        <span class="circle"></span>
+        <span class="circle"></span>
+        <span class="circle"></span>
+        <span class="circle"></span>
+        <span class="circle"></span>
+        <span class="circle"></span>
+        <span class="circle"></span>
+        <span class="circle"></span>
+        <span class="circle"></span>
+        <span class="circle"></span>
+        <span class="circle"></span>
         <span class="circle"></span>
     </div>
 
 
+    <!-- =====================================================
+         LOGIN CARD
+    ===================================================== -->
+
     <div class="login-card">
 
+        <!-- Logo + Titre -->
         <div class="text-center">
 
-            <div class="hero-icon">
-                <i class="fa-solid fa-file-invoice-dollar"></i>
+            <div class="logo-halo">
+                <div class="logo">
+                    <i class="bi bi-receipt"></i>
+                </div>
             </div>
 
-            <h3 class="login-title">Gestion des Factures SAV</h3>
-
-            <span class="secure-pill">
-                <i class="fa-solid fa-lock"></i> Espace sécurisé
-            </span>
+            <h3 class="login-title">
+                Gestion des Factures SAV
+            </h3>
 
             <p class="login-subtitle">
+                Espace sécurisé<br>
                 Connectez-vous pour accéder au système
             </p>
 
         </div>
 
 
+        <!-- ERREUR -->
         @if(session('error'))
-            <div class="alert alert-modern alert-dismissible fade show" role="alert">
-                <i class="fa-solid fa-triangle-exclamation me-2"></i>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
                 {{ session('error') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close"
+                ></button>
             </div>
         @endif
 
 
+        <!-- FORMULAIRE -->
         <form action="{{ route('login.submit') }}" method="POST">
 
             @csrf
 
+            <!-- Nom utilisateur -->
             <div class="mb-3">
-                <label for="username" class="form-label">Nom d'utilisateur</label>
+
+                <label for="username" class="form-label">
+                    Nom d'utilisateur
+                </label>
 
                 <div class="input-wrapper">
+
                     <input
                         type="text"
                         name="username"
@@ -479,15 +521,23 @@
                         required
                         autofocus
                     >
-                    <i class="fa-solid fa-user input-icon"></i>
+
+                    <i class="bi bi-person input-icon"></i>
+
                 </div>
+
             </div>
 
 
+            <!-- Mot de passe -->
             <div class="mb-4">
-                <label for="password" class="form-label">Mot de passe / Code</label>
+
+                <label for="password" class="form-label">
+                    Mot de passe / Code
+                </label>
 
                 <div class="input-wrapper">
+
                     <input
                         type="password"
                         name="password"
@@ -496,7 +546,8 @@
                         placeholder="••••••••"
                         required
                     >
-                    <i class="fa-solid fa-lock input-icon"></i>
+
+                    <i class="bi bi-lock input-icon"></i>
 
                     <button
                         type="button"
@@ -504,25 +555,30 @@
                         onclick="togglePassword()"
                         aria-label="Afficher le mot de passe"
                     >
-                        <i class="fa-solid fa-eye" id="eye-icon"></i>
+                        <i class="bi bi-eye" id="toggleIcon"></i>
                     </button>
+
                 </div>
+
             </div>
 
 
+            <!-- Bouton -->
             <div class="d-grid">
+
                 <button type="submit" class="login-button">
-                    <i class="fa-solid fa-right-to-bracket me-2"></i>
-                    Se connecter
+                    <i class="bi bi-box-arrow-in-right"></i> &nbsp; Se connecter
                 </button>
+
             </div>
 
         </form>
 
 
+        <!-- Footer -->
         <div class="footer">
-            © 2026 Gestion des Factures SAV<br>
-            Tous droits réservés
+            <i class="bi bi-lock-fill"></i>Connexion sécurisée<br>
+            © 2026 Gestion des Factures SAV · Tous droits réservés
         </div>
 
     </div>
@@ -531,18 +587,19 @@
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
+
     <!-- Show / Hide password -->
     <script>
         function togglePassword() {
             const password = document.getElementById("password");
-            const icon = document.getElementById("eye-icon");
+            const icon = document.getElementById("toggleIcon");
 
             if (password.type === "password") {
                 password.type = "text";
-                icon.className = "fa-solid fa-eye-slash";
+                icon.className = "bi bi-eye-slash";
             } else {
                 password.type = "password";
-                icon.className = "fa-solid fa-eye";
+                icon.className = "bi bi-eye";
             }
         }
     </script>
