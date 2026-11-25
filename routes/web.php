@@ -11,6 +11,7 @@ use App\Http\Controllers\EpEnrichController;
 use App\Http\Controllers\B2bController;
 use App\Http\Middleware\CheckAuth;
 use App\Http\Middleware\AdminOnly;
+use App\Http\Controllers\ExportController;
 
 // ==========================================
 // AUTHENTIFICATION
@@ -175,5 +176,18 @@ Route::middleware([CheckAuth::class])->group(function () {
 
     Route::get('/b2b/{batch}/facture/download', [B2bController::class, 'download'])
         ->name('b2b.download');
+    Route::get('/exports', [ExportController::class, 'index'])
+    ->name('exports.index');
+
+    Route::get('/exports/{batch}', [ExportController::class, 'show'])
+    ->name('exports.show');
+
+    Route::get('/exports/{batch}/original', [ExportController::class, 'downloadOriginal'])
+    ->name('exports.original');
+
+    Route::middleware([AdminOnly::class])->group(function () {
+    Route::post('/exports/import', [ExportController::class, 'store'])
+        ->name('exports.store');
+});    
 
 });

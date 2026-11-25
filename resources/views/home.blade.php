@@ -153,7 +153,7 @@
             padding: 0 32px;
             display: flex;
             align-items: center;
-            justify-content: space-between; /* logo à gauche, bouton Admin à droite */
+            justify-content: space-between;
             gap: 16px;
         }
 
@@ -324,14 +324,6 @@
             to { background-position: 200% center; }
         }
 
-        .hero p {
-            color: var(--muted);
-            font-size: 14px;
-            line-height: 1.6;
-            max-width: 480px;
-            margin: 0 auto;
-        }
-
         /* ===================== MODULES ===================== */
         .modules {
             max-width: 1000px;
@@ -345,8 +337,8 @@
             display: flex;
             flex-direction: column;
             height: 100%;
-            min-height: 210px;
-            padding: 24px;
+            min-height: 220px; /* Un peu plus grand pour l'esthétique */
+            padding: 26px;
             text-decoration: none;
             color: var(--ink);
             background: var(--surface);
@@ -397,13 +389,13 @@
         .module-card:hover::after  { transform: scale(1.6); opacity: 1; }
 
         .module-icon {
-            width: 48px; height: 48px;
-            border-radius: 13px;
+            width: 52px; height: 52px;
+            border-radius: 14px;
             display: grid;
             place-items: center;
-            font-size: 20px;
+            font-size: 22px;
             color: #fff;
-            margin-bottom: 18px;
+            margin-bottom: 20px;
             background: linear-gradient(135deg, var(--navy), var(--blue));
             box-shadow: 0 10px 22px rgba(30, 99, 233, .30);
             transition: transform .35s ease, box-shadow .35s ease;
@@ -416,16 +408,16 @@
 
         .module-card h5 {
             font-family: 'Manrope', sans-serif;
-            font-size: 16px;
+            font-size: 17px;
             font-weight: 800;
             letter-spacing: -.2px;
-            margin: 0 0 6px;
+            margin: 0 0 8px;
             color: var(--navy);
         }
 
         .module-card p {
             color: var(--muted);
-            font-size: 13px;
+            font-size: 13.5px;
             line-height: 1.55;
             margin: 0;
             flex: 1;
@@ -434,15 +426,15 @@
         /* ===================== BOUTON FLÈCHE ===================== */
         .module-arrow {
             align-self: flex-end;
-            margin-top: 16px;
-            width: 34px;
-            height: 34px;
+            margin-top: 20px;
+            width: 36px;
+            height: 36px;
             display: grid;
             place-items: center;
             border-radius: 50%;
             color: #fff;
             background: linear-gradient(135deg, #0f1f3d 0%, #0a1f44 100%);
-            font-size: 12px;
+            font-size: 13px;
             transition: all .35s cubic-bezier(.2,.8,.2,1);
             box-shadow: 0 4px 12px rgba(10, 31, 68, .25);
             border: 1px solid rgba(255, 255, 255, .1);
@@ -479,7 +471,6 @@
 <body>
 
 @php
-    // L'utilisateur est-il administrateur ? (vérifie l'utilisateur connecté, avec repli sur la session)
     $isAdmin = (auth()->check() && (auth()->user()->role ?? null) === 'admin')
                || session('role') === 'admin';
 @endphp
@@ -504,7 +495,6 @@
             </span>
         </a>
 
-        {{-- Bouton Admin : visible uniquement pour les administrateurs --}}
         @if($isAdmin)
             <div class="nav-right">
                 <a href="{{ route('admin.users') }}" class="btn-admin">
@@ -528,7 +518,7 @@
 
 <!-- ====== MODULES ====== -->
 <div class="modules">
-    <div class="row g-3">
+    <div class="row g-4"> <!-- g-4 pour un espacement plus pro -->
 
         <div class="col-md-6 col-lg-4">
             <a href="{{ route('factures.index') }}" class="module-card">
@@ -584,10 +574,20 @@
             </a>
         </div>
 
+        <!-- Dernière carte bien intégrée -->
+        <div class="col-md-6 col-lg-4">
+            <a href="{{ route('exports.index') }}" class="module-card">
+                <div class="module-icon"><i class="fa-solid fa-file-excel"></i></div>
+                <h5>Exports RACC / SAV / PRESTA</h5>
+                <p>Import Excel/CSV, calcul des totaux et archives détaillées.</p>
+                <span class="module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+            </a>
+        </div>
+
     </div>
 </div>
 
-<!-- ====== BOUTON DÉCONNEXION FIXE BAS-DROITE ====== -->
+<!-- ====== BOUTON DÉCONNEXION ====== -->
 <div class="logout-fab">
     <form action="{{ route('logout') }}" method="POST">
         @csrf

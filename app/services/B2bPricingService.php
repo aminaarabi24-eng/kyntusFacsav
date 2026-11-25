@@ -3,19 +3,26 @@
 namespace App\Services;
 
 /**
- * Facture B2B — calcul des prix (INSTALLATION, MATERIEL, Support, POSE_EQPT,
- * INSTALL_UNIQUE, RACC_KO, PREVISITE, TOTAL).
+ * Facture B2B — calcul des prix.
  *
- * Logique pure (tableaux PHP) : aucune lecture / écriture de fichier ici.
+ * TERMINEE_OK : anciennes règles conservées.
+ * TERMINEE_NOK : RACC_KO = 120 € sauf codes exclus.
  */
 class B2bPricingService
 {
     public const SEUIL_TIR = 350;
 
-    /** PTO_INSTALLED = E1 (prise existante) : prix fixes. */
-    public const E1 = ['installation' => 90.0, 'materiel' => 3.1];
+    /**
+     * PTO_INSTALLED = E1 : prix fixes.
+     */
+    public const E1 = [
+        'installation' => 90.0,
+        'materiel' => 3.1,
+    ];
 
-    /** Catégorie => [inst ≤350, mat ≤350, inst >350, mat >350] */
+    /**
+     * Catégorie => [inst <=350, mat <=350, inst >350, mat >350].
+     */
     public const GRILLE = [
         'IMMEUBLE'   => [190.0, 31.0, 190.0, 31.0],
         'AERIEN'     => [380.0, 70.0, 470.0, 129.26],
@@ -23,30 +30,71 @@ class B2bPricingService
         'SOUTERRAIN' => [290.0, 70.0, 380.0, 123.9],
     ];
 
-    public const INSTALL_UNIQUE = 40.0;   // RACC_AVEC_MER (OK seulement)
-    public const POSE_EQPT      = 15.0;   // T13 « En Cours » (OK et NOK)
-    public const SUPPORT        = 35.0;   // Ordre de travail: Projet = TRUE
-    public const PREVISITE      = 150.0;  // TERMINEE_NOK + Visite Technique = TRUE + total = 0
-    public const RACC_KO        = 120.0;  // doublon : dernier NOK
+    public const INSTALL_UNIQUE = 40.0;
+    public const POSE_EQPT = 15.0;
+    public const SUPPORT = 35.0;
+    public const PREVISITE = 150.0;
+    public const RACC_KO = 120.0;
 
-    public const REDUC_190   = 30.0;  // OK à 190 (IMMEUBLE)
-    public const REDUC_AUTRE = 50.0;  // OK à autre prix (hors 90)
+    public const REDUC_190 = 30.0;
+    public const REDUC_AUTRE = 50.0;
 
     /**
-     * @param array<int, array<string, mixed>> $lines  lignes fusionnées + vt / projet / t13
-     * @return array{lines: array<int, array<string, mixed>>, stats: array<string, int>}
+     * Codes de clôture exclus du RACC_KO pour les NOK.
+     */
+    private const NOK_EXCLUS_RACC_KO = [
+        'CLIENT : REFUS TRAVAUX CLIENT (APRES RDV)',
+        'ORGANISATION INSTALLATEUR',
+        'CLIENT : CLIENT N HABITE PAS A L ADRESSE INDIQUEE',
+        'CLIENT ABSENT',
+    ];
+
+    /**
+     * Normalisation du code de clôture.
+     */
+    private function normalizeCodeCloture($value): string
+    {
+        $value = strtoupper(trim((string) $value));
+
+        // Normaliser les espaces.
+        $value = preg_replace('/\s+/', ' ', $value);
+
+        return $value;
+    }
+
+    /**
+     * Vérifier si le code de clôture est exclu.
+     */
+    private function isExcludedNok(array $line): bool
+    {
+        $code = $this->normalizeCodeCloture(
+            $line['code_cloture'] ?? ''
+        );
+
+        return in_array(
+            $code,
+            self::NOK_EXCLUS_RACC_KO,
+            true
+        );
+    }
+
+    /**
+     * Calcul des prix.
+     *
+     * @param array<int, array<string, mixed>> $lines
+     * @return array{lines: array, stats: array}
      */
     public function compute(array $lines): array
     {
         $stats = [
-            'total'         => count($lines),
-            'doublons'      => 0,   // groupes REF_PARTENAIRE en double
-            'racc_ko'       => 0,
-            'reductions'    => 0,
-            'previsite'     => 0,
-            'support'       => 0,
-            'pose_eqpt'     => 0,
-            'sans_prix'     => 0,   // OK hors E1 sans catégorie / métrage
+            'total' => count($lines),
+            'doublons' => 0,
+            'racc_ko' => 0,
+            'reductions' => 0,
+            'previsite' => 0,
+            'support' => 0,
+            'pose_eqpt' => 0,
+            'sans_prix' => 0,
         ];
 
         $priced = [];
@@ -55,10 +103,12 @@ class B2bPricingService
             $priced[$k] = $this->base($l, $stats);
         }
 
-        // --- Doublons : même REF_PARTENAIRE, du plus ancien au plus récent ---
+        // Doublons : même REF_PARTENAIRE, du plus ancien au plus récent.
         $groups = [];
+
         foreach ($lines as $k => $l) {
             $ref = trim((string) ($l['ref_partenaire'] ?? ''));
+
             if ($ref !== '') {
                 $groups[$ref][] = $k;
             }
@@ -70,43 +120,64 @@ class B2bPricingService
             }
 
             usort($keys, function ($a, $b) use ($lines) {
-                return [(string) ($lines[$a]['date_rv'] ?? ''), $a] <=> [(string) ($lines[$b]['date_rv'] ?? ''), $b];
+                return [
+                    (string) ($lines[$a]['date_rv'] ?? ''),
+                    $a,
+                ] <=> [
+                    (string) ($lines[$b]['date_rv'] ?? ''),
+                    $b,
+                ];
             });
 
-            $noks = array_values(array_filter($keys, fn ($k) => ($lines[$k]['etat'] ?? '') === 'TERMINEE_NOK'));
-            $oks  = array_values(array_filter($keys, fn ($k) => ($lines[$k]['etat'] ?? '') === 'TERMINEE_OK'));
+            $noks = array_values(array_filter(
+                $keys,
+                fn ($k) => ($lines[$k]['etat'] ?? '') === 'TERMINEE_NOK'
+            ));
+
+            $oks = array_values(array_filter(
+                $keys,
+                fn ($k) => ($lines[$k]['etat'] ?? '') === 'TERMINEE_OK'
+            ));
 
             if (!$noks) {
-                continue;   // que des OK : rien à faire
+                continue;
             }
 
             $stats['doublons']++;
 
-            // Le NOK le plus récent reçoit RACC_KO
-            $lastNok = end($noks);
-            $priced[$lastNok]['racc_ko'] = self::RACC_KO;
-            $stats['racc_ko']++;
-
-            // Le OK le plus récent perd 30 / 50 sur INSTALLATION (rien si 90)
+            // Réduction sur le OK le plus récent.
+            // Règle originale conservée.
             if ($oks) {
                 $lastOk = end($oks);
-                $inst   = $priced[$lastOk]['installation'];
+                $inst = $priced[$lastOk]['installation'];
 
-                if ($inst > 0 && abs($inst - self::E1['installation']) > 0.001) {
-                    $reduc = abs($inst - 190.0) < 0.001 ? self::REDUC_190 : self::REDUC_AUTRE;
+                if (
+                    $inst > 0 &&
+                    abs($inst - self::E1['installation']) > 0.001
+                ) {
+                    $reduc = abs($inst - 190.0) < 0.001
+                        ? self::REDUC_190
+                        : self::REDUC_AUTRE;
+
                     $priced[$lastOk]['installation'] = $inst - $reduc;
+
                     $stats['reductions']++;
                 }
             }
         }
 
-        // --- PREVISITE puis Support puis TOTAL ---
+        // PREVISITE puis Support puis TOTAL.
         foreach ($lines as $k => $l) {
             $p = &$priced[$k];
 
-            if (($l['etat'] ?? '') === 'TERMINEE_NOK'
-                && ($l['vt'] ?? null) === true
-                && ($p['installation'] + $p['materiel'] + $p['racc_ko']) == 0.0
+            if (
+                ($l['etat'] ?? '') === 'TERMINEE_NOK' &&
+                ($l['vt'] ?? null) === true &&
+                (
+                    $p['installation'] +
+                    $p['materiel'] +
+                    $p['racc_ko']
+                ) == 0.0
             ) {
                 $p['previsite'] = self::PREVISITE;
                 $stats['previsite']++;
@@ -118,54 +189,85 @@ class B2bPricingService
             }
 
             $p['total'] = round(
-                $p['installation'] + $p['devis'] + $p['materiel'] + $p['support']
-                + $p['pose_eqpt'] + $p['install_unique'] + $p['racc_ko'] + $p['previsite'],
+                $p['installation'] +
+                $p['devis'] +
+                $p['materiel'] +
+                $p['support'] +
+                $p['pose_eqpt'] +
+                $p['install_unique'] +
+                $p['racc_ko'] +
+                $p['previsite'],
                 2
             );
 
             unset($p);
         }
 
+        // Ajouter les prix aux lignes originales.
         foreach ($lines as $k => $l) {
-            $lines[$k] = $l + [];
             foreach ($priced[$k] as $f => $v) {
                 $lines[$k][$f] = $v;
             }
         }
 
-        return ['lines' => $lines, 'stats' => $stats];
+        return [
+            'lines' => $lines,
+            'stats' => $stats,
+        ];
     }
 
-    /** Prix de base d'une ligne (avant doublons, PREVISITE et Support). */
+    /**
+     * Prix de base d'une ligne.
+     */
     private function base(array $l, array &$stats): array
     {
         $p = [
-            'installation'   => 0.0,
-            'devis'          => 0.0,
-            'materiel'       => 0.0,
-            'support'        => 0.0,
-            'pose_eqpt'      => 0.0,
+            'installation' => 0.0,
+            'devis' => 0.0,
+            'materiel' => 0.0,
+            'support' => 0.0,
+            'pose_eqpt' => 0.0,
             'install_unique' => 0.0,
-            'racc_ko'        => 0.0,
-            'previsite'      => 0.0,
-            'total'          => 0.0,
+            'racc_ko' => 0.0,
+            'previsite' => 0.0,
+            'total' => 0.0,
         ];
 
-        // INSTALL_UNIQUE : RACC_AVEC_MER et TERMINEE_OK seulement
-        if (($l['etat'] ?? '') === 'TERMINEE_OK'
-            && strtoupper(trim((string) ($l['typologie_rdv'] ?? ''))) === 'RACC_AVEC_MER'
+        $etat = strtoupper(trim((string) ($l['etat'] ?? '')));
+
+        // INSTALL_UNIQUE : TERMINEE_OK seulement.
+        if (
+            $etat === 'TERMINEE_OK' &&
+            strtoupper(trim((string) ($l['typologie_rdv'] ?? ''))) === 'RACC_AVEC_MER'
         ) {
             $p['install_unique'] = self::INSTALL_UNIQUE;
         }
 
-        // POSE_EQPT : filtre sur T13 = « En Cours » seulement (OK et NOK, toutes typologies)
+        // POSE_EQPT : T13 = En Cours (OK et NOK).
         if (trim((string) ($l['t13'] ?? '')) === 'En Cours') {
             $p['pose_eqpt'] = self::POSE_EQPT;
             $stats['pose_eqpt']++;
         }
 
-        // Prix de base : TERMINEE_OK seulement
-        if (($l['etat'] ?? '') !== 'TERMINEE_OK') {
+        /*
+         * NOUVELLE REGLE :
+         * RACC_KO uniquement pour TERMINEE_NOK,
+         * sauf les 4 codes de clôture exclus.
+         */
+        if ($etat === 'TERMINEE_NOK') {
+            if (!$this->isExcludedNok($l)) {
+                $p['racc_ko'] = self::RACC_KO;
+                $stats['racc_ko']++;
+            }
+
+            return $p;
+        }
+
+        /*
+         * TERMINEE_OK :
+         * Anciennes règles de prix conservées.
+         */
+        if ($etat !== 'TERMINEE_OK') {
             return $p;
         }
 
@@ -174,13 +276,23 @@ class B2bPricingService
 
         if ($pto === 'E1') {
             $p['installation'] = self::E1['installation'];
-            $p['materiel']     = self::E1['materiel'];
-        } elseif (isset(self::GRILLE[$cat]) && ($cat === 'IMMEUBLE' || ($l['long_tir'] ?? null) !== null)) {
-            $big = $cat !== 'IMMEUBLE' && (float) $l['long_tir'] > self::SEUIL_TIR;
-            $g   = self::GRILLE[$cat];
+            $p['materiel'] = self::E1['materiel'];
+
+        } elseif (
+            isset(self::GRILLE[$cat]) &&
+            (
+                $cat === 'IMMEUBLE' ||
+                ($l['long_tir'] ?? null) !== null
+            )
+        ) {
+            $big = $cat !== 'IMMEUBLE' &&
+                (float) $l['long_tir'] > self::SEUIL_TIR;
+
+            $g = self::GRILLE[$cat];
 
             $p['installation'] = $big ? $g[2] : $g[0];
-            $p['materiel']     = $big ? $g[3] : $g[1];
+            $p['materiel'] = $big ? $g[3] : $g[1];
+
         } else {
             $stats['sans_prix']++;
         }
