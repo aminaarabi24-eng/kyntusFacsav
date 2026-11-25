@@ -332,8 +332,8 @@
                 <a href="{{ route('home') }}" class="btn-nav">
                     <i class="fa-solid fa-house"></i> Accueil
                 </a>
-                <a href="{{ route('home') }}" class="btn-nav">
-                    <i class="fa-solid fa-gears"></i>
+                <a href="{{ route('factures.index') }}" class="btn-nav">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
                     Traitement
                 </a>
                 <a href="{{ route('archive.index') }}" class="btn-nav"><i class="fa-solid fa-box-archive"></i> Archive</a>

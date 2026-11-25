@@ -844,6 +844,51 @@
                 transition: none !important;
             }
         }
+
+        /* Choix de la source de la facture */
+        .src-switch {
+            display: inline-flex;
+            gap: 4px;
+            padding: 4px;
+            border: 1px solid #d0d7de;
+            border-radius: 999px;
+            background: #f6f8fa;
+        }
+
+        .src-opt {
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .src-opt input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .src-opt span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #57606a;
+            transition: all .15s;
+        }
+
+        .src-opt input:checked + span {
+            background: #0d6efd;
+            color: #fff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .2);
+        }
+
+        .upload-note {
+            margin-top: 6px;
+            font-size: 12px;
+            color: #57606a;
+        }
     </style>
 </head>
 
@@ -876,8 +921,8 @@
                 <a href="{{ route('home') }}" class="btn-nav">
                     <i class="fa-solid fa-house"></i> Accueil
                 </a>
-                <a href="{{ route('home') }}" class="btn-nav">
-                    <i class="fa-solid fa-gears"></i>
+                <a href="{{ route('factures.index') }}" class="btn-nav">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
                     Traitement
                 </a>
                 <a href="{{ route('archive.index') }}" class="btn-nav">
@@ -985,13 +1030,29 @@
                 >
                     @csrf
 
-                    <div class="col-md-5">
-                        <label class="form-label">
-                            <i class="fa-solid fa-file-invoice me-1"></i>
-                            Facture à vérifier
-                        </label>
+                    @php $srcVal = old('source', $source ?? 'archive'); @endphp
 
-                        <select name="facture_id" class="form-select" required>
+                    <div class="col-12">
+                        <div class="src-switch" role="radiogroup" aria-label="Source de la facture">
+                            <label class="src-opt">
+                                <input type="radio" name="source" value="archive" {{ $srcVal !== 'upload' ? 'checked' : '' }}>
+                                <span><i class="fa-solid fa-box-archive"></i> Facture de la plateforme</span>
+                            </label>
+                            <label class="src-opt">
+                                <input type="radio" name="source" value="upload" {{ $srcVal === 'upload' ? 'checked' : '' }}>
+                                <span><i class="fa-solid fa-upload"></i> Importer ma facture (Excel)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-5">
+                        <div id="src-archive" @if($srcVal === 'upload') hidden @endif>
+                            <label class="form-label">
+                                <i class="fa-solid fa-file-invoice me-1"></i>
+                                Facture à vérifier
+                            </label>
+
+                        <select name="facture_id" class="form-select" @if($srcVal !== 'upload') required @endif>
                             <option value="">— Choisir une facture archivée —</option>
 
                             @foreach($factures as $f)
@@ -1006,6 +1067,35 @@
                                 </option>
                             @endforeach
                         </select>
+                        </div>
+
+                        <div id="src-upload" @if($srcVal !== 'upload') hidden @endif>
+                            <label class="form-label">
+                                <i class="fa-solid fa-file-excel me-1"></i>
+                                Ma facture (Excel .xlsx)
+                            </label>
+
+                            <input
+                                type="file"
+                                name="invoice_file"
+                                class="form-control file-input"
+                                accept=".xlsx"
+                            >
+
+                            @if(!empty($invoiceToken))
+                                <input type="hidden" name="invoice_token" value="{{ $invoiceToken }}">
+                                <input type="hidden" name="invoice_name" value="{{ $invoiceName }}">
+                                <div class="upload-note">
+                                    <i class="fa-solid fa-paperclip me-1"></i>
+                                    Facture en cours : {{ $invoiceName }}
+                                    (laissez vide pour la réutiliser)
+                                </div>
+                            @else
+                                <div class="upload-note">
+                                    Colonnes attendues : CODE_INTER, INSTALLATION, SUPPORT, DEPLACEMENT, TOTAL.
+                                </div>
+                            @endif
+                        </div>
                     </div>
 
                     <div class="col-md-4">
@@ -1033,6 +1123,8 @@
 
                 <p class="form-note">
                     <i class="fa-solid fa-circle-info me-1"></i>
+                    Choisissez une facture déjà présente dans la plateforme ou importez
+                    directement votre fichier Excel depuis votre ordinateur.
                     Le dernier export importé pour une facture est conservé.
                     Après avoir cliqué sur « Vérifier », la comparaison est effectuée
                     et le fichier Contestation Excel est généré automatiquement.
@@ -1235,7 +1327,7 @@
                         records
                     </span>
 
-                    @if($generated && $selected)
+                    @if($generated)
                         <form
                             action="{{ route('eps.export.download') }}"
                             method="POST"
@@ -1243,11 +1335,13 @@
                         >
                             @csrf
 
-                            <input
-                                type="hidden"
-                                name="facture_id"
-                                value="{{ $selected }}"
-                            >
+                            @if(($source ?? 'archive') === 'upload')
+                                <input type="hidden" name="source" value="upload">
+                                <input type="hidden" name="invoice_token" value="{{ $invoiceToken }}">
+                            @else
+                                <input type="hidden" name="source" value="archive">
+                                <input type="hidden" name="facture_id" value="{{ $selected }}">
+                            @endif
 
                             <button type="submit" class="dg-btn">
                                 <i class="fa-solid fa-file-arrow-down"></i>
@@ -1575,6 +1669,34 @@
                 applyFilters();
             }
 
+        })();
+
+        // Choix de la source de la facture (archive / import)
+        (function () {
+            const radios = document.querySelectorAll('input[name="source"]');
+            const boxArchive = document.getElementById('src-archive');
+            const boxUpload = document.getElementById('src-upload');
+
+            if (!radios.length || !boxArchive || !boxUpload) return;
+
+            function apply() {
+                const upload = document.querySelector('input[name="source"]:checked').value === 'upload';
+
+                boxArchive.hidden = upload;
+                boxUpload.hidden = !upload;
+
+                boxArchive.querySelectorAll('select').forEach(function (el) {
+                    el.disabled = upload;
+                    el.required = !upload;
+                });
+
+                boxUpload.querySelectorAll('input').forEach(function (el) {
+                    el.disabled = !upload;
+                });
+            }
+
+            radios.forEach(function (r) { r.addEventListener('change', apply); });
+            apply();
         })();
     </script>
 

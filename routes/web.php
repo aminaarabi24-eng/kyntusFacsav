@@ -1,8 +1,8 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\FactureController;
 use App\Http\Controllers\ArchiveController;
 use App\Http\Controllers\EpCheckController;
@@ -10,6 +10,7 @@ use App\Http\Controllers\EpExportController;
 use App\Http\Controllers\EpEnrichController;
 use App\Http\Controllers\B2bController;
 use App\Http\Middleware\CheckAuth;
+use App\Http\Middleware\AdminOnly;
 
 // ==========================================
 // AUTHENTIFICATION
@@ -38,6 +39,36 @@ Route::middleware([CheckAuth::class])->group(function () {
     Route::get('/', function () {
         return view('home');
     })->name('home');
+
+
+    // --------------------------------------
+    // ADMINISTRATION DES UTILISATEURS (ADMIN UNIQUEMENT)
+    // --------------------------------------
+
+    Route::middleware([AdminOnly::class])->prefix('admin')->group(function () {
+
+        Route::get('/utilisateurs', [AdminUserController::class, 'index'])
+            ->name('admin.users');
+
+        Route::post('/utilisateurs', [AdminUserController::class, 'store'])
+            ->name('admin.users.store');
+
+        Route::post('/utilisateurs/{user}/role', [AdminUserController::class, 'updateRole'])
+            ->name('admin.users.role');
+
+        Route::post('/utilisateurs/{user}/toggle', [AdminUserController::class, 'toggle'])
+            ->name('admin.users.toggle');
+
+        Route::post('/utilisateurs/{user}/password', [AdminUserController::class, 'resetPassword'])
+            ->name('admin.users.password');
+
+        Route::post('/utilisateurs/{user}/liberer', [AdminUserController::class, 'releaseSession'])
+            ->name('admin.users.release');
+
+        Route::delete('/utilisateurs/{user}', [AdminUserController::class, 'destroy'])
+            ->name('admin.users.destroy');
+
+    });
 
 
     // --------------------------------------

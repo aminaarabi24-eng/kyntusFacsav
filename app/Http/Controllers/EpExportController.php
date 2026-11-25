@@ -71,13 +71,16 @@ class EpExportController extends Controller
      */
     public function export(Request $request)
     {
-        $request->validate([
-            'facture_id' => 'required|integer|exists:factures,id',
-        ]);
+        $key = $this->keyFromRequest($request);
 
-        $relative = $this->contestationPath(
-            (int) $request->input('facture_id')
-        );
+        if ($key === null) {
+            return back()->with(
+                'error',
+                "Facture introuvable. Cliquez d'abord sur « Vérifier »."
+            );
+        }
+
+        $relative = $this->contestationPath($key);
 
         if (!Storage::disk('local')->exists($relative)) {
             return back()->with(
@@ -98,37 +101,26 @@ class EpExportController extends Controller
      */
     private function analyse(Request $request)
     {
-        $request->validate([
-            'facture_id' => 'required|integer|exists:factures,id',
-        ]);
-
         set_time_limit(0);
         ini_set('memory_limit', '1024M');
 
-        $facture = Facture::findOrFail(
-            $request->input('facture_id')
-        );
-
         /*
-         * Vérification de la facture.
+         * Facture : archivée sur la plateforme OU importée depuis l'ordinateur.
          */
-        if (
-            !in_array($facture->mode, ['kyntus', 'tisseo'], true)
-            || !$facture->fileExists()
-        ) {
-            return back()->withInput()->with(
-                'error',
-                "Le fichier de cette facture est introuvable ou ce n'est pas une facture Kyntus/Tisseo."
-            );
+        $inv = $this->resolveInvoice($request);
+
+        if (isset($inv['error'])) {
+            return back()->withInput()->with('error', $inv['error']);
         }
+
+        $facture = $inv['facture'];
+        $key = $inv['key'];
 
         /*
          * Lecture de la facture.
          */
         try {
-            $lines = $this->readLines(
-                Storage::disk('local')->path($facture->file_path)
-            );
+            $lines = $this->readLines($inv['path']);
         } catch (\Throwable $e) {
             report($e);
 
@@ -159,7 +151,7 @@ class EpExportController extends Controller
         try {
             $details = $this->loadDetails(
                 $request,
-                $facture,
+                $key,
                 $codes
             );
         } catch (\Throwable $e) {
@@ -296,7 +288,7 @@ class EpExportController extends Controller
                 );
             }
 
-            $relative = $this->contestationPath($facture->id);
+            $relative = $this->contestationPath($key);
 
             $this->writeContestation(
                 $rows,
@@ -331,7 +323,10 @@ class EpExportController extends Controller
             $this->viewData(),
             [
                 'result' => $result,
-                'selected' => $facture->id,
+                'selected' => $inv['selected'],
+                'source' => $inv['source'],
+                'invoiceToken' => $inv['token'],
+                'invoiceName' => $inv['name'],
                 'facture' => $facture,
                 'preview' => $preview,
                 'generated' => $generated,
@@ -346,10 +341,10 @@ class EpExportController extends Controller
      */
     private function loadDetails(
         Request $request,
-        Facture $facture,
+        string $key,
         array $codes
     ): array {
-        $relative = 'eps_exports/export_' . $facture->id . '.xlsx';
+        $relative = 'eps_exports/export_' . $key . '.xlsx';
 
         $sent = $request->file('export_file');
 
@@ -374,7 +369,7 @@ class EpExportController extends Controller
 
             $request->file('export_file')->storeAs(
                 'eps_exports',
-                'export_' . $facture->id . '.xlsx',
+                'export_' . $key . '.xlsx',
                 'local'
             );
         }
@@ -397,9 +392,125 @@ class EpExportController extends Controller
     /**
      * Chemin du fichier Contestation.
      */
-    private function contestationPath(int $factureId): string
+    private function contestationPath(string $key): string
     {
-        return 'contestations/contestation_export_' . $factureId . '.xlsx';
+        return 'contestations/contestation_export_' . $key . '.xlsx';
+    }
+
+    /**
+     * Clé (id d'archive ou "u"+token d'un fichier importé) depuis la requête.
+     */
+    private function keyFromRequest(Request $request): ?string
+    {
+        if ($request->input('source') === 'upload') {
+            $token = (string) $request->input('invoice_token');
+
+            if (
+                preg_match('/^[a-f0-9]{16}$/', $token)
+                && Storage::disk('local')->exists('eps_invoices/' . $token . '.xlsx')
+            ) {
+                return 'u' . $token;
+            }
+
+            return null;
+        }
+
+        $id = (int) $request->input('facture_id');
+
+        return $id > 0 && Facture::whereKey($id)->exists()
+            ? (string) $id
+            : null;
+    }
+
+    /**
+     * Détermine la facture à utiliser :
+     *  - source "archive" : facture déjà dans la plateforme
+     *  - source "upload"  : fichier Excel importé depuis l'ordinateur
+     */
+    private function resolveInvoice(Request $request): array
+    {
+        $source = $request->input('source') === 'upload' ? 'upload' : 'archive';
+
+        if ($source === 'upload') {
+            $sent = $request->file('invoice_file');
+
+            if ($sent !== null && !$sent->isValid()) {
+                return ['error' => "La facture n'a pas pu être envoyée : "
+                    . $sent->getErrorMessage()
+                    . ' (vérifiez upload_max_filesize et post_max_size dans php.ini).'];
+            }
+
+            if ($sent !== null) {
+                $request->validate([
+                    'invoice_file' => 'required|file|mimes:xlsx|max:307200',
+                ], [
+                    'invoice_file.mimes' => 'La facture doit être au format Excel (.xlsx).',
+                    'invoice_file.max' => 'La facture est trop volumineuse.',
+                ]);
+
+                $token = bin2hex(random_bytes(8));
+
+                Storage::disk('local')->putFileAs(
+                    'eps_invoices',
+                    $sent,
+                    $token . '.xlsx'
+                );
+
+                $name = mb_substr(basename($sent->getClientOriginalName()), 0, 150);
+            } else {
+                $token = (string) $request->input('invoice_token');
+
+                if (
+                    !preg_match('/^[a-f0-9]{16}$/', $token)
+                    || !Storage::disk('local')->exists('eps_invoices/' . $token . '.xlsx')
+                ) {
+                    return ['error' => "Importez d'abord votre facture Excel (.xlsx)."];
+                }
+
+                $name = mb_substr(
+                    basename((string) $request->input('invoice_name', 'Facture importée.xlsx')),
+                    0,
+                    150
+                );
+            }
+
+            return [
+                'key' => 'u' . $token,
+                'path' => Storage::disk('local')->path('eps_invoices/' . $token . '.xlsx'),
+                'facture' => (object) [
+                    'file_name' => $name,
+                    'mode_label' => 'Facture importée (Excel)',
+                    'created_at' => now(),
+                ],
+                'selected' => null,
+                'source' => 'upload',
+                'token' => $token,
+                'name' => $name,
+            ];
+        }
+
+        $request->validate([
+            'facture_id' => 'required|integer|exists:factures,id',
+        ]);
+
+        $facture = Facture::findOrFail($request->input('facture_id'));
+
+        if (
+            !in_array($facture->mode, ['kyntus', 'tisseo'], true)
+            || !$facture->fileExists()
+        ) {
+            return ['error' => "Le fichier de cette facture est introuvable ou ce n'est pas une facture Kyntus/Tisseo."];
+        }
+
+        return [
+            'key' => (string) $facture->id,
+            'path' => Storage::disk('local')->path($facture->file_path),
+            'facture' => $facture,
+            'selected' => $facture->id,
+            'source' => 'archive',
+            'token' => null,
+            'name' => null,
+        ];
     }
 
     /**
@@ -784,6 +895,9 @@ class EpExportController extends Controller
 
             'result' => null,
             'selected' => null,
+            'source' => 'archive',
+            'invoiceToken' => null,
+            'invoiceName' => null,
             'facture' => null,
             'preview' => null,
             'generated' => false,

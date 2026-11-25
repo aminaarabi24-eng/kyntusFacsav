@@ -136,7 +136,7 @@
                 rgba(10, 31, 68, .12) 100%);
         }
 
-        /* ===================== NAVBAR (LOGO À GAUCHE) ===================== */
+        /* ===================== NAVBAR ===================== */
         .navbar {
             background: rgba(255, 255, 255, .82);
             backdrop-filter: saturate(180%) blur(18px);
@@ -149,11 +149,11 @@
         }
 
         .navbar-inner {
-            width: 100%; /* Prend toute la largeur */
-            padding: 0 32px; /* Marge à gauche et à droite */
+            width: 100%;
+            padding: 0 32px;
             display: flex;
             align-items: center;
-            justify-content: flex-start; /* ALIGNÉ À GAUCHE */
+            justify-content: space-between; /* logo à gauche, bouton Admin à droite */
             gap: 16px;
         }
 
@@ -190,6 +190,42 @@
             text-transform: uppercase;
             margin-top: 2px;
         }
+
+        /* ===================== BOUTON ADMIN (NAVBAR) ===================== */
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-left: auto;
+        }
+
+        .btn-admin {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 20px;
+            border-radius: 999px;
+            border: none;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: .2px;
+            text-decoration: none;
+            background: linear-gradient(135deg, var(--navy), var(--blue));
+            box-shadow: 0 10px 22px rgba(30, 99, 233, .32);
+            transition: all .28s ease;
+        }
+
+        .btn-admin i { color: #bfdbfe; transition: .28s ease; }
+
+        .btn-admin:hover {
+            color: #fff;
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #0a1f44, #2563eb);
+            box-shadow: 0 14px 30px rgba(30, 99, 233, .45);
+        }
+
+        .btn-admin:hover i { color: #fff; }
 
         /* ===================== BOUTON DÉCONNEXION ===================== */
         .logout-fab {
@@ -395,7 +431,7 @@
             flex: 1;
         }
 
-        /* ===================== BOUTON FLÈHE ===================== */
+        /* ===================== BOUTON FLÈCHE ===================== */
         .module-arrow {
             align-self: flex-end;
             margin-top: 16px;
@@ -428,6 +464,7 @@
             .bg-orb { display: none; }
             .logout-fab { right: 16px; bottom: 16px; }
             .logout { padding: 10px 16px; font-size: 12.5px; }
+            .btn-admin { padding: 9px 14px; font-size: 12.5px; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -440,6 +477,12 @@
 </head>
 
 <body>
+
+@php
+    // L'utilisateur est-il administrateur ? (vérifie l'utilisateur connecté, avec repli sur la session)
+    $isAdmin = (auth()->check() && (auth()->user()->role ?? null) === 'admin')
+               || session('role') === 'admin';
+@endphp
 
 <!-- ====== BACKGROUND ANIMÉ ====== -->
 <div class="bg-aurora"></div>
@@ -460,6 +503,15 @@
                 <span class="brand-sub">Plateforme centralisée</span>
             </span>
         </a>
+
+        {{-- Bouton Admin : visible uniquement pour les administrateurs --}}
+        @if($isAdmin)
+            <div class="nav-right">
+                <a href="{{ route('admin.users') }}" class="btn-admin">
+                    <i class="fa-solid fa-user-shield"></i> Admin
+                </a>
+            </div>
+        @endif
     </div>
 </nav>
 
@@ -472,7 +524,6 @@
 
     <h1>Bienvenue dans <span class="accent">votre espace</span></h1>
 
-    
 </section>
 
 <!-- ====== MODULES ====== -->
