@@ -280,6 +280,20 @@
             color: var(--blue-800);
         }
 
+        /* ✅ Bouton de la page active : en bleu */
+        .btn-nav.active {
+            background: linear-gradient(135deg, var(--blue-700), var(--blue-400));
+            border-color: transparent;
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(13, 99, 214, 0.3);
+        }
+
+        .btn-nav.active:hover {
+            background: linear-gradient(135deg, var(--blue-800), var(--blue-500));
+            border-color: transparent;
+            color: #ffffff;
+        }
+
         .nav-sep {
             width: 1px;
             height: 26px;
@@ -1300,38 +1314,44 @@
             </span>
 
             <div class="nav-right">
-                <span class="nav-pill">
-                    <span class="dot"></span>
-                    Session active
-                </span>
-               
-               <a href="{{ route('home') }}" class="btn-nav">
-                  <i class="fa-solid fa-house"></i>
+
+                <a href="{{ route('home') }}"
+                   class="btn-nav {{ request()->routeIs('home') ? 'active' : '' }}">
+                    <i class="fa-solid fa-house"></i>
                     Accueil
                 </a>
 
-                <a href="{{ route('archive.index') }}" class="btn-nav">
+                <a href="{{ route('factures.index') }}"
+                   class="btn-nav {{ request()->routeIs('factures.*') || request()->routeIs('process.excel') ? 'active' : '' }}">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                    Traitement
+                </a>
+
+                <a href="{{ route('archive.index') }}"
+                   class="btn-nav {{ request()->routeIs('archive.*') ? 'active' : '' }}">
                     <i class="fa-solid fa-box-archive"></i>
                     Archive
                 </a>
 
-                <a href="{{ route('eps.check') }}" class="btn-nav">
+                <a href="{{ route('eps.check') }}"
+                   class="btn-nav {{ request()->routeIs('eps.check') ? 'active' : '' }}">
                     <i class="fa-solid fa-magnifying-glass-dollar"></i>
                     Vérification EP
                 </a>
 
-                <a href="{{ route('eps.export') }}" class="btn-nav">
+                <a href="{{ route('eps.export') }}"
+                   class="btn-nav {{ request()->routeIs('eps.export') ? 'active' : '' }}">
                     <i class="fa-solid fa-file-import"></i>
                     Vérification (Export)
                 </a>
 
-                <a href="{{ route('eps.enrich') }}" class="btn-nav">
-                    <i class="fa-solid fa-table-list"></i> Complétion Contestation
+                <a href="{{ route('eps.enrich') }}"
+                   class="btn-nav {{ request()->routeIs('eps.enrich') ? 'active' : '' }}">
+                    <i class="fa-solid fa-table-list"></i>
+                    Complétion Contestation
                 </a>
 
                 <span class="nav-sep"></span>
-
-                
 
                 <form action="{{ route('logout') }}" method="POST" class="d-inline m-0">
                     @csrf

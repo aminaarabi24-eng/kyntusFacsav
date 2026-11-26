@@ -896,10 +896,28 @@
 
             <div class="nav-right">
                 <a href="{{ route('home') }}" class="btn-nav">
-                    <i class="fa-solid fa-gears"></i> Accueil
+                    <i class="fa-solid fa-gears"></i> Traitement
                 </a>
 
-               
+                <a href="{{ route('archive.index') }}" class="btn-nav">
+                    <i class="fa-solid fa-box-archive"></i> Archive
+                </a>
+
+                <a href="{{ route('eps.check') }}" class="btn-nav">
+                    <i class="fa-solid fa-magnifying-glass-dollar"></i> Vérification EP
+                </a>
+
+                <a href="{{ route('eps.export') }}" class="btn-nav">
+                    <i class="fa-solid fa-file-import"></i> Vérification (Export)
+                </a>
+
+                <a href="{{ route('eps.enrich') }}" class="btn-nav">
+                    <i class="fa-solid fa-table-list"></i> Complétion Contestation
+                </a>
+
+                <a href="{{ route('b2b.index') }}" class="btn-nav">
+                    <i class="fa-solid fa-building"></i> Facture B2B
+                </a>
 
                 <a href="{{ route('admin.users') }}" class="btn-nav primary">
                     <i class="fa-solid fa-user-shield"></i> Admin
@@ -974,6 +992,7 @@
                         <label class="form-label"><i class="fa-solid fa-user-shield me-1"></i> Rôle</label>
                         <select name="role" class="field">
                             <option value="user" {{ old('role') === 'user' ? 'selected' : '' }}>Utilisateur</option>
+                            <option value="manager" {{ old('role') === 'manager' ? 'selected' : '' }}>Manager</option>
                             <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Admin</option>
                         </select>
                     </div>
@@ -1036,6 +1055,8 @@
                                 <td>
                                     @if($u->role === 'admin')
                                         <span class="dg-pill amber">ADMIN</span>
+                                    @elseif($u->role === 'manager')
+                                        <span class="dg-pill cyan">MANAGER</span>
                                     @else
                                         <span class="dg-pill muted">UTILISATEUR</span>
                                     @endif
@@ -1060,6 +1081,7 @@
                                                 @csrf
                                                 <select name="role" class="mini-field" onchange="this.form.submit()">
                                                     <option value="user" {{ $u->role === 'user' ? 'selected' : '' }}>Utilisateur</option>
+                                                    <option value="manager" {{ $u->role === 'manager' ? 'selected' : '' }}>Manager</option>
                                                     <option value="admin" {{ $u->role === 'admin' ? 'selected' : '' }}>Admin</option>
                                                 </select>
                                             </form>

@@ -35,7 +35,7 @@ class AdminUserController extends Controller
                 'unique:users,username',
             ],
             'password' => 'required|string|min:8|max:100',
-            'role'     => ['required', Rule::in([User::ROLE_ADMIN, User::ROLE_USER])],
+            'role'     => ['required', Rule::in([User::ROLE_ADMIN, User::ROLE_USER, 'manager'])],
         ], [
             'username.regex'    => "Le nom d'utilisateur accepte seulement lettres, chiffres, . _ -",
             'username.unique'   => "Ce nom d'utilisateur existe déjà.",
@@ -55,7 +55,7 @@ class AdminUserController extends Controller
     }
 
     /**
-     * Change le rôle (Admin / Utilisateur).
+     * Change le rôle (Admin / Manager / Utilisateur).
      */
     public function updateRole(Request $request, User $user)
     {
@@ -64,7 +64,7 @@ class AdminUserController extends Controller
         }
 
         $data = $request->validate([
-            'role' => ['required', Rule::in([User::ROLE_ADMIN, User::ROLE_USER])],
+            'role' => ['required', Rule::in([User::ROLE_ADMIN, User::ROLE_USER, 'manager'])],
         ]);
 
         $user->update(['role' => $data['role']]);
@@ -105,23 +105,6 @@ class AdminUserController extends Controller
         $user->update(['password' => $data['password']]);
 
         return back()->with('success', "Mot de passe de « {$user->username} » modifié.");
-    }
-
-    /**
-     * Libère la session d'un compte (déconnecte le poste qui l'utilise).
-     */
-    public function releaseSession(User $user)
-    {
-        if ($this->isMe($user)) {
-            return back()->with('error', 'Vous ne pouvez pas libérer votre propre session.');
-        }
-
-        $user->forceFill([
-            'current_session_id' => null,
-            'last_activity_at'   => null,
-        ])->save();
-
-        return back()->with('success', "Session de « {$user->username} » libérée.");
     }
 
     /**

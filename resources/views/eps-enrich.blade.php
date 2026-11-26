@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -165,7 +164,7 @@
         }
 
         .drop {
-            position:relative; height:100%; min-height:150px; padding:16px;
+            position:relative; min-height:170px; padding:16px;
             border:1.5px dashed var(--line-strong); border-radius:18px;
             background:linear-gradient(180deg,#fff,var(--blue-50));
             display:flex; flex-direction:column; transition:all .25s ease;
@@ -211,6 +210,51 @@
             color:var(--blue-800); word-break:break-all;
         }
         .hint { font-size:11px; color:var(--ink-500); margin-top:8px; }
+
+        /* ✅ Colonnes attendues : sous la zone de dépôt, copiables */
+        .cols-req {
+            margin-top:8px;
+            padding:7px 10px;
+            border:1px solid var(--line);
+            border-radius:10px;
+            background:#fff;
+        }
+        .cols-req-head {
+            display:flex; align-items:center; gap:6px;
+            margin-bottom:5px;
+        }
+        .cols-req-title {
+            display:flex; align-items:center; gap:5px;
+            font-size:9.5px; font-weight:700;
+            text-transform:uppercase; letter-spacing:.4px;
+            color:var(--ink-500);
+        }
+        .cols-req-title i { color:var(--blue-600); font-size:9px; }
+        .btn-copy-all {
+            margin-left:auto;
+            display:inline-flex; align-items:center; gap:4px;
+            padding:1px 8px; border-radius:50px;
+            border:1px solid var(--line-strong); background:var(--blue-50);
+            color:var(--blue-700); font-size:10px; font-weight:600;
+            cursor:pointer; transition:all .2s ease;
+        }
+        .btn-copy-all:hover { background:var(--blue-600); border-color:var(--blue-600); color:#fff; }
+        .cols-req-list { display:flex; flex-wrap:wrap; gap:4px; }
+        .col-chip {
+            display:inline-flex; align-items:center; gap:4px;
+            font-family:Consolas,'Courier New',monospace;
+            font-size:10.5px; font-weight:600;
+            padding:2px 7px; border-radius:6px;
+            background:var(--blue-100); color:var(--blue-800);
+            border:1px solid var(--line);
+            cursor:pointer; user-select:all;
+            transition:all .2s ease;
+        }
+        .col-chip i { font-size:8.5px; opacity:.6; }
+        .col-chip:hover { border-color:var(--blue-500); background:#fff; }
+        .copied {
+            background:#dcfce7 !important; border-color:#16a34a !important; color:#166534 !important;
+        }
 
         /* Bouton pour supprimer un fichier sélectionné */
         .btn-clear-file {
@@ -423,13 +467,31 @@
                                 <div class="drop-body">
                                     <div class="drop-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
                                     <div class="drop-text">Glissez ou <span>parcourez</span></div>
-                                    <div class="drop-sub">Colonnes : idIntervention · nb · etat</div>
+                                    <div class="drop-sub">.xlsx</div>
                                     <div class="file-name" hidden></div>
                                 </div>
 
                                 <button type="button" class="btn-clear-file" data-clear-file>
                                     <i class="fa-solid fa-trash-can"></i> Supprimer le fichier
                                 </button>
+                            </div>
+
+                            <!-- Colonnes attendues (sous le bouton, copiables) -->
+                            <div class="cols-req">
+                                <div class="cols-req-head">
+                                    <span class="cols-req-title">
+                                        <i class="fa-solid fa-table-columns"></i>
+                                        Colonnes requises
+                                    </span>
+                                    <button type="button" class="btn-copy-all" data-copy-all>
+                                        <i class="fa-regular fa-copy"></i> Copier tout
+                                    </button>
+                                </div>
+                                <div class="cols-req-list">
+                                    <span class="col-chip" data-copy title="Cliquer pour copier">idIntervention <i class="fa-regular fa-copy"></i></span>
+                                    <span class="col-chip" data-copy title="Cliquer pour copier">nb <i class="fa-regular fa-copy"></i></span>
+                                    <span class="col-chip" data-copy title="Cliquer pour copier">etat <i class="fa-regular fa-copy"></i></span>
+                                </div>
                             </div>
                         </div>
 
@@ -447,13 +509,30 @@
                                 <div class="drop-body">
                                     <div class="drop-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
                                     <div class="drop-text">Glissez ou <span>parcourez</span></div>
-                                    <div class="drop-sub">Colonnes : idIntervention · analyse</div>
+                                    <div class="drop-sub">.xlsx</div>
                                     <div class="file-name" hidden></div>
                                 </div>
 
                                 <button type="button" class="btn-clear-file" data-clear-file>
                                     <i class="fa-solid fa-trash-can"></i> Supprimer le fichier
                                 </button>
+                            </div>
+
+                            <!-- Colonnes attendues (sous le bouton, copiables) -->
+                            <div class="cols-req">
+                                <div class="cols-req-head">
+                                    <span class="cols-req-title">
+                                        <i class="fa-solid fa-table-columns"></i>
+                                        Colonnes requises
+                                    </span>
+                                    <button type="button" class="btn-copy-all" data-copy-all>
+                                        <i class="fa-regular fa-copy"></i> Copier tout
+                                    </button>
+                                </div>
+                                <div class="cols-req-list">
+                                    <span class="col-chip" data-copy title="Cliquer pour copier">idIntervention <i class="fa-regular fa-copy"></i></span>
+                                    <span class="col-chip" data-copy title="Cliquer pour copier">analyse <i class="fa-regular fa-copy"></i></span>
+                                </div>
                             </div>
                         </div>
 
@@ -598,39 +677,7 @@
                 </div>
             @endif
 
-            @if($result['used_analyse'] && $result['n_missing_analyse'] > 0)
-                <div class="card-custom">
-                    <div class="card-body-pad">
-                        <div class="section-title">
-                            EP absents du fichier Analyse ({{ $result['n_missing_analyse'] }})
-                        </div>
-                        <div class="chips">
-                            @foreach($result['missing_analyse'] as $ep)
-                                <span class="chip">{{ $ep }}</span>
-                            @endforeach
-                        </div>
-                    </div>
-                </div>
-            @endif
-
-            @if(($result['n_no_decision'] ?? 0) > 0)
-                <div class="card-custom">
-                    <div class="card-body-pad">
-                        <div class="section-title">
-                            EP sans décision : aucun « validé » ni « contestable » trouvé ({{ $result['n_no_decision'] }})
-                        </div>
-                        <div class="chips">
-                            @foreach($result['no_decision'] as $ep)
-                                <span class="chip">{{ $ep }}</span>
-                            @endforeach
-                        </div>
-                    </div>
-                </div>
-            @endif
-
         @endif
-
-        <!-- Tableau Règles appliquées supprimé -->
 
     </div>
 
@@ -666,6 +713,56 @@
 
                 clearBtn.addEventListener('click', function () {
                     resetFile();
+                });
+            });
+
+            // Copie des noms de colonnes
+            function copyText(text) {
+                if (navigator.clipboard && window.isSecureContext) {
+                    return navigator.clipboard.writeText(text);
+                }
+                // Repli pour les sites en http
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+                return Promise.resolve();
+            }
+
+            function flash(el, html) {
+                const old = el.innerHTML;
+                el.classList.add('copied');
+                el.innerHTML = html;
+                setTimeout(function () {
+                    el.classList.remove('copied');
+                    el.innerHTML = old;
+                }, 1200);
+            }
+
+            // Clic sur une colonne : copie son nom
+            document.querySelectorAll('[data-copy]').forEach(function (chip) {
+                chip.addEventListener('click', function () {
+                    const text = chip.textContent.trim();
+                    copyText(text).then(function () {
+                        flash(chip, '<i class="fa-solid fa-check"></i> Copié');
+                    });
+                });
+            });
+
+            // « Copier tout » : colonnes séparées par tabulation
+            // → collées dans Excel, elles remplissent une ligne d'en-têtes (A1, B1, C1…)
+            document.querySelectorAll('[data-copy-all]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const box = btn.closest('.cols-req');
+                    const names = Array.from(box.querySelectorAll('[data-copy]'))
+                        .map(function (c) { return c.textContent.trim(); });
+                    copyText(names.join('\t')).then(function () {
+                        flash(btn, '<i class="fa-solid fa-check"></i> Copié');
+                    });
                 });
             });
 

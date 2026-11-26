@@ -1042,8 +1042,7 @@
                     <a href="{{ route('archive.index', array_filter(['q' => $q, 'mode' => 'tisseo'])) }}"
                        class="filter-chip {{ $mode === 'tisseo' ? 'active' : '' }}">Tisseo</a>
 
-                    <a href="{{ route('archive.index', array_filter(['q' => $q, 'mode' => 'both'])) }}"
-                       class="filter-chip {{ $mode === 'both' ? 'active' : '' }}">ZIP</a>
+                    
                 </div>
 
             </form>

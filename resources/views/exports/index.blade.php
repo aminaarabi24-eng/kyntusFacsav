@@ -7,652 +7,1573 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
         :root {
-            --navy: #0A1128;
-            --navy-soft: #1E293B;
-            --blue: #2563EB;
-            --blue-dark: #1E40AF;
-            --cyan: #06B6D4;
-            --indigo: #4F46E5;
-            --ink: #0F172A;
-            --muted: #64748B;
-            --line: #E2E8F0;
-            --line-soft: #F1F5F9;
-            --surface: #FFFFFF;
-            --bg: #F8FAFC;
-            --bg-soft: #F1F5F9;
-            --radius: 16px;
-            --radius-lg: 20px;
-            --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
-            --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
-            --shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.12);
-            --shadow-blue: 0 10px 30px -10px rgba(37, 99, 235, 0.35);
+            /* 70% White / Ice Surfaces */
+            --bg: #f8faff;
+            --surface: #ffffff;
+            --surface-glass: rgba(255, 255, 255, 0.84);
+
+            /* 30% Royal & Deep Blue */
+            --navy: #0a1f44;
+            --navy-soft: #13316c;
+            --blue: #1e63e9;
+            --blue-vivid: #2563eb;
+            --blue-light: #3b82f6;
+            --blue-50: #eff6ff;
+            --blue-100: #dbeafe;
+            --blue-200: #bfdbfe;
+
+            /* Neutrals & Borders */
+            --ink: #0f1f3d;
+            --ink-700: #334155;
+            --muted: #64748b;
+            --line: rgba(15, 31, 61, 0.08);
+            --line-blue: rgba(30, 99, 233, 0.28);
+
+            /* Motion & Geometry */
+            --radius: 22px;
+            --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+            /* Elevations */
+            --shadow-sm: 0 4px 16px -2px rgba(10, 31, 68, 0.06), 0 1px 3px rgba(10, 31, 68, 0.04);
+            --shadow-md: 0 14px 34px -6px rgba(10, 31, 68, 0.09);
+            --shadow-blue: 0 24px 52px -12px rgba(30, 99, 233, 0.22), 0 4px 14px -2px rgba(10, 31, 68, 0.06);
         }
 
         * { box-sizing: border-box; }
-        html, body { height: 100%; }
+        [hidden] { display: none !important; }
 
-        body {
-            margin: 0;
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            color: var(--ink);
-            background: var(--bg);
-            background-image:
-                radial-gradient(at 20% 0%, rgba(79, 70, 229, 0.05) 0, transparent 50%),
-                radial-gradient(at 80% 100%, rgba(6, 182, 212, 0.04) 0, transparent 50%);
-            background-attachment: fixed;
-            -webkit-font-smoothing: antialiased;
-            display: flex;
-            flex-direction: column;
+        html, body {
             min-height: 100vh;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: 'Inter', 'Segoe UI', -apple-system, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ===================== BACKGROUND LAYERS ===================== */
+        .aurora {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+            background:
+                radial-gradient(60% 45% at 50% -10%, rgba(30, 99, 233, 0.10), transparent 70%),
+                var(--bg);
+        }
+
+        .aurora::before,
+        .aurora::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(85px);
+            opacity: 0.42;
+            will-change: transform;
+        }
+
+        .aurora::before {
+            width: 560px;
+            height: 560px;
+            top: -190px;
+            left: -150px;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.22), transparent 70%);
+            animation: floatOrbA 20s ease-in-out infinite alternate;
+        }
+
+        .aurora::after {
+            width: 520px;
+            height: 520px;
+            bottom: -180px;
+            right: -140px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.18), transparent 70%);
+            animation: floatOrbB 24s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatOrbA {
+            0%   { transform: translate3d(0, 0, 0) scale(1); }
+            100% { transform: translate3d(70px, 50px, 0) scale(1.12); }
+        }
+
+        @keyframes floatOrbB {
+            0%   { transform: translate3d(0, 0, 0) scale(1); }
+            100% { transform: translate3d(-65px, -45px, 0) scale(1.08); }
+        }
+
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(30, 99, 233, 0.045) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30, 99, 233, 0.045) 1px, transparent 1px);
+            background-size: 46px 46px;
+            mask-image: radial-gradient(ellipse 85% 65% at 50% 28%, #000 30%, transparent 82%);
+            -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 28%, #000 30%, transparent 82%);
+        }
+
+        #particles {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            opacity: 0.45;
+        }
+
+        /* ===================== KEYFRAMES ===================== */
+        @keyframes slideDownFade {
+            from { opacity: 0; transform: translateY(-14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes riseIn {
+            from { opacity: 0; transform: translate3d(0, 24px, 0) scale(0.98); }
+            to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+
+        @keyframes brutReveal {
+            from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes valuePop {
+            0%   { transform: scale(1); color: var(--navy); }
+            40%  { transform: scale(1.04); color: var(--blue); }
+            100% { transform: scale(1); color: var(--navy); }
+        }
+
+        @keyframes statusRipple {
+            0%   { transform: scale(0.6); opacity: 0.9; }
+            70%  { transform: scale(2.1); opacity: 0; }
+            100% { transform: scale(2.1); opacity: 0; }
         }
 
         /* ===================== NAVBAR ===================== */
-        .navbar {
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: saturate(180%) blur(16px);
-            -webkit-backdrop-filter: saturate(180%) blur(16px);
-            border-bottom: 1px solid rgba(226, 232, 240, 0.6);
-            padding: 14px 0;
+        .navbar-custom {
             position: sticky;
             top: 0;
-            z-index: 50;
+            z-index: 100;
+            background: var(--surface-glass);
+            backdrop-filter: saturate(180%) blur(18px);
+            -webkit-backdrop-filter: saturate(180%) blur(18px);
+            border-bottom: 1px solid var(--line);
+            padding: 13px 24px !important;
+            transition: background 0.3s var(--ease-spring), box-shadow 0.3s var(--ease-spring), padding 0.3s var(--ease-spring);
+            animation: slideDownFade 0.55s var(--ease-spring) both;
         }
 
-        .navbar-inner {
-            width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 24px;
-            display: flex; align-items: center; justify-content: space-between;
+        .navbar-custom.is-scrolled {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 10px 30px rgba(10, 31, 68, 0.07);
+            padding: 10px 24px !important;
         }
 
-        .brand {
-            display: inline-flex; align-items: center; gap: 12px;
-            color: var(--navy); font-family: 'Plus Jakarta Sans', sans-serif;
-            font-weight: 800; font-size: 18px; text-decoration: none; letter-spacing: -0.3px;
-        }
-
-        .brand-badge {
-            width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
-            color: #fff; font-size: 16px;
-            background: linear-gradient(135deg, var(--indigo) 0%, var(--blue) 100%);
-            box-shadow: 0 8px 16px -6px rgba(79, 70, 229, 0.4);
-        }
-
-        .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
-        .brand-title { font-weight: 800; letter-spacing: -0.3px; }
-        .brand-sub {
-            display: block; font-family: 'Inter', sans-serif; font-weight: 500;
-            font-size: 10px; color: var(--muted); letter-spacing: 1.2px; text-transform: uppercase; margin-top: 2px;
-        }
-
-        .nav-actions { display: flex; align-items: center; gap: 12px; }
-
-        .btn-back {
-            display: inline-flex; align-items: center; gap: 8px;
-            padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
-            color: var(--navy-soft); background: #fff; border: 1px solid var(--line); text-decoration: none;
-            transition: all 0.2s ease;
-            box-shadow: var(--shadow-sm);
-        }
-
-        .btn-back:hover {
-            color: var(--blue); border-color: var(--blue);
-            transform: translateX(-2px);
-        }
-
-        .btn-back i { transition: transform 0.2s; }
-        .btn-back:hover i { transform: translateX(-2px); }
-
-        /* ===================== MAIN ===================== */
-        .main-container {
-            max-width: 1280px; margin: 0 auto; padding: 40px 24px; width: 100%;
-        }
-
-        /* Page Header */
-        .page-header {
-            margin-bottom: 36px;
+        .navbar-brand {
+            color: var(--navy) !important;
+            font-family: 'Manrope', sans-serif;
+            font-weight: 800;
+            font-size: 17px;
+            letter-spacing: -0.3px;
             display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
+            align-items: center;
+            gap: 12px;
+            margin-right: 16px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+            box-shadow: 0 8px 18px rgba(30, 99, 233, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            font-size: 17px;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.35s var(--ease-bounce), box-shadow 0.35s ease;
+        }
+
+        .brand-icon::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, 0.42) 50%, transparent 80%);
+            transform: translateX(-140%);
+            transition: transform 0.65s var(--ease-spring);
+        }
+
+        .navbar-brand:hover .brand-icon {
+            transform: rotate(-5deg) scale(1.06);
+            box-shadow: 0 12px 24px rgba(30, 99, 233, 0.38);
+        }
+
+        .navbar-brand:hover .brand-icon::after {
+            transform: translateX(140%);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
             flex-wrap: wrap;
+        }
+
+        .btn-nav {
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 15px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.92);
+            color: var(--ink-700);
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+            box-shadow: 0 1px 2px rgba(10, 31, 68, 0.03);
+            transition:
+                transform 0.25s var(--ease-spring),
+                background 0.25s ease,
+                border-color 0.25s ease,
+                color 0.25s ease,
+                box-shadow 0.25s ease;
+        }
+
+        .btn-nav i {
+            color: var(--blue);
+            font-size: 12px;
+            transition: transform 0.3s var(--ease-bounce), color 0.25s ease;
+        }
+
+        .btn-nav:hover {
+            background: var(--blue-50);
+            border-color: var(--line-blue);
+            color: var(--navy);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(30, 99, 233, 0.12);
+        }
+
+        .btn-nav:hover i {
+            transform: scale(1.14);
+        }
+
+        .btn-nav.primary {
+            background: linear-gradient(135deg, var(--navy), var(--blue));
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(30, 99, 233, 0.32);
+        }
+
+        .btn-nav.primary i { color: #bfdbfe; }
+
+        .btn-nav.primary::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.26), transparent);
+            transform: skewX(-22deg);
+            transition: left 0.55s var(--ease-spring);
+        }
+
+        .btn-nav.primary:hover {
+            color: #fff;
+            background: linear-gradient(135deg, var(--blue), var(--blue-vivid));
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(30, 99, 233, 0.38);
+        }
+
+        .btn-nav.primary:hover::before { left: 150%; }
+        .btn-nav.primary:hover i { color: #fff; }
+
+        .btn-logout {
+            background: #fff;
+            border: 1px solid rgba(220, 38, 38, 0.28);
+            color: #dc2626;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            transition:
+                transform 0.25s var(--ease-spring),
+                background 0.25s ease,
+                border-color 0.25s ease,
+                color 0.25s ease,
+                box-shadow 0.25s ease;
+        }
+
+        .btn-logout i { transition: transform 0.3s var(--ease-bounce); }
+
+        .btn-logout:hover {
+            background: #dc2626;
+            border-color: #dc2626;
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(220, 38, 38, 0.26);
+        }
+
+        .btn-logout:hover i { transform: translateX(3px); }
+
+        /* ===================== MAIN LAYOUT & HEADER ===================== */
+        .main-wrap {
+            position: relative;
+            z-index: 10;
+            padding-top: 34px;
+            padding-bottom: 64px;
+        }
+
+        .page-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
             gap: 16px;
-        }
-
-        .page-header-text { flex: 1; min-width: 280px; }
-
-        .page-eyebrow {
-            display: inline-flex; align-items: center; gap: 8px;
-            font-size: 11px; font-weight: 700; color: var(--blue);
-            text-transform: uppercase; letter-spacing: 1.5px;
-            margin-bottom: 8px;
-        }
-        .page-eyebrow::before {
-            content: ''; width: 24px; height: 2px; background: var(--blue); border-radius: 2px;
+            flex-wrap: wrap;
+            margin-bottom: 26px;
+            animation: riseIn 0.6s var(--ease-spring) both;
         }
 
         .page-title {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-weight: 800; font-size: 32px; color: var(--navy);
-            margin: 0 0 6px; letter-spacing: -0.8px; line-height: 1.15;
-        }
-        .page-sub { font-size: 14px; color: var(--muted); margin: 0; font-weight: 400; }
-
-        .header-pill {
-            display: inline-flex; align-items: center; gap: 8px;
-            padding: 8px 14px; border-radius: 999px;
-            background: #fff; border: 1px solid var(--line);
-            font-size: 12px; font-weight: 600; color: var(--navy-soft);
-            box-shadow: var(--shadow-sm);
-        }
-        .header-pill .dot {
-            width: 8px; height: 8px; border-radius: 50%; background: #10B981;
-            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
-            animation: pulseDot 2s ease-in-out infinite;
-        }
-        @keyframes pulseDot {
-            0%, 100% { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
-            50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.05); }
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(24px, 3vw, 32px);
+            font-weight: 800;
+            letter-spacing: -0.7px;
+            margin: 0 0 8px;
+            color: var(--navy);
         }
 
-        /* ===================== CARDS ===================== */
-        .card-premium {
+        .page-sub {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 13.5px;
+            margin: 0;
+        }
+
+        .update-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 12px;
+            border-radius: 999px;
             background: var(--surface);
-            border: 1px solid var(--line);
-            border-radius: var(--radius-lg);
+            border: 1px solid var(--blue-100);
+            color: var(--navy-soft);
+            font-size: 12px;
+            font-weight: 600;
             box-shadow: var(--shadow-sm);
-            overflow: hidden;
-            transition: box-shadow 0.3s ease, transform 0.3s ease;
         }
 
-        /* Stats Cards */
-        .stat-card {
+        .live-dot {
             position: relative;
-            padding: 24px;
-            background: var(--surface);
-            border: 1px solid var(--line);
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-sm);
-            overflow: hidden;
-            transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #22c55e;
         }
-        .stat-card::before {
-            content: '';
+
+        .live-dot::after {
+            content: "";
             position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 3px;
-            background: var(--accent-color);
-            transform: scaleX(0);
-            transform-origin: left;
-            transition: transform 0.4s ease;
-        }
-        .stat-card:hover {
-            transform: translateY(-4px);
-            box-shadow: var(--shadow-lg);
-            border-color: transparent;
-        }
-        .stat-card:hover::before { transform: scaleX(1); }
-
-        .stat-card.racc { --accent-color: linear-gradient(90deg, #3B82F6, #2563EB); --icon-bg: #EFF6FF; --icon-color: #2563EB; --badge-bg: #DBEAFE; --badge-color: #1E40AF; --glow: rgba(37, 99, 235, 0.12); }
-        .stat-card.sav { --accent-color: linear-gradient(90deg, #EF4444, #DC2626); --icon-bg: #FEF2F2; --icon-color: #DC2626; --badge-bg: #FEE2E2; --badge-color: #991B1B; --glow: rgba(220, 38, 38, 0.12); }
-        .stat-card.presta { --accent-color: linear-gradient(90deg, #10B981, #059669); --icon-bg: #F0FDF4; --icon-color: #059669; --badge-bg: #D1FAE5; --badge-color: #065F46; --glow: rgba(16, 185, 129, 0.12); }
-
-        .stat-card:hover { box-shadow: 0 20px 40px -12px var(--glow); }
-
-        .stat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .stat-type {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-weight: 800; font-size: 14px; color: var(--navy-soft);
-            letter-spacing: 0.5px;
-        }
-        .stat-icon {
-            width: 44px; height: 44px; border-radius: 12px;
-            display: grid; place-items: center; font-size: 17px;
-            background: var(--icon-bg); color: var(--icon-color);
-            transition: transform 0.3s ease;
-        }
-        .stat-card:hover .stat-icon { transform: scale(1.08) rotate(-5deg); }
-
-        .stat-value {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 30px; font-weight: 800; color: var(--navy);
-            letter-spacing: -1px; line-height: 1;
-            font-variant-numeric: tabular-nums;
-            margin-bottom: 4px;
-        }
-        .stat-value.secondary {
-            font-size: 15px; font-weight: 700; color: var(--muted);
-            letter-spacing: -0.2px; margin-top: 4px;
-        }
-        .stat-value.secondary .label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-right: 4px; }
-
-        .stat-label {
-            font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--muted);
-            margin-bottom: 8px; letter-spacing: 0.8px;
-        }
-
-        .stat-footer {
-            margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line-soft);
-            display: flex; justify-content: space-between; align-items: center;
-            font-size: 12px; color: var(--muted); font-weight: 500;
-        }
-        .stat-footer i { color: var(--muted); }
-
-        .stat-badge {
-            font-size: 10px; padding: 4px 9px; border-radius: 6px; font-weight: 700;
-            background: var(--badge-bg); color: var(--badge-color); letter-spacing: 0.3px;
-        }
-
-        /* ===================== FORM ===================== */
-        .form-section {
-            background: var(--surface);
-            border: 1px solid var(--line);
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-sm);
-            overflow: hidden;
-            margin-bottom: 24px;
-        }
-
-        .form-header {
-            padding: 20px 24px;
-            border-bottom: 1px solid var(--line-soft);
-            background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
-            display: flex; align-items: center; justify-content: space-between;
-            flex-wrap: wrap; gap: 12px;
-        }
-        .form-header h5 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-weight: 800; font-size: 15px; color: var(--navy);
-            margin: 0; display: flex; align-items: center; gap: 10px;
-        }
-        .form-header .icon-wrap {
-            width: 32px; height: 32px; border-radius: 8px;
-            background: linear-gradient(135deg, var(--indigo), var(--blue));
-            color: #fff; display: grid; place-items: center; font-size: 13px;
-        }
-        .form-header .hint { font-size: 12px; color: var(--muted); font-weight: 500; }
-
-        .form-body { padding: 24px; }
-
-        .form-label {
-            font-size: 12px; font-weight: 600; color: var(--navy-soft);
-            margin-bottom: 6px; display: block; letter-spacing: 0.2px;
-        }
-        .form-control, .form-select {
-            border: 1.5px solid var(--line); border-radius: 10px; padding: 11px 14px;
-            font-size: 14px; box-shadow: none; background: #fff;
-            transition: all 0.2s ease;
-        }
-        .form-control:hover, .form-select:hover { border-color: #CBD5E1; }
-        .form-control:focus, .form-select:focus {
-            border-color: var(--blue);
-            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
-            background: #fff;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%);
-            border: none; border-radius: 10px; padding: 11px 24px;
-            font-weight: 600; font-size: 14px; color: #fff;
-            transition: all 0.25s ease;
-            box-shadow: var(--shadow-blue);
-        }
-        .btn-primary:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 14px 32px -8px rgba(37, 99, 235, 0.5);
-            background: linear-gradient(135deg, var(--blue-dark) 0%, var(--indigo) 100%);
-        }
-        .btn-primary:active { transform: translateY(0); }
-
-        /* ===================== TABLE ===================== */
-        .table-section {
-            background: var(--surface);
-            border: 1px solid var(--line);
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-sm);
-            overflow: hidden;
-        }
-
-        .table-header {
-            padding: 20px 24px;
-            border-bottom: 1px solid var(--line-soft);
-            display: flex; justify-content: space-between; align-items: center;
-            background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
-            flex-wrap: wrap; gap: 12px;
-        }
-        .table-header h5 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-weight: 800; font-size: 15px; color: var(--navy);
-            margin: 0; display: flex; align-items: center; gap: 10px;
-        }
-        .table-header .icon-wrap {
-            width: 32px; height: 32px; border-radius: 8px;
-            background: var(--bg-soft); color: var(--navy-soft);
-            display: grid; place-items: center; font-size: 13px;
-        }
-        .table-count {
-            font-size: 12px; font-weight: 600; color: var(--muted);
-            padding: 4px 10px; border-radius: 6px; background: var(--bg-soft);
-        }
-
-        .table { margin: 0; }
-        .table thead th {
-            background: #F8FAFC; color: var(--muted);
-            font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.8px;
-            font-weight: 700; padding: 14px 24px;
-            border-bottom: 1px solid var(--line); white-space: nowrap;
-        }
-        .table tbody td {
-            padding: 18px 24px; vertical-align: middle; font-size: 14px;
-            border-bottom: 1px solid var(--line-soft);
-            color: var(--ink);
-        }
-        .table tbody tr:last-child td { border-bottom: none; }
-        .table tbody tr {
-            transition: background 0.2s ease;
-        }
-        .table tbody tr:hover { background: #F8FAFC; }
-
-        .td-file {
-            font-weight: 600; color: var(--navy);
-            display: flex; align-items: center; gap: 10px;
-        }
-        .td-file i { color: var(--muted); font-size: 13px; }
-
-        .td-value {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-weight: 700; color: var(--navy);
-            font-variant-numeric: tabular-nums;
-        }
-        .td-muted { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 500; }
-
-        .badge-type {
-            display: inline-flex; align-items: center; gap: 6px;
-            font-size: 10.5px; padding: 5px 10px; border-radius: 6px; font-weight: 700;
-            letter-spacing: 0.4px;
-        }
-        .badge-type::before {
-            content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
-        }
-        .badge-racc { background: #EFF6FF; color: #2563EB; }
-        .badge-sav { background: #FEF2F2; color: #DC2626; }
-        .badge-presta { background: #F0FDF4; color: #059669; }
-
-        .btn-action {
-            display: inline-flex; align-items: center; justify-content: center;
-            width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line);
-            color: var(--muted); background: #fff; transition: all 0.2s; text-decoration: none;
-        }
-        .btn-action:hover {
-            color: var(--blue); border-color: var(--blue);
-            background: #EFF6FF; transform: translateY(-1px);
-            box-shadow: var(--shadow-sm);
+            inset: -4px;
+            border-radius: 50%;
+            border: 2px solid #22c55e;
+            animation: statusRipple 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
         }
 
         /* ===================== ALERTS ===================== */
-        .alert {
-            border: none; border-radius: 12px; font-size: 14px;
-            padding: 14px 18px; margin-bottom: 24px; font-weight: 500;
-            display: flex; align-items: flex-start; gap: 12px;
+        .alert-modern,
+        .alert-ok {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            border-radius: 16px;
+            font-size: 13.5px;
+            font-weight: 500;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-sm);
+            animation: riseIn 0.45s var(--ease-spring) both;
         }
-        .alert i { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
-        .alert-success { background: #F0FDF4; color: #166534; border: 1px solid #BBF7D0; }
-        .alert-danger { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
 
-        /* Empty state */
-        .empty-state {
-            text-align: center; padding: 60px 24px;
+        .alert-modern {
+            border: 1px solid rgba(220, 38, 38, 0.25);
+            background: rgba(254, 242, 242, 0.94);
+            color: #b91c1c;
         }
-        .empty-icon {
-            width: 64px; height: 64px; border-radius: 50%;
-            background: var(--bg-soft); color: var(--muted);
-            display: inline-grid; place-items: center; font-size: 24px;
-            margin-bottom: 16px;
-        }
-        .empty-title { font-weight: 700; color: var(--navy); margin-bottom: 4px; font-size: 15px; }
-        .empty-sub { color: var(--muted); font-size: 13px; margin: 0; }
 
-        /* Pagination */
-        .pagination-wrap {
+        .alert-ok {
+            border: 1px solid rgba(22, 163, 74, 0.28);
+            background: rgba(240, 253, 244, 0.94);
+            color: #15803d;
+        }
+
+        /* ===================== BIG STAT CARDS ===================== */
+        .stat-card {
+            --mx: 50%;
+            --my: 50%;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+            will-change: transform, box-shadow;
+            animation: riseIn 0.65s var(--ease-spring) both;
+            transition:
+                transform 0.38s var(--ease-spring),
+                box-shadow 0.38s var(--ease-spring),
+                border-color 0.3s ease;
+        }
+
+        .stat-card.big {
+            gap: 18px;
+            padding: 30px 28px;
+            min-height: 268px;
+            border-radius: 24px;
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Top energy bar */
+        .stat-card.big::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4.5px;
+            background: var(--acc);
+            z-index: 2;
+            transition: height 0.3s var(--ease-spring);
+        }
+
+        /* Cursor-tracking radial spotlight */
+        .stat-card.big::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: inherit;
+            background: radial-gradient(
+                360px circle at var(--mx) var(--my),
+                var(--glow, rgba(30, 99, 233, 0.095)),
+                transparent 65%
+            );
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+        }
+
+        .stat-card.t-racc   { --acc: linear-gradient(90deg, var(--navy), var(--blue), var(--blue-light)); --glow: rgba(30, 99, 233, 0.10); }
+        .stat-card.t-sav    { --acc: linear-gradient(90deg, #991b1b, #ef4444); --glow: rgba(239, 68, 68, 0.08); }
+        .stat-card.t-presta { --acc: linear-gradient(90deg, #166534, #22c55e); --glow: rgba(34, 197, 94, 0.08); }
+
+        .stat-card.big:hover {
+            transform: translateY(-7px);
+            border-color: var(--line-blue);
+            box-shadow: var(--shadow-blue);
+        }
+
+        .stat-card.big:hover::after { opacity: 1; }
+
+        /* Corner watermark icon */
+        .stat-watermark {
+            position: absolute;
+            right: -12px;
+            bottom: -14px;
+            font-size: 96px;
+            color: var(--blue);
+            opacity: 0.032;
+            pointer-events: none;
+            transform: rotate(-12deg) scale(0.94);
+            transition: opacity 0.45s ease, transform 0.55s var(--ease-spring);
+            z-index: -1;
+        }
+
+        .stat-card.t-sav .stat-watermark    { color: #dc2626; }
+        .stat-card.t-presta .stat-watermark { color: #16a34a; }
+
+        .stat-card.big:hover .stat-watermark {
+            opacity: 0.075;
+            transform: rotate(-4deg) scale(1.05) translate(-6px, -6px);
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            flex-shrink: 0;
+            border-radius: 16px;
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+            color: #fff;
+            background: linear-gradient(135deg, var(--navy), var(--blue));
+            box-shadow: 0 10px 22px rgba(30, 99, 233, 0.28);
+            transition: transform 0.4s var(--ease-bounce), box-shadow 0.35s ease;
+        }
+
+        .stat-icon.red {
+            background: linear-gradient(135deg, #b91c1c, #ef4444);
+            box-shadow: 0 10px 22px rgba(220, 38, 38, 0.26);
+        }
+
+        .stat-icon.green {
+            background: linear-gradient(135deg, #15803d, #22c55e);
+            box-shadow: 0 10px 22px rgba(22, 163, 74, 0.26);
+        }
+
+        .stat-card.big:hover .stat-icon {
+            transform: translateY(-2px) scale(1.07) rotate(-4deg);
+        }
+
+        .stat-type {
+            font-family: 'Manrope', sans-serif;
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            color: var(--navy);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        [data-period-label] {
+            text-transform: none;
+            letter-spacing: 0;
+            font-weight: 600;
+            color: var(--blue);
+            opacity: 0.9;
+        }
+
+        .stat-value {
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(32px, 3.2vw, 42px);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -1.2px;
+            color: var(--navy);
+            font-variant-numeric: tabular-nums;
+            transform-origin: left center;
+        }
+
+        .stat-value.is-updating {
+            animation: valuePop 0.42s var(--ease-spring);
+        }
+
+        .stat-value small {
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--blue);
+            margin-left: 3px;
+        }
+
+        .period-select {
+            width: 100%;
+            padding: 10px 15px;
+            border-radius: 13px;
+            border: 1.5px solid var(--blue-100);
+            background: var(--blue-50);
+            color: var(--navy);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .period-select:hover {
+            border-color: var(--line-blue);
+            background: #fff;
+        }
+
+        .period-select:focus {
+            outline: none;
+            background: #fff;
+            border-color: var(--blue);
+            box-shadow: 0 0 0 4px rgba(30, 99, 233, 0.14);
+        }
+
+        .btn-brut {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            border-radius: 999px;
+            border: 1px solid var(--blue-200);
+            background: var(--surface);
+            color: var(--blue);
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition:
+                transform 0.25s var(--ease-spring),
+                background 0.25s ease,
+                border-color 0.25s ease,
+                color 0.25s ease,
+                box-shadow 0.25s ease;
+        }
+
+        .btn-brut:hover {
+            background: var(--blue-50);
+            border-color: var(--blue);
+            transform: translateY(-1px);
+        }
+
+        .btn-brut.open {
+            background: linear-gradient(135deg, var(--navy), var(--blue));
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 8px 18px rgba(30, 99, 233, 0.26);
+        }
+
+        .brut-box {
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 13px;
+            background: var(--blue-50);
+            border: 1px solid var(--blue-100);
+            font-family: 'Manrope', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--navy);
+            font-variant-numeric: tabular-nums;
+            animation: brutReveal 0.32s var(--ease-spring) both;
+        }
+
+        /* ===================== IMPORT & HISTORY CARDS ===================== */
+        .card-custom {
+            position: relative;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            background: var(--surface);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            margin-bottom: 24px;
+            animation: riseIn 0.7s var(--ease-spring) both;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card-custom:hover {
+            border-color: rgba(30, 99, 233, 0.18);
+        }
+
+        .card-custom.accent::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--navy), var(--blue), var(--blue-light));
+        }
+
+        .card-body-pad { padding: 26px 28px; }
+
+        .card-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .card-title {
+            font-family: 'Manrope', sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--navy);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-title i {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #fff;
+            background: linear-gradient(135deg, var(--navy), var(--blue));
+            box-shadow: 0 6px 14px rgba(30, 99, 233, 0.25);
+        }
+
+        .hint {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--blue);
+            background: var(--blue-50);
+            border: 1px solid var(--blue-100);
+            padding: 5px 12px;
+            border-radius: 999px;
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--navy-soft);
+            margin-bottom: 7px;
+        }
+
+        .form-select,
+        .form-control {
+            height: 46px;
+            border-radius: 14px;
+            border: 1.5px solid var(--line);
+            background-color: var(--blue-50);
+            color: var(--ink);
+            font-size: 13px;
+            font-weight: 500;
+            padding-left: 16px;
+            transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .form-control[type=file] { padding: 10px 14px; }
+
+        .form-select:hover,
+        .form-control:hover {
+            border-color: var(--line-blue);
+            background-color: #fff;
+        }
+
+        .form-select:focus,
+        .form-control:focus {
+            background-color: #fff;
+            border-color: var(--blue);
+            box-shadow: 0 0 0 4px rgba(30, 99, 233, 0.14);
+        }
+
+        .btn-go {
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            height: 46px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, var(--navy), var(--blue));
+            color: #fff;
+            font-size: 13.5px;
+            font-weight: 700;
+            box-shadow: 0 10px 22px rgba(30, 99, 233, 0.28);
+            transition: transform 0.25s var(--ease-spring), box-shadow 0.25s ease, background 0.25s ease;
+        }
+
+        .btn-go::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+            transform: skewX(-22deg);
+            transition: left 0.55s var(--ease-spring);
+        }
+
+        .btn-go:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, var(--blue), var(--blue-vivid));
+            box-shadow: 0 14px 28px rgba(30, 99, 233, 0.38);
+            color: #fff;
+        }
+
+        .btn-go:hover::before { left: 150%; }
+        .btn-go:active { transform: translateY(0) scale(0.98); }
+        .btn-go:disabled { opacity: 0.72; transform: none; cursor: not-allowed; }
+
+        /* ===================== HISTORY TOOLBAR & TABLE ===================== */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--line);
+            background: rgba(248, 250, 255, 0.65);
+        }
+
+        .search {
+            position: relative;
+            flex: 1;
+            min-width: 230px;
+        }
+
+        .search i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 13px;
+            transition: color 0.25s ease;
+        }
+
+        .search input {
+            width: 100%;
+            height: 43px;
+            border-radius: 999px;
+            border: 1.5px solid var(--line);
+            background: #fff;
+            padding: 0 18px 0 42px;
+            font-size: 13px;
+            color: var(--ink);
+            outline: none;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .search input:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 4px rgba(30, 99, 233, 0.13);
+        }
+
+        .search:focus-within i { color: var(--blue); }
+
+        .pills {
+            display: inline-flex;
+            gap: 4px;
+            padding: 4px;
+            border: 1px solid var(--blue-100);
+            border-radius: 999px;
+            background: #fff;
+            box-shadow: inset 0 1px 2px rgba(10, 31, 68, 0.03);
+        }
+
+        .pill {
+            border: none;
+            background: transparent;
+            padding: 7px 18px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.25s var(--ease-spring);
+        }
+
+        .pill:hover {
+            color: var(--blue);
+            background: var(--blue-50);
+        }
+
+        .pill.active {
+            background: linear-gradient(135deg, var(--navy), var(--blue));
+            color: #fff;
+            box-shadow: 0 6px 16px rgba(30, 99, 233, 0.28);
+        }
+
+        .tbl {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .tbl th {
+            padding: 13px 20px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.9px;
+            text-transform: uppercase;
+            color: var(--muted);
+            background: var(--blue-50);
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .tbl td {
+            padding: 16px 20px;
+            font-size: 13.5px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: middle;
+            transition: background 0.2s ease;
+        }
+
+        .tbl tbody tr {
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .tbl tbody tr:hover td {
+            background: rgba(30, 99, 233, 0.04);
+        }
+
+        .tbl tbody tr:last-child td { border-bottom: none; }
+
+        .num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .num b {
+            color: var(--navy);
+            font-family: 'Manrope', sans-serif;
+            font-weight: 800;
+        }
+
+        .file-cell {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .file-ico {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            background: var(--blue-50);
+            border: 1px solid var(--blue-100);
+            color: var(--blue);
+            font-size: 15px;
+            transition: transform 0.3s var(--ease-bounce), background 0.25s ease, color 0.25s ease;
+        }
+
+        .tbl tbody tr:hover .file-ico {
+            background: linear-gradient(135deg, var(--navy), var(--blue));
+            border-color: transparent;
+            color: #fff;
+            transform: scale(1.06) rotate(-3deg);
+        }
+
+        .file-name {
+            font-weight: 700;
+            color: var(--navy);
+            word-break: break-all;
+        }
+
+        .file-sub {
+            font-size: 11.5px;
+            color: var(--muted);
+        }
+
+        .type-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+        }
+
+        .type-racc   { background: var(--blue-50); color: var(--blue); border: 1px solid var(--blue-200); }
+        .type-sav    { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .type-presta { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+        .type-other  { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
+
+        .btn-act {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            border: 1px solid var(--blue-100);
+            background: var(--surface);
+            color: var(--blue);
+            text-decoration: none;
+            transition:
+                transform 0.28s var(--ease-bounce),
+                background 0.22s ease,
+                border-color 0.22s ease,
+                color 0.22s ease,
+                box-shadow 0.22s ease;
+        }
+
+        .btn-act:hover {
+            background: linear-gradient(135deg, var(--navy), var(--blue));
+            border-color: transparent;
+            color: #fff;
+            transform: translateY(-2px) scale(1.06);
+            box-shadow: 0 8px 16px rgba(30, 99, 233, 0.26);
+        }
+
+        .empty {
+            text-align: center;
+            padding: 56px 20px;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .empty i {
+            font-size: 36px;
+            color: var(--blue-light);
+            margin-bottom: 12px;
+            display: block;
+            opacity: 0.75;
+        }
+
+        .pager {
             padding: 16px 24px;
-            border-top: 1px solid var(--line-soft);
-            background: #F8FAFC;
+            border-top: 1px solid var(--line);
+            background: rgba(248, 250, 255, 0.5);
         }
 
-        /* ===================== RESPONSIVE ===================== */
+        /* ===================== RESPONSIVE & A11Y ===================== */
         @media (max-width: 768px) {
-            .main-container { padding: 24px 16px; }
-            .navbar-inner { padding: 0 16px; }
-            .page-title { font-size: 26px; }
-            .stat-value { font-size: 26px; }
-            .table thead th, .table tbody td { padding: 14px 16px; }
+            .navbar-custom { padding: 10px 16px !important; }
+            .stat-card.big { padding: 24px 22px; min-height: 230px; }
+            .card-body-pad { padding: 20px; }
+            .toolbar { padding: 14px 16px; }
         }
 
-        /* Fade-in animation */
-        .fade-up {
-            animation: fadeUp 0.5s ease-out both;
-        }
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
         }
     </style>
 </head>
 
-<body>
+<body class="d-flex flex-column">
 
-<!-- NAVBAR -->
-<nav class="navbar">
-    <div class="navbar-inner">
-        <a href="{{ route('home') }}" class="brand">
-            <span class="brand-badge"><i class="fa-solid fa-file-export"></i></span>
-            <span class="brand-text">
-                <span class="brand-title">Exports & Analyses</span>
-                <span class="brand-sub">Tableau de bord</span>
+    <div class="aurora"></div>
+    <div class="grid-overlay"></div>
+    <canvas id="particles"></canvas>
+
+    <nav class="navbar navbar-custom" id="mainNavbar">
+        <div class="container-fluid">
+            <span class="navbar-brand">
+                <div class="brand-icon"><i class="fa-solid fa-file-excel"></i></div>
+                Gestion des Factures SAV
             </span>
-        </a>
-        <div class="nav-actions">
-            <div class="header-pill d-none d-md-inline-flex">
-                <span class="dot"></span>
-                <span>Session active</span>
-            </div>
-            <a href="{{ route('home') }}" class="btn-back">
-                <i class="fa-solid fa-arrow-left"></i> Retour
-            </a>
-        </div>
-    </div>
-</nav>
 
-<div class="main-container">
+            @php $isManager = session('role') === 'manager'; @endphp
+            <div class="nav-right">
+                @unless($isManager)
+                    <a href="{{ route('home') }}" class="btn-nav"><i class="fa-solid fa-house"></i> Accueil</a>
+                    <a href="{{ route('factures.index') }}" class="btn-nav"><i class="fa-solid fa-file-invoice-dollar"></i> Traitement</a>
+                    <a href="{{ route('archive.index') }}" class="btn-nav"><i class="fa-solid fa-box-archive"></i> Archive</a>
+                    <a href="{{ route('eps.check') }}" class="btn-nav"><i class="fa-solid fa-magnifying-glass-dollar"></i> Vérification EP</a>
+                    <a href="{{ route('eps.export') }}" class="btn-nav"><i class="fa-solid fa-file-import"></i> Vérification (Export)</a>
+                    <a href="{{ route('eps.enrich') }}" class="btn-nav"><i class="fa-solid fa-table-list"></i> Complétion Contestation</a>
+                @endunless
+                <a href="{{ url()->current() }}" class="btn-nav primary"><i class="fa-solid fa-chart-line"></i> Exports</a>
 
-    <!-- HEADER -->
-    <div class="page-header fade-up">
-        <div class="page-header-text">
-            <div class="page-eyebrow">Module de gestion</div>
-            <h1 class="page-title">Exports RACC / SAV / PRESTA</h1>
-            <p class="page-sub">Consultez les derniers totaux et gérez l'historique de vos imports.</p>
-        </div>
-    </div>
-
-    <!-- ALERTS -->
-    @if(session('success'))
-        <div class="alert alert-success fade-up">
-            <i class="fa-solid fa-circle-check"></i>
-            <div>{{ session('success') }}</div>
-        </div>
-    @endif
-    @if($errors->any())
-        <div class="alert alert-danger fade-up">
-            <i class="fa-solid fa-triangle-exclamation"></i>
-            <div>
-                @foreach($errors->all() as $error) <div>{{ $error }}</div> @endforeach
-            </div>
-        </div>
-    @endif
-
-    <!-- CARDS -->
-    <div class="row g-3 mb-4">
-        @foreach(['RACC', 'SAV', 'PRESTA'] as $index => $type)
-            @php
-                $item = $latest->get($type);
-                $iconClass = strtolower($type);
-            @endphp
-            <div class="col-md-4 fade-up" style="animation-delay: {{ $index * 0.05 + 0.1 }}s">
-                <div class="stat-card {{ $iconClass }}">
-                    <div class="stat-header">
-                        <div class="stat-type">{{ $type }}</div>
-                        <div class="stat-icon">
-                            @if($type === 'RACC')
-                                <i class="fa-solid fa-receipt"></i>
-                            @elseif($type === 'SAV')
-                                <i class="fa-solid fa-screwdriver-wrench"></i>
-                            @else
-                                <i class="fa-solid fa-briefcase"></i>
-                            @endif
-                        </div>
-                    </div>
-
-                    <div class="stat-label">Total</div>
-                    <div class="stat-value">{{ $item ? number_format((float)$item->total, 2, ',', ' ') : '—' }}</div>
-
-                    <div class="stat-value secondary">
-                        <span class="label">Totale Brut :</span>{{ $item ? number_format((float)$item->total_brut, 2, ',', ' ') : '—' }}
-                    </div>
-
-                    <div class="stat-footer">
-                        <span>
-                            <i class="fa-regular fa-clock me-1"></i>
-                            {{ $item ? $item->created_at->format('d/m/Y H:i') : 'Aucun import' }}
-                        </span>
-                        @if($item)
-                            <span class="stat-badge">{{ number_format($item->row_count) }} lignes</span>
-                        @endif
-                    </div>
-                </div>
-            </div>
-        @endforeach
-    </div>
-
-    <!-- ADMIN IMPORT -->
-    @if((auth()->check() && auth()->user()->role === 'admin') || session('role') === 'admin')
-    <div class="form-section fade-up" style="animation-delay: 0.25s">
-        <div class="form-header">
-            <h5>
-                <span class="icon-wrap"><i class="fa-solid fa-cloud-arrow-up"></i></span>
-                Importer un nouvel export
-            </h5>
-            <span class="hint">Formats acceptés : .xlsx, .xls, .csv, .txt</span>
-        </div>
-        <div class="form-body">
-            <form method="POST" action="{{ route('exports.store') }}" enctype="multipart/form-data" class="row g-3 align-items-end">
-                @csrf
-                <div class="col-md-3">
-                    <label class="form-label">Type d'export</label>
-                    <select name="type" class="form-select" required>
-                        <option value="RACC">RACC</option>
-                        <option value="SAV">SAV</option>
-                        <option value="PRESTA">PRESTA</option>
-                    </select>
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label">Fichier à importer</label>
-                    <input type="file" name="file" class="form-control" accept=".xlsx,.xls,.csv,.txt" required>
-                </div>
-                <div class="col-md-3">
-                    <button class="btn btn-primary w-100" type="submit">
-                        <i class="fa-solid fa-upload me-2"></i> Importer
+                <form action="{{ route('logout') }}" method="POST" class="d-inline m-0">
+                    @csrf
+                    <button type="submit" class="btn-logout">
+                        <i class="fa-solid fa-right-from-bracket"></i> Déconnexion
                     </button>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
-    </div>
-    @endif
+    </nav>
 
-    <!-- HISTORY TABLE -->
-    <div class="table-section fade-up" style="animation-delay: 0.3s">
-        <div class="table-header">
-            <h5>
-                <span class="icon-wrap"><i class="fa-solid fa-clock-rotate-left"></i></span>
-                Historique des imports
-            </h5>
-            @if($history->count())
-                <span class="table-count">{{ $history->total() ?? $history->count() }} import(s)</span>
-            @endif
+    @php
+        $types = ['RACC', 'SAV', 'PRESTA'];
+        $items = collect($types)->mapWithKeys(fn ($t) => [$t => $latest->get($t)])->filter();
+
+        $sumTotal = $items->sum(fn ($i) => (float) $i->total);
+        $sumBrut = $items->sum(fn ($i) => (float) $i->total_brut);
+        $lastUpdate = $items->max(fn ($i) => $i->created_at);
+
+        $icons = ['RACC' => ['fa-receipt', ''], 'SAV' => ['fa-screwdriver-wrench', 'red'], 'PRESTA' => ['fa-briefcase', 'green']];
+        $isAdmin = (auth()->check() && auth()->user()->role === 'admin') || session('role') === 'admin';
+    @endphp
+
+    <div class="container main-wrap">
+
+        <div class="page-head {{ $isManager ? 'justify-content-center text-center' : '' }}">
+            <div>
+                <h1 class="page-title">Exports RACC / SAV / PRESTA</h1>
+                <p class="page-sub {{ $isManager ? 'justify-content-center' : '' }}">
+                    <span>Derniers totaux par type d'export</span>
+                    @if($lastUpdate)
+                        <span class="update-pill">
+                            <span class="live-dot"></span>
+                            Dernière mise à jour : {{ $lastUpdate->format('d/m/Y à H:i') }}
+                        </span>
+                    @endif
+                </p>
+            </div>
         </div>
-        <div class="table-responsive">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Type</th>
-                        <th>Fichier</th>
-                        <th>Lignes</th>
-                        <th>TOTAL</th>
-                        <th>TOTAL BRUT</th>
-                        <th>Date d'import</th>
-                        <th class="text-end">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($history as $batch)
-                        @php
-                            $badgeClass = match($batch->type) {
-                                'RACC' => 'badge-racc',
-                                'SAV' => 'badge-sav',
-                                'PRESTA' => 'badge-presta',
-                                default => 'bg-light text-dark'
-                            };
-                        @endphp
-                        <tr>
-                            <td>
-                                <span class="badge-type {{ $badgeClass }}">{{ $batch->type }}</span>
-                            </td>
-                            <td>
-                                <span class="td-file">
-                                    <i class="fa-regular fa-file"></i>
-                                    {{ $batch->original_filename }}
-                                </span>
-                            </td>
-                            <td class="td-muted">{{ number_format($batch->row_count) }}</td>
-                            <td class="td-value">{{ number_format((float)$batch->total, 2, ',', ' ') }}</td>
-                            <td class="td-muted">{{ number_format((float)$batch->total_brut, 2, ',', ' ') }}</td>
-                            <td class="td-muted">{{ $batch->created_at->format('d/m/Y H:i') }}</td>
-                            <td class="text-end">
-                                <div class="d-flex justify-content-end gap-2">
-                                    <a class="btn-action" href="{{ route('exports.show', $batch) }}" title="Détails">
-                                        <i class="fa-solid fa-eye"></i>
-                                    </a>
-                                    <a class="btn-action" href="{{ route('exports.original', $batch) }}" title="Fichier original">
-                                        <i class="fa-solid fa-download"></i>
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7">
-                                <div class="empty-state">
-                                    <div class="empty-icon"><i class="fa-solid fa-inbox"></i></div>
-                                    <div class="empty-title">Aucun import pour le moment</div>
-                                    <p class="empty-sub">Importez votre premier fichier pour commencer.</p>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        @if($history->hasPages())
-            <div class="pagination-wrap">
-                {{ $history->links() }}
+
+        @if(session('success'))
+            <div class="alert-ok"><i class="fa-solid fa-circle-check mt-1"></i><div>{{ session('success') }}</div></div>
+        @endif
+
+        @if(session('error'))
+            <div class="alert-modern"><i class="fa-solid fa-triangle-exclamation mt-1"></i><div>{{ session('error') }}</div></div>
+        @endif
+
+        @if($errors->any())
+            <div class="alert-modern">
+                <i class="fa-solid fa-triangle-exclamation mt-1"></i>
+                <div>
+                    @foreach($errors->all() as $error) <div>{{ $error }}</div> @endforeach
+                </div>
             </div>
         @endif
+
+        <!-- TOTAUX PAR TYPE -->
+        <div class="row g-4 mb-4 {{ $isManager ? 'justify-content-center' : '' }}">
+
+            @foreach($types as $i => $type)
+                @php
+                    $item = $latest->get($type);
+                    [$ico, $tone] = $icons[$type];
+                    $periods = [];
+                    if ($item) {
+                        $pt = $item->period_totals ?? null;
+                        $periods = is_string($pt) ? (json_decode($pt, true) ?: []) : (is_array($pt) ? $pt : []);
+                        ksort($periods);
+                    }
+                @endphp
+
+                <div class="col-lg-4">
+                    <div class="stat-card big t-{{ strtolower($type) }}" style="animation-delay: {{ $i * 0.09 }}s" data-periods="{{ json_encode($periods) }}" data-all-total="{{ $item ? (float) $item->total : 0 }}" data-all-brut="{{ $item ? (float) $item->total_brut : 0 }}">
+
+                        <i class="fa-solid {{ $ico }} stat-watermark" aria-hidden="true"></i>
+
+                        <div class="stat-top">
+                            <div class="stat-icon {{ $tone }}"><i class="fa-solid {{ $ico }}"></i></div>
+                            <div class="stat-type">{{ $type }}</div>
+                        </div>
+
+                        <div>
+                            <div class="stat-label">Total <span data-period-label>· Toutes les périodes</span></div>
+                            <div class="stat-value">
+                                <span data-total-val>{{ $item ? number_format((float) $item->total, 2, ',', ' ') : '—' }}</span>
+                                @if($item)<small>€</small>@endif
+                            </div>
+                        </div>
+
+                        @if($item && count($periods))
+                            <div>
+                                <select class="period-select" data-period-select aria-label="Période">
+                                    <option value="">Toutes les périodes</option>
+                                    @foreach($periods as $p => $v)
+                                        <option value="{{ $p }}">{{ $p }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        @endif
+
+                        @if($item)
+                            <div>
+                                <button type="button" class="btn-brut" data-brut-btn>
+                                    <i class="fa-regular fa-eye"></i> Total brut
+                                </button>
+
+                                <div class="brut-box" data-brut-box hidden>
+                                    <span data-brut-val>{{ number_format((float) $item->total_brut, 2, ',', ' ') }}</span> €
+                                </div>
+                            </div>
+                        @endif
+
+                    </div>
+                </div>
+            @endforeach
+
+        </div>
+
+        <!-- IMPORT (ADMIN) -->
+        @if($isAdmin)
+            <div class="card-custom accent" style="animation-delay: 0.22s;">
+                <div class="card-body-pad">
+                    <div class="card-title-row">
+                        <h2 class="card-title"><i class="fa-solid fa-cloud-arrow-up"></i> Importer un nouvel export</h2>
+                        <span class="hint">Formats acceptés : .xlsx, .xls, .csv, .txt</span>
+                    </div>
+
+                    <form id="import-form" method="POST" action="{{ route('exports.store') }}" enctype="multipart/form-data" class="row g-3 align-items-end">
+                        @csrf
+
+                        <div class="col-md-3">
+                            <label class="form-label"><i class="fa-solid fa-tag me-1 text-primary"></i> Type d'export</label>
+                            <select name="type" class="form-select" required>
+                                @foreach($types as $t)
+                                    <option value="{{ $t }}">{{ $t }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label"><i class="fa-solid fa-file-import me-1 text-primary"></i> Fichier à importer</label>
+                            <input type="file" name="file" class="form-control" accept=".xlsx,.xls,.csv,.txt" required>
+                        </div>
+
+                        <div class="col-md-3">
+                            <button class="btn-go" type="submit" id="btn-import">
+                                <i class="fa-solid fa-upload"></i> Importer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        @endif
+
+        <!-- HISTORIQUE (ADMIN UNIQUEMENT) -->
+        @if($isAdmin)
+        <div class="card-custom accent" style="animation-delay: 0.30s;">
+
+            <div class="toolbar">
+                <div class="search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="search-hist" placeholder="Rechercher un fichier...">
+                </div>
+
+                <div class="pills" id="type-pills">
+                    <button type="button" class="pill active" data-type="ALL">Tous</button>
+                    @foreach($types as $t)
+                        <button type="button" class="pill" data-type="{{ $t }}">{{ $t }}</button>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="tbl" id="tbl-hist">
+                    <thead>
+                        <tr>
+                            <th>Fichier</th>
+                            <th>Type</th>
+                            <th>Date d'import</th>
+                            <th class="num">Lignes</th>
+                            <th class="num">Total</th>
+                            <th class="num">Total brut</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @forelse($history as $batch)
+                            @php
+                                $cls = match ($batch->type) {
+                                    'RACC' => 'type-racc',
+                                    'SAV' => 'type-sav',
+                                    'PRESTA' => 'type-presta',
+                                    default => 'type-other',
+                                };
+                            @endphp
+
+                            <tr class="hist-row" data-type="{{ $batch->type }}">
+                                <td>
+                                    <div class="file-cell">
+                                        <div class="file-ico"><i class="fa-solid fa-file-excel"></i></div>
+                                        <div>
+                                            <div class="file-name">{{ $batch->original_filename }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td><span class="type-badge {{ $cls }}">{{ $batch->type }}</span></td>
+
+                                <td>
+                                    {{ $batch->created_at->format('d/m/Y') }}
+                                    <div class="file-sub">{{ $batch->created_at->format('H:i') }}</div>
+                                </td>
+
+                                <td class="num">{{ number_format($batch->row_count, 0, ',', ' ') }}</td>
+                                <td class="num"><b>{{ number_format((float) $batch->total, 2, ',', ' ') }} €</b></td>
+                                <td class="num">{{ number_format((float) $batch->total_brut, 2, ',', ' ') }} €</td>
+
+                                <td class="text-end">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <a class="btn-act" href="{{ route('exports.show', $batch) }}" title="Détails">
+                                            <i class="fa-solid fa-eye"></i>
+                                        </a>
+                                        <a class="btn-act" href="{{ route('exports.original', $batch) }}" title="Fichier original">
+                                            <i class="fa-solid fa-download"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7">
+                                    <div class="empty">
+                                        <i class="fa-solid fa-inbox"></i>
+                                        Aucun import pour le moment.
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforelse
+
+                        <tr id="no-match" style="display:none;">
+                            <td colspan="7">
+                                <div class="empty">
+                                    <i class="fa-solid fa-filter-circle-xmark"></i>
+                                    Aucun résultat pour cette recherche.
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            @if($history->hasPages())
+                <div class="pager">
+                    {{ $history->links('pagination::bootstrap-5') }}
+                </div>
+            @endif
+
+        </div>
+        @endif
+
     </div>
 
-</div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            /* 1. Navbar scroll elevation */
+            const navbar = document.getElementById('mainNavbar');
+            if (navbar) {
+                const onScroll = () => navbar.classList.toggle('is-scrolled', window.scrollY > 10);
+                window.addEventListener('scroll', onScroll, { passive: true });
+                onScroll();
+            }
+
+            /* 2. Stat card cursor-tracking spotlight */
+            if (!prefersReduced) {
+                document.querySelectorAll('.stat-card.big').forEach(function (card) {
+                    card.addEventListener('mousemove', function (e) {
+                        const rect = card.getBoundingClientRect();
+                        card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+                        card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+                    }, { passive: true });
+                });
+            }
+
+            /* 3. Filtre par type + recherche sur les imports affichés */
+            const rows = document.querySelectorAll('#tbl-hist .hist-row');
+            const search = document.getElementById('search-hist');
+            const pills = document.querySelectorAll('#type-pills .pill');
+            const noMatch = document.getElementById('no-match');
+            let type = 'ALL';
+
+            function apply() {
+                const q = search ? search.value.trim().toLowerCase() : '';
+                let visible = 0;
+
+                rows.forEach(function (r) {
+                    const okType = type === 'ALL' || r.dataset.type === type;
+                    const okText = r.textContent.toLowerCase().includes(q);
+                    const show = okType && okText;
+                    r.style.display = show ? '' : 'none';
+                    if (show) visible++;
+                });
+
+                if (noMatch) noMatch.style.display = (rows.length && !visible) ? '' : 'none';
+            }
+
+            pills.forEach(function (p) {
+                p.addEventListener('click', function () {
+                    pills.forEach(function (x) { x.classList.remove('active'); });
+                    p.classList.add('active');
+                    type = p.dataset.type;
+                    apply();
+                });
+            });
+
+            if (search) search.addEventListener('input', apply);
+
+            /* 4. Bouton Importer : état de chargement */
+            const form = document.getElementById('import-form');
+            const btn = document.getElementById('btn-import');
+
+            if (form && btn) {
+                form.addEventListener('submit', function () {
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Import...';
+                });
+            }
+
+            /* 5. Sélecteur de période : met à jour Total et Total brut + micro-animation */
+            const fmt = function (n) {
+                return new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+            };
+
+            document.querySelectorAll('[data-period-select]').forEach(function (sel) {
+                const card = sel.closest('.stat-card');
+                let periods = {};
+                try { periods = JSON.parse(card.dataset.periods || '{}'); } catch (e) {}
+
+                sel.addEventListener('change', function () {
+                    let t = parseFloat(card.dataset.allTotal) || 0;
+                    let br = parseFloat(card.dataset.allBrut) || 0;
+                    let label = '· Toutes les périodes';
+
+                    if (sel.value && periods[sel.value]) {
+                        t = parseFloat(periods[sel.value].total) || 0;
+                        br = parseFloat(periods[sel.value].total_brut) || 0;
+                        label = '· ' + sel.value;
+                    }
+
+                    const valEl = card.querySelector('[data-total-val]');
+                    const wrapEl = valEl.closest('.stat-value');
+                    valEl.textContent = fmt(t);
+
+                    if (wrapEl && !prefersReduced) {
+                        wrapEl.classList.remove('is-updating');
+                        void wrapEl.offsetWidth;
+                        wrapEl.classList.add('is-updating');
+                    }
+
+                    const bv = card.querySelector('[data-brut-val]');
+                    if (bv) bv.textContent = fmt(br);
+                    card.querySelector('[data-period-label]').textContent = label;
+                });
+            });
+
+            /* 6. Bouton « Total brut » : affiche / masque la valeur */
+            document.querySelectorAll('[data-brut-btn]').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    const box = b.parentElement.querySelector('[data-brut-box]');
+                    const open = box.hidden;
+                    box.hidden = !open;
+                    b.classList.toggle('open', open);
+                    b.innerHTML = open
+                        ? '<i class="fa-regular fa-eye-slash"></i> Masquer le total brut'
+                        : '<i class="fa-regular fa-eye"></i> Total brut';
+                });
+            });
+
+            /* 7. Subtle Royal Blue constellation particles */
+            const canvas = document.getElementById('particles');
+            if (!canvas || prefersReduced) return;
+
+            const ctx = canvas.getContext('2d');
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            let width, height, particles = [], animationId;
+            const mouse = { x: -9999, y: -9999, active: false };
+            const MAX_PARTICLES = 44;
+            const LINK_DISTANCE = 130 * dpr;
+            const MOUSE_LINK = 155 * dpr;
+
+            window.addEventListener('mousemove', function (e) {
+                mouse.x = e.clientX * dpr;
+                mouse.y = e.clientY * dpr;
+                mouse.active = true;
+            }, { passive: true });
+            window.addEventListener('mouseleave', function () { mouse.active = false; });
+
+            function resize() {
+                width  = canvas.width  = window.innerWidth * dpr;
+                height = canvas.height = window.innerHeight * dpr;
+                canvas.style.width  = window.innerWidth + 'px';
+                canvas.style.height = window.innerHeight + 'px';
+
+                const target = Math.min(MAX_PARTICLES, Math.floor((window.innerWidth * window.innerHeight) * 0.000035));
+                particles = Array.from({ length: target }, () => ({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    vx: (Math.random() - 0.5) * 0.24 * dpr,
+                    vy: (Math.random() - 0.5) * 0.24 * dpr,
+                    r: (Math.random() * 1.3 + 0.6) * dpr
+                }));
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p1 = particles[i];
+
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const p2 = particles[j];
+                        const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+                        if (dist < LINK_DISTANCE) {
+                            ctx.strokeStyle = `rgba(30, 99, 233, ${(1 - dist / LINK_DISTANCE) * 0.13})`;
+                            ctx.lineWidth = 1 * dpr;
+                            ctx.beginPath();
+                            ctx.moveTo(p1.x, p1.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.stroke();
+                        }
+                    }
+
+                    if (mouse.active) {
+                        const mDist = Math.hypot(p1.x - mouse.x, p1.y - mouse.y);
+                        if (mDist < MOUSE_LINK) {
+                            ctx.strokeStyle = `rgba(37, 99, 235, ${(1 - mDist / MOUSE_LINK) * 0.22})`;
+                            ctx.lineWidth = 1.1 * dpr;
+                            ctx.beginPath();
+                            ctx.moveTo(p1.x, p1.y);
+                            ctx.lineTo(mouse.x, mouse.y);
+                            ctx.stroke();
+                        }
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(p1.x, p1.y, p1.r, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(30, 99, 233, 0.38)';
+                    ctx.fill();
+
+                    p1.x += p1.vx;
+                    p1.y += p1.vy;
+                    if (p1.x < 0 || p1.x > width)  p1.vx *= -1;
+                    if (p1.y < 0 || p1.y > height) p1.vy *= -1;
+                }
+
+                animationId = requestAnimationFrame(draw);
+            }
+
+            function start() {
+                cancelAnimationFrame(animationId);
+                resize();
+                draw();
+            }
+
+            let resizeTimer;
+            window.addEventListener('resize', function () {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(start, 200);
+            });
+
+            document.addEventListener('visibilitychange', function () {
+                if (document.hidden) cancelAnimationFrame(animationId);
+                else draw();
+            });
+
+            start();
+        })();
+    </script>
+
 </body>
 </html>

@@ -18,6 +18,17 @@ class ExportController extends Controller
 
     private const INSERT_CHUNK_SIZE = 100;
 
+    /**
+     * Réservé à l'administrateur.
+     */
+    private function requireAdmin(): void
+    {
+        $isAdmin = session('role') === 'admin'
+            || (auth()->check() && (auth()->user()->role ?? null) === 'admin');
+
+        abort_unless($isAdmin, 403, 'Accès réservé à l\'administrateur.');
+    }
+
     public function index()
     {
         $latest = ExportBatch::query()
@@ -25,6 +36,13 @@ class ExportController extends Controller
             ->get()
             ->unique('type')
             ->keyBy('type');
+
+        // Anciens imports : calcul unique des totaux par période
+        foreach ($latest as $batch) {
+            if (empty($batch->period_totals)) {
+                $this->backfillPeriods($batch);
+            }
+        }
 
         $history = ExportBatch::query()
             ->latest()
@@ -35,6 +53,8 @@ class ExportController extends Controller
 
     public function store(Request $request)
     {
+        $this->requireAdmin();
+
         $validated = $request->validate([
             'type' => ['required', 'in:RACC,SAV,PRESTA'],
             'file' => [
@@ -94,6 +114,9 @@ class ExportController extends Controller
                 );
             }
 
+            $periodIndex = $this->findPeriodIndex($headers);
+            $periods = [];
+
             /*
              * Création du lot.
              * Chaque import possède son propre lot.
@@ -141,6 +164,16 @@ class ExportController extends Controller
                     $values[$brutIndex] ?? 0
                 );
 
+                if ($periodIndex !== null) {
+                    $p = trim((string) ($values[$periodIndex] ?? ''));
+                    if ($p !== '') {
+                        $periods[$p]['total'] = ($periods[$p]['total'] ?? 0)
+                            + $this->number($values[$totalIndex] ?? 0);
+                        $periods[$p]['total_brut'] = ($periods[$p]['total_brut'] ?? 0)
+                            + $this->number($values[$brutIndex] ?? 0);
+                    }
+                }
+
                 $rowCount++;
 
                 $buffer[] = [
@@ -184,6 +217,17 @@ class ExportController extends Controller
                 'total' => round($total, 2),
                 'total_brut' => round($totalBrut, 2),
             ]);
+
+            ksort($periods);
+            foreach ($periods as $k => $v) {
+                $periods[$k] = [
+                    'total' => round($v['total'], 2),
+                    'total_brut' => round($v['total_brut'], 2),
+                ];
+            }
+            DB::table('export_batches')
+                ->where('id', $batch->id)
+                ->update(['period_totals' => json_encode($periods)]);
 
             return redirect()
                 ->route('exports.index')
@@ -231,6 +275,8 @@ class ExportController extends Controller
 
     public function show(ExportBatch $batch)
     {
+        $this->requireAdmin();
+
         $rows = $batch->rows()
             ->orderBy('row_number')
             ->paginate(50);
@@ -249,6 +295,8 @@ class ExportController extends Controller
 
     public function downloadOriginal(ExportBatch $batch)
     {
+        $this->requireAdmin();
+
         abort_unless(
             $batch->stored_path &&
             Storage::disk('local')->exists($batch->stored_path),
@@ -389,6 +437,62 @@ class ExportController extends Controller
         })();
 
         return [$headers, $generator];
+    }
+
+    /**
+     * Index de la colonne période (periode / période / period).
+     */
+    private function findPeriodIndex(array $headers): ?int
+    {
+        foreach ($headers as $index => $header) {
+            $h = strtolower(trim((string) $header));
+            $h = str_replace(['é', 'è'], 'e', $h);
+            if (in_array($h, ['periode', 'period'], true)) {
+                return $index;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Calcule les totaux par période pour un ancien import.
+     */
+    private function backfillPeriods(ExportBatch $batch): void
+    {
+        $periods = [];
+
+        DB::table('export_rows')
+            ->where('export_batch_id', $batch->id)
+            ->orderBy('id')
+            ->chunk(1000, function ($rows) use (&$periods) {
+                foreach ($rows as $row) {
+                    $data = json_decode($row->data, true);
+                    if (!is_array($data)) {
+                        continue;
+                    }
+                    $p = null; $t = 0.0; $b = 0.0;
+                    foreach ($data as $k => $v) {
+                        $key = strtolower(str_replace(['é', 'è'], 'e', trim((string) $k)));
+                        if ($key === 'periode' || $key === 'period') { $p = trim((string) $v); }
+                        elseif ($key === 'total') { $t = $this->number($v); }
+                        elseif ($key === 'total_brut') { $b = $this->number($v); }
+                    }
+                    if ($p === null || $p === '') {
+                        continue;
+                    }
+                    $periods[$p]['total'] = ($periods[$p]['total'] ?? 0) + $t;
+                    $periods[$p]['total_brut'] = ($periods[$p]['total_brut'] ?? 0) + $b;
+                }
+            });
+
+        ksort($periods);
+        foreach ($periods as $k => $v) {
+            $periods[$k] = ['total' => round($v['total'], 2), 'total_brut' => round($v['total_brut'], 2)];
+        }
+
+        $json = json_encode($periods);
+        DB::table('export_batches')->where('id', $batch->id)->update(['period_totals' => $json]);
+        $batch->period_totals = $json;
     }
 
     /**

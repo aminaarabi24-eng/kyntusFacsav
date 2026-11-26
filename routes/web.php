@@ -9,9 +9,11 @@ use App\Http\Controllers\EpCheckController;
 use App\Http\Controllers\EpExportController;
 use App\Http\Controllers\EpEnrichController;
 use App\Http\Controllers\B2bController;
+use App\Http\Controllers\ExportController;
+use App\Http\Controllers\SuiviController;
 use App\Http\Middleware\CheckAuth;
 use App\Http\Middleware\AdminOnly;
-use App\Http\Controllers\ExportController;
+use App\Http\Middleware\ManagerOnly;
 
 // ==========================================
 // AUTHENTIFICATION
@@ -31,7 +33,7 @@ Route::post('/logout', [AuthController::class, 'logout'])
 // ROUTES PROTEGEES
 // ==========================================
 
-Route::middleware([CheckAuth::class])->group(function () {
+Route::middleware([CheckAuth::class, ManagerOnly::class])->group(function () {
 
     // --------------------------------------
     // PAGE D'ACCUEIL PRINCIPALE
@@ -153,6 +155,40 @@ Route::middleware([CheckAuth::class])->group(function () {
 
 
     // --------------------------------------
+    // EXPORTS RACC / SAV / PRESTA
+    // --------------------------------------
+
+    Route::get('/exports', [ExportController::class, 'index'])
+        ->name('exports.index');
+
+    Route::post('/exports', [ExportController::class, 'store'])
+        ->name('exports.store');
+
+    Route::get('/exports/{batch}', [ExportController::class, 'show'])
+        ->name('exports.show');
+
+    Route::get('/exports/{batch}/original', [ExportController::class, 'downloadOriginal'])
+        ->name('exports.original');
+
+
+    // --------------------------------------
+    // SUIVI DES MONTANTS
+    // --------------------------------------
+
+    Route::get('/suivi', [SuiviController::class, 'index'])
+        ->name('suivi.index');
+
+    Route::post('/suivi', [SuiviController::class, 'store'])
+        ->name('suivi.store');
+
+    Route::get('/suivi/{import}', [SuiviController::class, 'show'])
+        ->name('suivi.show');
+
+    Route::delete('/suivi/{import}', [SuiviController::class, 'destroy'])
+        ->name('suivi.destroy');
+
+
+    // --------------------------------------
     // MODULE FACTURATION B2B
     // --------------------------------------
 
@@ -176,18 +212,5 @@ Route::middleware([CheckAuth::class])->group(function () {
 
     Route::get('/b2b/{batch}/facture/download', [B2bController::class, 'download'])
         ->name('b2b.download');
-    Route::get('/exports', [ExportController::class, 'index'])
-    ->name('exports.index');
-
-    Route::get('/exports/{batch}', [ExportController::class, 'show'])
-    ->name('exports.show');
-
-    Route::get('/exports/{batch}/original', [ExportController::class, 'downloadOriginal'])
-    ->name('exports.original');
-
-    Route::middleware([AdminOnly::class])->group(function () {
-    Route::post('/exports/import', [ExportController::class, 'store'])
-        ->name('exports.store');
-});    
 
 });

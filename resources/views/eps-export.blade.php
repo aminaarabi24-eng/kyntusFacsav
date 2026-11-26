@@ -1320,12 +1320,6 @@
                         </span>
                     @endif
 
-                    <span class="dg-badge">
-                        <b id="record-count">
-                            {{ $preview ? number_format($preview['total'], 0, ',', ' ') : 0 }}
-                        </b>
-                        records
-                    </span>
 
                     @if($generated)
                         <form
