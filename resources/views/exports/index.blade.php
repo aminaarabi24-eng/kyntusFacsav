@@ -348,7 +348,7 @@
             justify-content: space-between;
             gap: 16px;
             flex-wrap: wrap;
-            margin-bottom: 26px;
+            margin-bottom: 22px;
             animation: riseIn 0.6s var(--ease-spring) both;
         }
 
@@ -402,6 +402,180 @@
             animation: statusRipple 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
         }
 
+        /* ===================== GLOBAL PERIOD FILTER BAR ===================== */
+        .period-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding: 16px 22px;
+            margin-bottom: 24px;
+            border-radius: 20px;
+            border: 1px solid var(--blue-100);
+            background: var(--surface);
+            box-shadow: var(--shadow-sm);
+            animation: riseIn 0.62s var(--ease-spring) both;
+        }
+
+        .period-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .period-bar-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--navy);
+        }
+
+        .period-bar-title i {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--navy), var(--blue));
+            color: #fff;
+            font-size: 13px;
+            box-shadow: 0 6px 14px rgba(30, 99, 233, 0.24);
+        }
+
+        .mode-tabs {
+            display: inline-flex;
+            gap: 4px;
+            padding: 4px;
+            border-radius: 999px;
+            background: var(--blue-50);
+            border: 1px solid var(--blue-100);
+        }
+
+        .mode-tab {
+            border: none;
+            background: transparent;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.22s var(--ease-spring);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mode-tab:hover {
+            color: var(--blue);
+        }
+
+        .mode-tab.active {
+            background: linear-gradient(135deg, var(--navy), var(--blue));
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(30, 99, 233, 0.25);
+        }
+
+        .period-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .global-period-select {
+            min-width: 220px;
+            padding: 9px 14px;
+            border-radius: 12px;
+            border: 1.5px solid var(--blue-100);
+            background: var(--blue-50);
+            color: var(--navy);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+
+        .global-period-select:focus {
+            outline: none;
+            background: #fff;
+            border-color: var(--blue);
+            box-shadow: 0 0 0 4px rgba(30, 99, 233, 0.14);
+        }
+
+        /* ===================== CARD MODE TABS ===================== */
+        .card-period-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .card-mode-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+            padding: 4px;
+            border-radius: 12px;
+            background: var(--blue-50);
+            border: 1px solid var(--blue-100);
+        }
+
+        .card-mode-btn {
+            border: none;
+            background: transparent;
+            padding: 6px 6px;
+            border-radius: 9px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.2s var(--ease-spring);
+            text-align: center;
+        }
+
+        .card-mode-btn:hover {
+            color: var(--blue);
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        .card-mode-btn.active {
+            background: linear-gradient(135deg, var(--navy), var(--blue));
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(30, 99, 233, 0.22);
+        }
+
+        .stat-meta-pills {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 2px;
+        }
+
+        .meta-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--blue-50);
+            border: 1px solid var(--blue-100);
+            color: var(--navy-soft);
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+
+        .meta-pill i {
+            color: var(--blue);
+            font-size: 10.5px;
+        }
+
         /* ===================== ALERTS ===================== */
         .alert-modern,
         .alert-ok {
@@ -450,9 +624,9 @@
         }
 
         .stat-card.big {
-            gap: 18px;
-            padding: 30px 28px;
-            min-height: 268px;
+            gap: 16px;
+            padding: 28px 26px;
+            min-height: 290px;
             border-radius: 24px;
             box-shadow: var(--shadow-md);
         }
@@ -524,17 +698,24 @@
         .stat-top {
             display: flex;
             align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .stat-top-left {
+            display: flex;
+            align-items: center;
             gap: 15px;
         }
 
         .stat-icon {
-            width: 56px;
-            height: 56px;
+            width: 54px;
+            height: 54px;
             flex-shrink: 0;
             border-radius: 16px;
             display: grid;
             place-items: center;
-            font-size: 22px;
+            font-size: 21px;
             color: #fff;
             background: linear-gradient(135deg, var(--navy), var(--blue));
             box-shadow: 0 10px 22px rgba(30, 99, 233, 0.28);
@@ -582,7 +763,7 @@
 
         .stat-value {
             font-family: 'Manrope', sans-serif;
-            font-size: clamp(32px, 3.2vw, 42px);
+            font-size: clamp(30px, 3vw, 40px);
             font-weight: 800;
             line-height: 1.1;
             letter-spacing: -1.2px;
@@ -596,7 +777,7 @@
         }
 
         .stat-value small {
-            font-size: 21px;
+            font-size: 20px;
             font-weight: 700;
             color: var(--blue);
             margin-left: 3px;
@@ -604,12 +785,12 @@
 
         .period-select {
             width: 100%;
-            padding: 10px 15px;
-            border-radius: 13px;
+            padding: 9px 14px;
+            border-radius: 12px;
             border: 1.5px solid var(--blue-100);
             background: var(--blue-50);
             color: var(--navy);
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 700;
             cursor: pointer;
             transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
@@ -1053,9 +1234,10 @@
         /* ===================== RESPONSIVE & A11Y ===================== */
         @media (max-width: 768px) {
             .navbar-custom { padding: 10px 16px !important; }
-            .stat-card.big { padding: 24px 22px; min-height: 230px; }
+            .stat-card.big { padding: 24px 22px; min-height: 250px; }
             .card-body-pad { padding: 20px; }
             .toolbar { padding: 14px 16px; }
+            .period-bar { padding: 14px 16px; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -1104,14 +1286,101 @@
 
     @php
         $types = ['RACC', 'SAV', 'PRESTA'];
-        $items = collect($types)->mapWithKeys(fn ($t) => [$t => $latest->get($t)])->filter();
+        $batchesCollection = isset($allBatches)
+            ? $allBatches
+            : \App\Models\ExportBatch::query()->orderByDesc('created_at')->get(['id', 'type', 'original_filename', 'row_count', 'total', 'total_brut', 'created_at']);
 
-        $sumTotal = $items->sum(fn ($i) => (float) $i->total);
-        $sumBrut = $items->sum(fn ($i) => (float) $i->total_brut);
-        $lastUpdate = $items->max(fn ($i) => $i->created_at);
+        $lastUpdate = $batchesCollection->max(fn ($i) => $i->created_at);
 
         $icons = ['RACC' => ['fa-receipt', ''], 'SAV' => ['fa-screwdriver-wrench', 'red'], 'PRESTA' => ['fa-briefcase', 'green']];
         $isAdmin = (auth()->check() && auth()->user()->role === 'admin') || session('role') === 'admin';
+
+        $frenchMonths = [
+            '01' => 'Janvier', '02' => 'Février', '03' => 'Mars', '04' => 'Avril',
+            '05' => 'Mai', '06' => 'Juin', '07' => 'Juillet', '08' => 'Août',
+            '09' => 'Septembre', '10' => 'Octobre', '11' => 'Novembre', '12' => 'Décembre',
+        ];
+
+        // Construction des données d'agrégation par type et par période (Année / Mois / Jour) basées sur les fichiers injectés
+        $statsByType = [];
+        $globalPeriods = [
+            'year'  => [],
+            'month' => [],
+            'day'   => [],
+        ];
+
+        foreach ($types as $t) {
+            $typeBatches = $batchesCollection->where('type', $t);
+
+            $years  = [];
+            $months = [];
+            $days   = [];
+
+            foreach ($typeBatches as $b) {
+                if (!$b->created_at) continue;
+
+                $yKey = $b->created_at->format('Y');
+                $mKey = $b->created_at->format('Y-m');
+                $dKey = $b->created_at->format('Y-m-d');
+
+                $mNum = $b->created_at->format('m');
+                $mLabel = ($frenchMonths[$mNum] ?? $mNum) . ' ' . $yKey;
+                $dLabel = $b->created_at->format('d/m/Y');
+
+                // Global options
+                $globalPeriods['year'][$yKey]  = $yKey;
+                $globalPeriods['month'][$mKey] = $mLabel;
+                $globalPeriods['day'][$dKey]   = $dLabel;
+
+                // Année
+                if (!isset($years[$yKey])) {
+                    $years[$yKey] = ['label' => 'Année ' . $yKey, 'total' => 0.0, 'total_brut' => 0.0, 'files' => 0, 'rows' => 0];
+                }
+                $years[$yKey]['total']      += (float) $b->total;
+                $years[$yKey]['total_brut'] += (float) $b->total_brut;
+                $years[$yKey]['files']      += 1;
+                $years[$yKey]['rows']       += (int) $b->row_count;
+
+                // Mois
+                if (!isset($months[$mKey])) {
+                    $months[$mKey] = ['label' => $mLabel, 'total' => 0.0, 'total_brut' => 0.0, 'files' => 0, 'rows' => 0];
+                }
+                $months[$mKey]['total']      += (float) $b->total;
+                $months[$mKey]['total_brut'] += (float) $b->total_brut;
+                $months[$mKey]['files']      += 1;
+                $months[$mKey]['rows']       += (int) $b->row_count;
+
+                // Jour
+                if (!isset($days[$dKey])) {
+                    $days[$dKey] = ['label' => 'Jour ' . $dLabel, 'total' => 0.0, 'total_brut' => 0.0, 'files' => 0, 'rows' => 0];
+                }
+                $days[$dKey]['total']      += (float) $b->total;
+                $days[$dKey]['total_brut'] += (float) $b->total_brut;
+                $days[$dKey]['files']      += 1;
+                $days[$dKey]['rows']       += (int) $b->row_count;
+            }
+
+            krsort($years);
+            krsort($months);
+            krsort($days);
+
+            $statsByType[$t] = [
+                'all' => [
+                    'label'      => 'Tous les fichiers injectés',
+                    'total'      => round((float) $typeBatches->sum('total'), 2),
+                    'total_brut' => round((float) $typeBatches->sum('total_brut'), 2),
+                    'files'      => $typeBatches->count(),
+                    'rows'       => (int) $typeBatches->sum('row_count'),
+                ],
+                'year'  => $years,
+                'month' => $months,
+                'day'   => $days,
+            ];
+        }
+
+        krsort($globalPeriods['year']);
+        krsort($globalPeriods['month']);
+        krsort($globalPeriods['day']);
     @endphp
 
     <div class="container main-wrap">
@@ -1120,7 +1389,7 @@
             <div>
                 <h1 class="page-title">Exports RACC / SAV / PRESTA</h1>
                 <p class="page-sub {{ $isManager ? 'justify-content-center' : '' }}">
-                    <span>Derniers totaux par type d'export</span>
+                    <span>Totaux calculés selon les fichiers injectés par période (Année / Mois / Jour)</span>
                     @if($lastUpdate)
                         <span class="update-pill">
                             <span class="live-dot"></span>
@@ -1128,6 +1397,36 @@
                         </span>
                     @endif
                 </p>
+            </div>
+        </div>
+
+        <!-- BARRE DE FILTRE GLOBAL PAR PÉRIODE (ANNÉE / MOIS / JOUR) -->
+        <div class="period-bar" id="globalPeriodBar" data-global-periods="{{ json_encode($globalPeriods) }}">
+            <div class="period-bar-left">
+                <div class="period-bar-title">
+                    <i class="fa-regular fa-calendar-days"></i>
+                    <span>Filtrer toute la page par période :</span>
+                </div>
+
+                <div class="mode-tabs" id="globalModeTabs">
+                    <button type="button" class="mode-tab active" data-gmode="all">
+                        <i class="fa-solid fa-layer-group"></i> Toutes
+                    </button>
+                    <button type="button" class="mode-tab" data-gmode="year">
+                        <i class="fa-regular fa-calendar"></i> Par Année
+                    </button>
+                    <button type="button" class="mode-tab" data-gmode="month">
+                        <i class="fa-solid fa-calendar-week"></i> Par Mois
+                    </button>
+                    <button type="button" class="mode-tab" data-gmode="day">
+                        <i class="fa-solid fa-calendar-day"></i> Par Jour
+                    </button>
+                </div>
+            </div>
+
+            <div class="period-bar-right">
+                <select id="globalPeriodSelect" class="global-period-select" hidden aria-label="Sélectionner la période globale">
+                </select>
             </div>
         </div>
 
@@ -1153,56 +1452,66 @@
 
             @foreach($types as $i => $type)
                 @php
-                    $item = $latest->get($type);
                     [$ico, $tone] = $icons[$type];
-                    $periods = [];
-                    if ($item) {
-                        $pt = $item->period_totals ?? null;
-                        $periods = is_string($pt) ? (json_decode($pt, true) ?: []) : (is_array($pt) ? $pt : []);
-                        ksort($periods);
-                    }
+                    $tStats = $statsByType[$type];
+                    $hasBatches = $tStats['all']['files'] > 0;
                 @endphp
 
                 <div class="col-lg-4">
-                    <div class="stat-card big t-{{ strtolower($type) }}" style="animation-delay: {{ $i * 0.09 }}s" data-periods="{{ json_encode($periods) }}" data-all-total="{{ $item ? (float) $item->total : 0 }}" data-all-brut="{{ $item ? (float) $item->total_brut : 0 }}">
+                    <div class="stat-card big t-{{ strtolower($type) }}"
+                         style="animation-delay: {{ $i * 0.09 }}s"
+                         data-card-type="{{ $type }}"
+                         data-stats="{{ json_encode($tStats) }}">
 
                         <i class="fa-solid {{ $ico }} stat-watermark" aria-hidden="true"></i>
 
                         <div class="stat-top">
-                            <div class="stat-icon {{ $tone }}"><i class="fa-solid {{ $ico }}"></i></div>
-                            <div class="stat-type">{{ $type }}</div>
+                            <div class="stat-top-left">
+                                <div class="stat-icon {{ $tone }}"><i class="fa-solid {{ $ico }}"></i></div>
+                                <div class="stat-type">{{ $type }}</div>
+                            </div>
                         </div>
 
                         <div>
-                            <div class="stat-label">Total <span data-period-label>· Toutes les périodes</span></div>
+                            <div class="stat-label">Total <span data-period-label>· Tous les fichiers injectés</span></div>
                             <div class="stat-value">
-                                <span data-total-val>{{ $item ? number_format((float) $item->total, 2, ',', ' ') : '—' }}</span>
-                                @if($item)<small>€</small>@endif
+                                <span data-total-val>{{ $hasBatches ? number_format($tStats['all']['total'], 2, ',', ' ') : '0,00' }}</span>
+                                <small>€</small>
+                            </div>
+                            <div class="stat-meta-pills mt-2">
+                                <span class="meta-pill">
+                                    <i class="fa-solid fa-file-excel"></i>
+                                    <span data-files-count>{{ $tStats['all']['files'] }}</span> fichier(s) injecté(s)
+                                </span>
+                                <span class="meta-pill">
+                                    <i class="fa-solid fa-list-ol"></i>
+                                    <span data-rows-count>{{ number_format($tStats['all']['rows'], 0, ',', ' ') }}</span> lignes
+                                </span>
                             </div>
                         </div>
 
-                        @if($item && count($periods))
-                            <div>
-                                <select class="period-select" data-period-select aria-label="Période">
-                                    <option value="">Toutes les périodes</option>
-                                    @foreach($periods as $p => $v)
-                                        <option value="{{ $p }}">{{ $p }}</option>
-                                    @endforeach
-                                </select>
+                        <!-- SÉLECTEUR DE PÉRIODE PAR CARTE (ANNÉE / MOIS / JOUR) -->
+                        <div class="card-period-box">
+                            <div class="card-mode-tabs" data-card-modes>
+                                <button type="button" class="card-mode-btn active" data-cmode="all">Toutes</button>
+                                <button type="button" class="card-mode-btn" data-cmode="year">Année</button>
+                                <button type="button" class="card-mode-btn" data-cmode="month">Mois</button>
+                                <button type="button" class="card-mode-btn" data-cmode="day">Jour</button>
                             </div>
-                        @endif
 
-                        @if($item)
-                            <div>
-                                <button type="button" class="btn-brut" data-brut-btn>
-                                    <i class="fa-regular fa-eye"></i> Total brut
-                                </button>
+                            <select class="period-select" data-card-period-select aria-label="Période {{ $type }}" hidden>
+                            </select>
+                        </div>
 
-                                <div class="brut-box" data-brut-box hidden>
-                                    <span data-brut-val>{{ number_format((float) $item->total_brut, 2, ',', ' ') }}</span> €
-                                </div>
+                        <div>
+                            <button type="button" class="btn-brut" data-brut-btn>
+                                <i class="fa-regular fa-eye"></i> Total brut
+                            </button>
+
+                            <div class="brut-box" data-brut-box hidden>
+                                <span data-brut-val>{{ number_format($tStats['all']['total_brut'], 2, ',', ' ') }}</span> €
                             </div>
-                        @endif
+                        </div>
 
                     </div>
                 </div>
@@ -1287,9 +1596,16 @@
                                     'PRESTA' => 'type-presta',
                                     default => 'type-other',
                                 };
+                                $bYear  = $batch->created_at ? $batch->created_at->format('Y') : '';
+                                $bMonth = $batch->created_at ? $batch->created_at->format('Y-m') : '';
+                                $bDay   = $batch->created_at ? $batch->created_at->format('Y-m-d') : '';
                             @endphp
 
-                            <tr class="hist-row" data-type="{{ $batch->type }}">
+                            <tr class="hist-row"
+                                data-type="{{ $batch->type }}"
+                                data-year="{{ $bYear }}"
+                                data-month="{{ $bMonth }}"
+                                data-day="{{ $bDay }}">
                                 <td>
                                     <div class="file-cell">
                                         <div class="file-ico"><i class="fa-solid fa-file-excel"></i></div>
@@ -1336,7 +1652,7 @@
                             <td colspan="7">
                                 <div class="empty">
                                     <i class="fa-solid fa-filter-circle-xmark"></i>
-                                    Aucun résultat pour cette recherche.
+                                    Aucun résultat pour cette période ou recherche.
                                 </div>
                             </td>
                         </tr>
@@ -1361,6 +1677,14 @@
         (function () {
             const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+            const fmtMoney = function (n) {
+                return new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n || 0);
+            };
+
+            const fmtInt = function (n) {
+                return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(n || 0);
+            };
+
             /* 1. Navbar scroll elevation */
             const navbar = document.getElementById('mainNavbar');
             if (navbar) {
@@ -1380,21 +1704,171 @@
                 });
             }
 
-            /* 3. Filtre par type + recherche sur les imports affichés */
-            const rows = document.querySelectorAll('#tbl-hist .hist-row');
-            const search = document.getElementById('search-hist');
-            const pills = document.querySelectorAll('#type-pills .pill');
+            /* 3. Gestion des périodes par carte (Toutes / Année / Mois / Jour) */
+            const cards = document.querySelectorAll('.stat-card.big[data-stats]');
+
+            function updateCardDisplay(card, entry) {
+                const valEl   = card.querySelector('[data-total-val]');
+                const wrapEl  = valEl ? valEl.closest('.stat-value') : null;
+                const brutEl  = card.querySelector('[data-brut-val]');
+                const labelEl = card.querySelector('[data-period-label]');
+                const filesEl = card.querySelector('[data-files-count]');
+                const rowsEl  = card.querySelector('[data-rows-count]');
+
+                if (valEl) valEl.textContent = fmtMoney(entry.total);
+                if (brutEl) brutEl.textContent = fmtMoney(entry.total_brut);
+                if (labelEl) labelEl.textContent = '· ' + (entry.label || '');
+                if (filesEl) filesEl.textContent = entry.files || 0;
+                if (rowsEl) rowsEl.textContent = fmtInt(entry.rows || 0);
+
+                if (wrapEl && !prefersReduced) {
+                    wrapEl.classList.remove('is-updating');
+                    void wrapEl.offsetWidth;
+                    wrapEl.classList.add('is-updating');
+                }
+            }
+
+            function setCardMode(card, mode, preferredKey) {
+                let stats = {};
+                try { stats = JSON.parse(card.dataset.stats || '{}'); } catch (e) {}
+
+                const modeBtns = card.querySelectorAll('[data-cmode]');
+                const selectEl = card.querySelector('[data-card-period-select]');
+
+                modeBtns.forEach(function (btn) {
+                    btn.classList.toggle('active', btn.dataset.cmode === mode);
+                });
+
+                if (mode === 'all') {
+                    if (selectEl) {
+                        selectEl.hidden = true;
+                        selectEl.innerHTML = '';
+                    }
+                    updateCardDisplay(card, stats.all || { label: 'Tous les fichiers injectés', total: 0, total_brut: 0, files: 0, rows: 0 });
+                    return;
+                }
+
+                const bucket = stats[mode] || {};
+                const keys = Object.keys(bucket);
+
+                if (!selectEl) return;
+                selectEl.innerHTML = '';
+
+                if (keys.length === 0) {
+                    const opt = document.createElement('option');
+                    opt.value = '';
+                    opt.textContent = 'Aucun fichier injecté';
+                    selectEl.appendChild(opt);
+                    selectEl.hidden = false;
+
+                    updateCardDisplay(card, {
+                        label: 'Aucun fichier sur cette période',
+                        total: 0,
+                        total_brut: 0,
+                        files: 0,
+                        rows: 0
+                    });
+                    return;
+                }
+
+                // Option pour cumuler ou choisir une période précise
+                keys.forEach(function (k) {
+                    const item = bucket[k];
+                    const opt = document.createElement('option');
+                    opt.value = k;
+                    opt.textContent = item.label + ' (' + item.files + ' fichier' + (item.files > 1 ? 's' : '') + ')';
+                    selectEl.appendChild(opt);
+                });
+
+                if (preferredKey && bucket[preferredKey]) {
+                    selectEl.value = preferredKey;
+                } else if (preferredKey && !bucket[preferredKey]) {
+                    // Si la période globale choisie n'a aucun fichier pour ce type
+                    const emptyOpt = document.createElement('option');
+                    emptyOpt.value = '__empty__';
+                    emptyOpt.textContent = preferredKey + ' (0 fichier)';
+                    selectEl.insertBefore(emptyOpt, selectEl.firstChild);
+                    selectEl.value = '__empty__';
+                } else {
+                    selectEl.value = keys[0];
+                }
+
+                selectEl.hidden = false;
+                triggerCardSelect(card, stats, mode, selectEl.value, preferredKey);
+            }
+
+            function triggerCardSelect(card, stats, mode, selectedKey, rawPreferredKey) {
+                const bucket = stats[mode] || {};
+                if (selectedKey && bucket[selectedKey]) {
+                    updateCardDisplay(card, bucket[selectedKey]);
+                } else {
+                    updateCardDisplay(card, {
+                        label: (rawPreferredKey || 'Période') + ' (0 fichier)',
+                        total: 0,
+                        total_brut: 0,
+                        files: 0,
+                        rows: 0
+                    });
+                }
+            }
+
+            cards.forEach(function (card) {
+                let stats = {};
+                try { stats = JSON.parse(card.dataset.stats || '{}'); } catch (e) {}
+
+                const modeBtns = card.querySelectorAll('[data-cmode]');
+                const selectEl = card.querySelector('[data-card-period-select]');
+                let currentMode = 'all';
+
+                modeBtns.forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        currentMode = btn.dataset.cmode;
+                        setCardMode(card, currentMode, null);
+                    });
+                });
+
+                if (selectEl) {
+                    selectEl.addEventListener('change', function () {
+                        const activeBtn = card.querySelector('.card-mode-btn.active');
+                        const activeMode = activeBtn ? activeBtn.dataset.cmode : 'all';
+                        triggerCardSelect(card, stats, activeMode, selectEl.value, selectEl.value);
+                    });
+                }
+            });
+
+            /* 4. Filtre global de la page (synchronise les 3 cartes + la table d'historique) */
+            const globalBar    = document.getElementById('globalPeriodBar');
+            const globalTabs   = document.querySelectorAll('#globalModeTabs [data-gmode]');
+            const globalSelect = document.getElementById('globalPeriodSelect');
+            let globalPeriods  = { year: {}, month: {}, day: {} };
+            let activeGlobalMode = 'all';
+            let activeGlobalKey  = '';
+
+            if (globalBar) {
+                try { globalPeriods = JSON.parse(globalBar.dataset.globalPeriods || '{}'); } catch (e) {}
+            }
+
+            /* 5. Filtre par type + recherche + période sur les imports affichés */
+            const rows    = document.querySelectorAll('#tbl-hist .hist-row');
+            const search  = document.getElementById('search-hist');
+            const pills   = document.querySelectorAll('#type-pills .pill');
             const noMatch = document.getElementById('no-match');
             let type = 'ALL';
 
-            function apply() {
+            function applyHistoryFilter() {
                 const q = search ? search.value.trim().toLowerCase() : '';
                 let visible = 0;
 
                 rows.forEach(function (r) {
                     const okType = type === 'ALL' || r.dataset.type === type;
                     const okText = r.textContent.toLowerCase().includes(q);
-                    const show = okType && okText;
+                    let okPeriod = true;
+
+                    if (activeGlobalMode !== 'all' && activeGlobalKey) {
+                        okPeriod = r.dataset[activeGlobalMode] === activeGlobalKey;
+                    }
+
+                    const show = okType && okText && okPeriod;
                     r.style.display = show ? '' : 'none';
                     if (show) visible++;
                 });
@@ -1402,18 +1876,86 @@
                 if (noMatch) noMatch.style.display = (rows.length && !visible) ? '' : 'none';
             }
 
+            function syncGlobalMode(gmode) {
+                activeGlobalMode = gmode;
+
+                globalTabs.forEach(function (t) {
+                    t.classList.toggle('active', t.dataset.gmode === gmode);
+                });
+
+                if (!globalSelect) return;
+
+                if (gmode === 'all') {
+                    globalSelect.hidden = true;
+                    globalSelect.innerHTML = '';
+                    activeGlobalKey = '';
+                    cards.forEach(function (card) { setCardMode(card, 'all', null); });
+                    applyHistoryFilter();
+                    return;
+                }
+
+                const map = globalPeriods[gmode] || {};
+                const keys = Object.keys(map);
+                globalSelect.innerHTML = '';
+
+                if (keys.length === 0) {
+                    const opt = document.createElement('option');
+                    opt.value = '';
+                    opt.textContent = 'Aucune période disponible';
+                    globalSelect.appendChild(opt);
+                    globalSelect.hidden = false;
+                    activeGlobalKey = '';
+                    cards.forEach(function (card) { setCardMode(card, gmode, null); });
+                    applyHistoryFilter();
+                    return;
+                }
+
+                keys.forEach(function (k) {
+                    const opt = document.createElement('option');
+                    opt.value = k;
+                    opt.textContent = map[k];
+                    globalSelect.appendChild(opt);
+                });
+
+                activeGlobalKey = keys[0];
+                globalSelect.value = activeGlobalKey;
+                globalSelect.hidden = false;
+
+                cards.forEach(function (card) {
+                    setCardMode(card, gmode, activeGlobalKey);
+                });
+
+                applyHistoryFilter();
+            }
+
+            globalTabs.forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    syncGlobalMode(tab.dataset.gmode);
+                });
+            });
+
+            if (globalSelect) {
+                globalSelect.addEventListener('change', function () {
+                    activeGlobalKey = globalSelect.value;
+                    cards.forEach(function (card) {
+                        setCardMode(card, activeGlobalMode, activeGlobalKey);
+                    });
+                    applyHistoryFilter();
+                });
+            }
+
             pills.forEach(function (p) {
                 p.addEventListener('click', function () {
                     pills.forEach(function (x) { x.classList.remove('active'); });
                     p.classList.add('active');
                     type = p.dataset.type;
-                    apply();
+                    applyHistoryFilter();
                 });
             });
 
-            if (search) search.addEventListener('input', apply);
+            if (search) search.addEventListener('input', applyHistoryFilter);
 
-            /* 4. Bouton Importer : état de chargement */
+            /* 6. Bouton Importer : état de chargement */
             const form = document.getElementById('import-form');
             const btn = document.getElementById('btn-import');
 
@@ -1424,44 +1966,7 @@
                 });
             }
 
-            /* 5. Sélecteur de période : met à jour Total et Total brut + micro-animation */
-            const fmt = function (n) {
-                return new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
-            };
-
-            document.querySelectorAll('[data-period-select]').forEach(function (sel) {
-                const card = sel.closest('.stat-card');
-                let periods = {};
-                try { periods = JSON.parse(card.dataset.periods || '{}'); } catch (e) {}
-
-                sel.addEventListener('change', function () {
-                    let t = parseFloat(card.dataset.allTotal) || 0;
-                    let br = parseFloat(card.dataset.allBrut) || 0;
-                    let label = '· Toutes les périodes';
-
-                    if (sel.value && periods[sel.value]) {
-                        t = parseFloat(periods[sel.value].total) || 0;
-                        br = parseFloat(periods[sel.value].total_brut) || 0;
-                        label = '· ' + sel.value;
-                    }
-
-                    const valEl = card.querySelector('[data-total-val]');
-                    const wrapEl = valEl.closest('.stat-value');
-                    valEl.textContent = fmt(t);
-
-                    if (wrapEl && !prefersReduced) {
-                        wrapEl.classList.remove('is-updating');
-                        void wrapEl.offsetWidth;
-                        wrapEl.classList.add('is-updating');
-                    }
-
-                    const bv = card.querySelector('[data-brut-val]');
-                    if (bv) bv.textContent = fmt(br);
-                    card.querySelector('[data-period-label]').textContent = label;
-                });
-            });
-
-            /* 6. Bouton « Total brut » : affiche / masque la valeur */
+            /* 7. Bouton « Total brut » : affiche / masque la valeur */
             document.querySelectorAll('[data-brut-btn]').forEach(function (b) {
                 b.addEventListener('click', function () {
                     const box = b.parentElement.querySelector('[data-brut-box]');
@@ -1474,7 +1979,7 @@
                 });
             });
 
-            /* 7. Subtle Royal Blue constellation particles */
+            /* 8. Subtle Royal Blue constellation particles */
             const canvas = document.getElementById('particles');
             if (!canvas || prefersReduced) return;
 
