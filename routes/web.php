@@ -9,6 +9,7 @@ use App\Http\Controllers\EpCheckController;
 use App\Http\Controllers\EpExportController;
 use App\Http\Controllers\EpEnrichController;
 use App\Http\Controllers\B2bController;
+use App\Http\Controllers\AdminFactureSettingsController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\SuiviController;
 use App\Http\Middleware\CheckAuth;
@@ -70,6 +71,16 @@ Route::middleware([CheckAuth::class, ManagerOnly::class])->group(function () {
 
         Route::delete('/utilisateurs/{user}', [AdminUserController::class, 'destroy'])
             ->name('admin.users.destroy');
+
+        // Paramétrage des règles de facturation (ADMIN)
+        Route::get('/parametrage-factures', [AdminFactureSettingsController::class, 'index'])
+            ->name('admin.facture.settings');
+
+        Route::post('/parametrage-factures', [AdminFactureSettingsController::class, 'update'])
+            ->name('admin.facture.settings.update');
+
+        Route::post('/parametrage-factures/reset', [AdminFactureSettingsController::class, 'reset'])
+            ->name('admin.facture.settings.reset');
 
     });
 
@@ -169,6 +180,9 @@ Route::middleware([CheckAuth::class, ManagerOnly::class])->group(function () {
 
     Route::get('/exports/{batch}/original', [ExportController::class, 'downloadOriginal'])
         ->name('exports.original');
+
+    Route::post('/exports/{batch}/calcul', [ExportController::class, 'saveCalc'])
+        ->name('exports.calc');
 
 
     // --------------------------------------

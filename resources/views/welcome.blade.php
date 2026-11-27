@@ -1379,8 +1379,8 @@
                         </div>
                         <h3 class="dashboard-title">Tableau de Bord</h3>
                         <p class="dashboard-subtitle mb-0">
-                            Importez votre fichier principal.<br>
-                            Les fichiers complémentaires sont optionnels.
+                            Importez l'Export 1 (fichier principal).<br>
+                            Les 4 autres exports sont optionnels.
                         </p>
                     </div>
 
@@ -1427,12 +1427,12 @@
 
                         <div class="row g-3 mb-4">
 
-                            <!-- 1. FICHIER PRINCIPAL -->
+                            <!-- 1. EXPORT 1 · FACTURES -->
                             <div class="col-md-4 reveal d1">
                                 <div class="file-upload-box" data-box>
                                     <label for="excel_file" class="file-upload-label">
                                         <span class="badge-num">1</span>
-                                        Factures
+                                        Export 1 · Factures
                                         <span class="required-tag">requis</span>
                                     </label>
 
@@ -1463,19 +1463,20 @@
                                 </div>
                             </div>
 
-                            <!-- 2. SAV MC -->
+                            <!-- 2. EXPORT 2 · ISC SAV -->
                             <div class="col-md-4 reveal d2">
                                 <div class="file-upload-box" data-box>
-                                    <label for="sav_mc_file" class="file-upload-label">
+                                    <label for="isc_file" class="file-upload-label">
                                         <span class="badge-num">2</span>
-                                        SAV MC
+                                        Export 2 · ISC SAV
                                         <span class="optional">optionnel</span>
                                     </label>
 
                                     <input
                                         type="file"
-                                        name="sav_mc_file"
-                                        id="sav_mc_file"
+                                        name="isc_file"
+                                        id="isc_file"
+                                        
                                         accept=".xlsx,.xls,.csv"
                                     >
 
@@ -1498,12 +1499,84 @@
                                 </div>
                             </div>
 
-                            <!-- 3. PBO PHOTO NACELLE -->
+                            <!-- 3. EXPORT 3 · GTI -->
                             <div class="col-md-4 reveal d3">
                                 <div class="file-upload-box" data-box>
-                                    <label for="third_file" class="file-upload-label">
+                                    <label for="gti_file" class="file-upload-label">
                                         <span class="badge-num">3</span>
-                                        PBO Photo Nacelle
+                                        Export 3 · GTI
+                                        <span class="optional">optionnel</span>
+                                    </label>
+
+                                    <input
+                                        type="file"
+                                        name="gti_file"
+                                        id="gti_file"
+                                        
+                                        accept=".xlsx,.xls,.csv"
+                                    >
+
+                                    <div class="drop-zone">
+                                        <div class="drop-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                                        <div class="drop-text">Glissez ou <span>parcourez</span></div>
+                                        <div class="drop-sub">.xlsx · .csv</div>
+                                    </div>
+
+                                    <div class="file-chip" hidden>
+                                        <div class="file-chip-icon"><i class="fa-solid fa-file-excel"></i></div>
+                                        <div class="file-chip-info">
+                                            <div class="file-chip-name"></div>
+                                            <div class="file-chip-size"></div>
+                                        </div>
+                                        <button type="button" class="file-chip-clear" aria-label="Retirer le fichier">
+                                            <i class="fa-solid fa-xmark"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 4. EXPORT 4 · SAV MC -->
+                            <div class="col-md-6 reveal d4">
+                                <div class="file-upload-box" data-box>
+                                    <label for="sav_mc_file" class="file-upload-label">
+                                        <span class="badge-num">4</span>
+                                        Export 4 · SAV MC
+                                        <span class="optional">optionnel</span>
+                                    </label>
+
+                                    <input
+                                        type="file"
+                                        name="sav_mc_file"
+                                        id="sav_mc_file"
+                                        
+                                        accept=".xlsx,.xls,.csv"
+                                    >
+
+                                    <div class="drop-zone">
+                                        <div class="drop-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                                        <div class="drop-text">Glissez ou <span>parcourez</span></div>
+                                        <div class="drop-sub">.xlsx · .csv</div>
+                                    </div>
+
+                                    <div class="file-chip" hidden>
+                                        <div class="file-chip-icon"><i class="fa-solid fa-file-excel"></i></div>
+                                        <div class="file-chip-info">
+                                            <div class="file-chip-name"></div>
+                                            <div class="file-chip-size"></div>
+                                        </div>
+                                        <button type="button" class="file-chip-clear" aria-label="Retirer le fichier">
+                                            <i class="fa-solid fa-xmark"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 5. EXPORT 5 · PBO PHOTO NACELLE -->
+                            <div class="col-md-6 reveal d4">
+                                <div class="file-upload-box" data-box>
+                                    <label for="third_file" class="file-upload-label">
+                                        <span class="badge-num">5</span>
+                                        Export 5 · PBO Photo Nacelle
                                         <span class="optional">optionnel</span>
                                     </label>
 
@@ -1511,6 +1584,7 @@
                                         type="file"
                                         name="third_file"
                                         id="third_file"
+                                        
                                         accept=".xlsx,.xls,.csv"
                                     >
 

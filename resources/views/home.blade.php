@@ -750,9 +750,11 @@
 <a href="{{ route('admin.users') }}" class="btn-admin">
 <i class="fa-solid fa-user-shield"></i> Administration
 </a>
+<a href="{{ route('admin.facture.settings') }}" class="btn-admin"><i class="fa-solid fa-sliders"></i> Paramétrage factures</a>  
 </div>
-        @endif
 </div>
+       @endif
+     
 </nav>
  
 <!-- ====== HERO ====== -->

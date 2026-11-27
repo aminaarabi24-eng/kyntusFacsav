@@ -40,12 +40,22 @@ class ExportController extends Controller
                 'row_count',
                 'total',
                 'total_brut',
+                'materiel',
+                'cq',
+                'mt_facture',
                 'created_at',
             ]);
  
         $latest = $allBatches
             ->unique('type')
             ->keyBy('type');
+ 
+        // Anciens imports : calcul unique du total MATERIEL
+        foreach ($latest as $batch) {
+            if ($batch->type === 'RACC' && $batch->materiel === null) {
+                $batch->materiel = $this->backfillMateriel((int) $batch->id);
+            }
+        }
  
         $history = ExportBatch::query()
             ->latest()
@@ -117,6 +127,10 @@ class ExportController extends Controller
                 );
             }
  
+            // Colonne MATERIEL (facultative) pour le calcul CQ / Delta
+            $materielIndex = $this->findHeaderIndex($headers, 'MATERIEL');
+            $materiel = 0.0;
+ 
             $periodIndex = $this->findPeriodIndex($headers);
             $periods = [];
  
@@ -166,6 +180,10 @@ class ExportController extends Controller
                 $totalBrut += $this->number(
                     $values[$brutIndex] ?? 0
                 );
+ 
+                if ($materielIndex !== null) {
+                    $materiel += $this->number($values[$materielIndex] ?? 0);
+                }
  
                 if ($periodIndex !== null) {
                     $p = trim((string) ($values[$periodIndex] ?? ''));
@@ -230,7 +248,10 @@ class ExportController extends Controller
             }
             DB::table('export_batches')
                 ->where('id', $batch->id)
-                ->update(['period_totals' => json_encode($periods)]);
+                ->update([
+                    'period_totals' => json_encode($periods),
+                    'materiel' => round($materiel, 2),
+                ]);
  
             return redirect()
                 ->route('exports.index')
@@ -274,6 +295,81 @@ class ExportController extends Controller
                     'file' => 'Import impossible : ' . $e->getMessage()
                 ]);
         }
+    }
+ 
+    /**
+     * Saisie manuelle : CQ (%) et MT facturé. Admin et manager uniquement.
+     */
+    public function saveCalc(Request $request, ExportBatch $batch)
+    {
+        $role = session('role') ?? (auth()->check() ? auth()->user()->role : null);
+ 
+        abort_unless(in_array($role, ['admin', 'manager'], true), 403, 'Accès non autorisé.');
+ 
+        $clean = fn ($v) => str_replace([' ', "\xc2\xa0", "\xe2\x80\xaf"], '', (string) $v);
+ 
+        $request->merge([
+            'cq' => $clean($request->input('cq')),
+            'mt_facture' => $clean($request->input('mt_facture')),
+        ]);
+ 
+        $data = $request->validate([
+            'cq' => [$batch->type === 'PRESTA' ? 'nullable' : 'required', 'regex:/^\d{1,3}([.,]\d{1,2})?$/'],
+            'mt_facture' => ['nullable', 'regex:/^\d{1,13}([.,]\d{1,2})?$/'],
+        ], [
+            'cq.required' => 'Le CQ est obligatoire (ex. 105).',
+            'cq.regex' => 'Le CQ doit être un pourcentage valide (ex. 105 ou 102,5).',
+            'mt_facture.regex' => 'Le montant facturé doit être un nombre positif (ex. 650000 ou 650000,50).',
+        ]);
+ 
+        $update = [
+            'mt_facture' => ($data['mt_facture'] ?? '') === ''
+                ? null
+                : (float) str_replace(',', '.', $data['mt_facture']),
+        ];
+
+        // PRESTA n'a pas de CQ
+        if ($batch->type !== 'PRESTA') {
+            $update['cq'] = (float) str_replace(',', '.', $data['cq']);
+        }
+
+        DB::table('export_batches')->where('id', $batch->id)->update($update);
+ 
+        return redirect()
+            ->route('exports.index')
+            ->with('success', "Calcul {$batch->type} enregistré.");
+    }
+ 
+    /**
+     * Total de la colonne MATERIEL pour un import ancien.
+     */
+    private function backfillMateriel(int $batchId): float
+    {
+        $sum = 0.0;
+ 
+        DB::table('export_rows')
+            ->where('export_batch_id', $batchId)
+            ->orderBy('id')
+            ->chunk(1000, function ($rows) use (&$sum) {
+                foreach ($rows as $row) {
+                    $data = json_decode($row->data, true);
+                    if (!is_array($data)) {
+                        continue;
+                    }
+                    foreach ($data as $k => $v) {
+                        if (strtoupper(trim((string) $k)) === 'MATERIEL') {
+                            $sum += $this->number($v);
+                            break;
+                        }
+                    }
+                }
+            });
+ 
+        $sum = round($sum, 2);
+ 
+        DB::table('export_batches')->where('id', $batchId)->update(['materiel' => $sum]);
+ 
+        return $sum;
     }
  
     public function show(ExportBatch $batch)

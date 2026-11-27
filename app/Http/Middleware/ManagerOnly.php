@@ -15,6 +15,7 @@ class ManagerOnly
     /** Routes autorisées pour le manager */
     private const ALLOWED_ROUTES = [
         'exports.index',
+        'exports.calc',   // saisie CQ / MT facturé
         // 'suivi.index',   // décommenter pour autoriser aussi le Suivi
         // 'suivi.show',
     ];
