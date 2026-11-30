@@ -7,23 +7,25 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Paramètres de calcul des factures (RACC / SAV / Tisseo).
- * Synchronisé avec l'ordre d'exécution de FactureProcessor.
+ * Les valeurs par défaut = les règles historiques : si rien n'est
+ * modifié en base, le calcul reste strictement identique.
  */
 class FactureSettings
 {
     private const CACHE_KEY = 'facture_settings_all';
 
-    /** Règles fixes (non affichées dans la page Paramétrage). */
+    /**
+     * key => [type, groupe, libellé, aide, valeur par défaut]
+     * types : number | text | list | map | tiers
+     */
+    /** Règles fixes (non affichées dans la page Paramétrage : seuls les prix sont modifiables). */
     private const HIDDEN = [
-        'nok_codes',
         'ret1b_code', 'typo_aerien', 'typo_facade', 'typo_chambre', 'typo_interieure',
-        'isc_ok_status',
-        'ret4a_code', 'ret4a_modele',
-        'imc_column', 'imc_keyword',
-        'tisseo_exc_code',
+        'non_facturable_codes', 'isc_ok_status', 'imc_column', 'imc_keyword', 'tisseo_exc_code',
+        'ret4a_code', 'ret4a_modele', 'nok_codes',
     ];
 
-    /** Paramètres affichés dans la page Paramétrage. */
+    /** Paramètres affichés dans la page Paramétrage (prix uniquement). */
     public static function schema(): array
     {
         return array_diff_key(self::fullSchema(), array_flip(self::HIDDEN));
@@ -31,59 +33,58 @@ class FactureSettings
 
     private static function fullSchema(): array
     {
-        $g1 = 'Étape 1 · Code clôture (INR1e / INR1f / INR2d)';
-        $g2 = 'Étape 2 · RET1b (prix selon le PBO)';
-        $g3 = 'Étape 3 · Export ISC';
-        $g4 = 'Étape 4 · RET4a (déplacement selon le modèle)';
-        $g5 = 'Étape 5 · SAV STD (le reste)';
-        $g6 = 'Étape 6 · Export GTI';
-        $g7 = 'Étape 7 · Non Facturable';
-        $g8 = 'Étape 8 · Barème MC (SAV MC)';
-        $g9 = 'Étape 9 · PBO Nacelle';
-        $g10 = 'Grille tarifaire Tisseo';
+        $g1 = 'Étape 1 · RET1b (prix selon le PBO)';
+        $g2 = 'Étape 2 · Prix par défaut';
+        $g2b = 'Étape 2b · RET4a (déplacement selon le modèle)';
+        $g2c = 'Étape 2c · NOK hors SAV ISC (INR1e / INR1f / INR2d)';
+        $g3 = 'Étape 3 · ISC SAV';
+        $g4 = 'Étape 4 · GTI';
+        $g5 = 'Étape 5 · Barème IMC (SAV MC)';
+        $g6 = 'Étape 6 · PBO nacelle';
+        $g7 = 'Grille tarifaire Tisseo';
+        $b1 = 'B2B · Prix fixes';
+        $b2 = 'B2B · Grille IMMEUBLE';
+        $b3 = 'B2B · Grille AÉRIEN';
+        $b4 = 'B2B · Grille FAÇADE';
+        $b5 = 'B2B · Grille SOUTERRAIN';
+        $b6 = 'B2B · TERMINEE_NOK, doublons et prévisite';
 
         return [
-            // ---------------- Étape 1 : CODE CLOTURE ----------------
-            'nok_codes' => ['list', $g1, 'Codes clôture concernés', 'Un code par ligne.', ['INR1e', 'INR1f', 'INR2d']],
-            'nok_depl' => ['number', $g1, 'DEPLACEMENT · Codes INR', 'INSTALLATION = 0 et ce déplacement appliqué aux codes clôture ci-dessus.', 49],
+            // ---------------- Étape 1 ----------------
+            'ret1b_code' => ['text', $g1, 'Code clôture concerné', 'Seules les lignes avec ce CODE_RESULTAT reçoivent le prix selon la catégorie.', 'RET1b'],
+            'typo_aerien' => ['list', $g1, 'Typologie technicien → PBO aérien', 'Une typologie par ligne.', ['AERIEN', 'AEROSOUTERRAIN']],
+            'typo_facade' => ['list', $g1, 'Typologie technicien → PBO en façade', 'Une typologie par ligne.', ['FACADE']],
+            'typo_chambre' => ['list', $g1, 'Typologie technicien → PBO en chambre', 'Une typologie par ligne.', ['SOUTERRAIN']],
+            'typo_interieure' => ['list', $g1, 'Typologie technicien → PBO intérieure', 'Une typologie par ligne.', ['IMMEUBLE']],
+            'price_aerien' => ['number', $g1, 'INSTALLATION · PBO aérien', 'Prix appliqué aux RET1b en PBO aérien.', 250],
+            'price_facade' => ['number', $g1, 'INSTALLATION · PBO en façade', 'Prix appliqué aux RET1b en PBO en façade.', 218],
+            'price_chambre' => ['number', $g1, 'INSTALLATION · PBO en chambre', 'Prix appliqué aux RET1b en PBO en chambre.', 180],
+            'price_interieure' => ['number', $g1, 'INSTALLATION · PBO intérieure', 'Prix appliqué aux RET1b en PBO intérieure.', 99],
 
-            // ---------------- Étape 2 : RET1b ----------------
-            'ret1b_code' => ['text', $g2, 'Code clôture concerné', 'Seules les lignes avec ce CODE_RESULTAT reçoivent le prix selon la catégorie.', 'RET1b'],
-            'typo_aerien' => ['list', $g2, 'Typologie technicien → PBO aérien', 'Une typologie par ligne.', ['AERIEN', 'AEROSOUTERRAIN']],
-            'typo_facade' => ['list', $g2, 'Typologie technicien → PBO en façade', 'Une typologie par ligne.', ['FACADE']],
-            'typo_chambre' => ['list', $g2, 'Typologie technicien → PBO en chambre', 'Une typologie par ligne.', ['SOUTERRAIN']],
-            'typo_interieure' => ['list', $g2, 'Typologie technicien → PBO intérieure', 'Une typologie par ligne.', ['IMMEUBLE']],
-            'price_aerien' => ['number', $g2, 'INSTALLATION · PBO aérien', 'Prix appliqué aux RET1b en PBO aérien.', 250],
-            'price_facade' => ['number', $g2, 'INSTALLATION · PBO en façade', 'Prix appliqué aux RET1b en PBO en façade.', 218],
-            'price_chambre' => ['number', $g2, 'INSTALLATION · PBO en chambre', 'Prix appliqué aux RET1b en PBO en chambre.', 180],
-            'price_interieure' => ['number', $g2, 'INSTALLATION · PBO intérieure (Immeuble)', 'Prix appliqué aux RET1b en PBO intérieure.', 99],
+            // ---------------- Étape 2 ----------------
+            'non_facturable_codes' => ['list', $g2, 'Codes non facturables', 'Un code par ligne. Tous les montants de ces lignes passent à 0.', ['SNR4e', 'SNR4f', 'INR1c', 'INR1b', 'INR1a', 'INR2c', 'INR2b', 'SNR4g']],
+            'default_installation' => ['number', $g2, 'INSTALLATION par défaut', 'Pour toutes les autres lignes facturables (ni RET1b, ni non facturable).', 68],
 
-            // ---------------- Étape 3 : EXPORT ISC ----------------
+            // ---------------- Étape 2b ----------------
+            'ret4a_code' => ['text', $g2b, 'Code clôture concerné', 'Lignes dont CODE_RESULTAT = ce code : INSTALLATION et DEPLACEMENT passent à 0, puis DEPLACEMENT selon MODELE_INTER.', 'RET4a'],
+            'ret4a_modele' => ['text', $g2b, 'Modèle d\'intervention spécial', 'Si MODELE_INTER contient ce texte, le déplacement « modèle spécial » est appliqué.', 'SAV ISC'],
+            'ret4a_depl_sav_isc' => ['number', $g2b, 'DEPLACEMENT · modèle SAV ISC', 'Déplacement appliqué aux RET4a dont MODELE_INTER = SAV ISC (INSTALLATION = 0).', 30],
+            'ret4a_depl_autre' => ['number', $g2b, 'DEPLACEMENT · autre modèle', 'Déplacement appliqué aux RET4a dont MODELE_INTER est différent de SAV ISC (INSTALLATION = 0).', 49],
+
+            // ---------------- Étape 3 ----------------
             'isc_ok_status' => ['text', $g3, 'Statut considéré « OK »', 'Statut du RDV dans le fichier ISC. Tout autre statut = NOK.', 'TERMINEE_OK'],
-            'isc_nok_deplacement' => ['number', $g3, 'Si NOK · DEPLACEMENT', 'DEPLACEMENT appliqué si le statut est NOK (INSTALLATION inchangée).', 30],
             'isc_ok_installation' => ['number', $g3, 'Si OK · INSTALLATION', 'INSTALLATION appliquée si l\'EPS est dans ISC avec statut OK.', 20],
             'isc_ok_deplacement' => ['number', $g3, 'Si OK · DEPLACEMENT', 'DEPLACEMENT appliqué si le statut est OK.', 30],
+            'isc_nok_deplacement' => ['number', $g3, 'Si NOK · DEPLACEMENT', 'DEPLACEMENT appliqué si le statut est NOK (INSTALLATION inchangée).', 30],
 
-            // ---------------- Étape 4 : RET4a ----------------
-            'ret4a_code' => ['text', $g4, 'Code clôture concerné', 'Lignes dont CODE_RESULTAT = ce code : INSTALLATION passe à 0, puis DEPLACEMENT selon MODELE_INTER.', 'RET4a'],
-            'ret4a_modele' => ['text', $g4, 'Modèle d\'intervention spécial', 'Si MODELE_INTER contient ce texte, le déplacement « modèle SAV ISC » est appliqué.', 'SAV ISC'],
-            'ret4a_depl_sav_isc' => ['number', $g4, 'DEPLACEMENT · modèle SAV ISC', 'Déplacement appliqué aux RET4a dont MODELE_INTER = SAV ISC (INSTALLATION = 0).', 30],
-            'ret4a_depl_autre' => ['number', $g4, 'DEPLACEMENT · autre modèle', 'Déplacement appliqué aux RET4a dont MODELE_INTER est différent de SAV ISC (INSTALLATION = 0).', 49],
+            // ---------------- Étape 4 ----------------
+            'gti_support' => ['number', $g4, 'SUPPORT pour les EPS du fichier GTI', 'SUPPORT appliqué à tous les EPS présents dans GTI.', 75],
 
-            // ---------------- Étape 5 : SAV STD (le reste) ----------------
-            'default_installation' => ['number', $g5, 'INSTALLATION · SAV STD (le reste)', 'Appliqué aux lignes n\'ayant déclenché aucune des règles précédentes (étapes 1 à 4).', 68],
-
-            // ---------------- Étape 6 : EXPORT GTI ----------------
-            'gti_support' => ['number', $g6, 'SUPPORT · Export GTI', 'SUPPORT appliqué à tous les EPS présents dans le fichier GTI.', 75],
-
-            // ---------------- Étape 7 : NON FACTURABLE ----------------
-            'non_facturable_codes' => ['list', $g7, 'Codes clôture non facturables', 'Un code par ligne (ex. INR1a). Tous les montants de ces lignes passent à 0.', ['SNR4e', 'SNR4f', 'INR1c', 'INR1b', 'INR1a', 'INR2c', 'INR2b', 'SNR4g']],
-
-            // ---------------- Étape 8 : MC ----------------
-            'imc_column' => ['text', $g8, 'Colonne contenant IMC', 'Colonne de la facture où chercher le mot-clé.', 'REF_PARTENAIRE'],
-            'imc_keyword' => ['text', $g8, 'Mot-clé IMC', 'Les lignes dont la colonne ci-dessus contient ce mot suivent le barème.', 'IMC'],
-            'imc_deplacement' => ['number', $g8, 'DEPLACEMENT des lignes MC', 'Les lignes MC reçoivent ce déplacement (0 = aucun déplacement).', 0],
-            'imc_tiers' => ['tiers', $g8, 'INSTALLATION selon le SAV MC', 'SAV MC = nombre de fois où l\'EPS apparaît dans l\'Export 4. Exemple : de 0 à 1 → 68 €.', [
+            // ---------------- Étape 5 ----------------
+            'imc_column' => ['text', $g5, 'Colonne contenant IMC', 'Colonne de la facture où chercher le mot-clé.', 'REF_PARTENAIRE'],
+            'imc_keyword' => ['text', $g5, 'Mot-clé IMC', 'Les lignes dont la colonne ci-dessus contient ce mot suivent le barème.', 'IMC'],
+            'imc_deplacement' => ['number', $g5, 'DEPLACEMENT des lignes IMC', 'Les lignes IMC reçoivent ce déplacement (0 = aucun déplacement).', 0],
+            'imc_tiers' => ['tiers', $g5, 'INSTALLATION selon le SAV MC', 'SAV MC = nombre de fois où l\'EPS apparaît dans l\'Export 4. Exemple : de 0 à 1 → 68 €. Les 2 lignes vides servent à ajouter une tranche.', [
                 ['min' => 0, 'max' => 1, 'value' => 68],
                 ['min' => 2, 'max' => 3, 'value' => 110],
                 ['min' => 4, 'max' => 9, 'value' => 180],
@@ -92,20 +93,55 @@ class FactureSettings
                 ['min' => 65, 'max' => 128, 'value' => 840],
             ]],
 
-            // ---------------- Étape 9 : NACELLE ----------------
-            'pbo_from' => ['number', $g9, 'Nacelle · Installation concernée', 'Si PBO_PHOTO_NACELLE est renseigné et INSTALLATION = cette valeur…', 68],
-            'pbo_to' => ['number', $g9, 'Nacelle · Nouvelle installation', '…elle passe à cette valeur.', 113],
+            // ---------------- Étape 6 ----------------
+            'pbo_from' => ['number', $g6, 'PBO · Installation concernée', 'Si PBO_PHOTO_NACELLE est renseigné et INSTALLATION = cette valeur…', 68],
+            'pbo_to' => ['number', $g6, 'PBO · Nouvelle installation', '…elle passe à cette valeur.', 113],
 
-            // ---------------- Grille Tisseo ----------------
-            'tisseo_installation' => ['map', $g10, 'Installation', 'Une ligne par tarif : valeur Kyntus=valeur Tisseo (ex. 68=92.93).', [
+            // ---------------- Étape 2c ----------------
+            'nok_codes' => ['list', $g2c, 'Codes clôture concernés', 'Un code par ligne.', ['INR1e', 'INR1f', 'INR2d']],
+            'nok_depl' => ['number', $g2c, 'DEPLACEMENT', 'Lignes NOK dont le code clôture est dans la liste et dont MODELE_INTER ne contient pas SAV ISC : INSTALLATION = 0 et ce déplacement.', 49],
+
+            // ---------------- B2B ----------------
+            'b2b_e1_installation' => ['number', $b1, 'PTO_INSTALLED E1 · INSTALLATION', 'Prix fixe d\'installation quand PTO_INSTALLED = E1.', 90.0],
+            'b2b_e1_materiel' => ['number', $b1, 'PTO_INSTALLED E1 · MATERIEL', 'Prix fixe de matériel quand PTO_INSTALLED = E1.', 3.1],
+            'b2b_install_unique' => ['number', $b1, 'INSTALL_UNIQUE', 'TERMINEE_OK + typologie RACC_AVEC_MER.', 40.0],
+            'b2b_pose_eqpt' => ['number', $b1, 'POSE_EQPT', 'T13 = « En Cours » (OK et NOK).', 15.0],
+            'b2b_support' => ['number', $b1, 'SUPPORT', 'Lignes marquées Projet.', 35.0],
+            'b2b_seuil_tir' => ['number', $b1, 'Seuil longueur de tirage (m)', 'Au-dessus de cette longueur, on applique les prix « > seuil » des grilles.', 350.0],
+
+            'b2b_imm_inst' => ['number', $b2, 'INSTALLATION', 'Catégorie IMMEUBLE (même prix quelle que soit la longueur).', 190.0],
+            'b2b_imm_mat' => ['number', $b2, 'MATERIEL', 'Catégorie IMMEUBLE.', 31.0],
+
+            'b2b_aer_inst_p' => ['number', $b3, 'INSTALLATION · ≤ seuil', 'AÉRIEN, longueur ≤ seuil.', 380.0],
+            'b2b_aer_mat_p' => ['number', $b3, 'MATERIEL · ≤ seuil', 'AÉRIEN, longueur ≤ seuil.', 70.0],
+            'b2b_aer_inst_g' => ['number', $b3, 'INSTALLATION · > seuil', 'AÉRIEN, longueur > seuil.', 470.0],
+            'b2b_aer_mat_g' => ['number', $b3, 'MATERIEL · > seuil', 'AÉRIEN, longueur > seuil.', 129.26],
+
+            'b2b_fac_inst_p' => ['number', $b4, 'INSTALLATION · ≤ seuil', 'FAÇADE, longueur ≤ seuil.', 350.0],
+            'b2b_fac_mat_p' => ['number', $b4, 'MATERIEL · ≤ seuil', 'FAÇADE, longueur ≤ seuil.', 55.0],
+            'b2b_fac_inst_g' => ['number', $b4, 'INSTALLATION · > seuil', 'FAÇADE, longueur > seuil.', 440.0],
+            'b2b_fac_mat_g' => ['number', $b4, 'MATERIEL · > seuil', 'FAÇADE, longueur > seuil.', 83.1],
+
+            'b2b_sou_inst_p' => ['number', $b5, 'INSTALLATION · ≤ seuil', 'SOUTERRAIN, longueur ≤ seuil.', 290.0],
+            'b2b_sou_mat_p' => ['number', $b5, 'MATERIEL · ≤ seuil', 'SOUTERRAIN, longueur ≤ seuil.', 70.0],
+            'b2b_sou_inst_g' => ['number', $b5, 'INSTALLATION · > seuil', 'SOUTERRAIN, longueur > seuil.', 380.0],
+            'b2b_sou_mat_g' => ['number', $b5, 'MATERIEL · > seuil', 'SOUTERRAIN, longueur > seuil.', 123.9],
+
+            'b2b_racc_ko' => ['number', $b6, 'RACC_KO', 'TERMINEE_NOK (sauf codes de clôture exclus).', 120.0],
+            'b2b_previsite' => ['number', $b6, 'PREVISITE', 'NOK en VT sans aucun autre montant.', 150.0],
+            'b2b_reduc_190' => ['number', $b6, 'Réduction doublon · installation 190', 'Retirée de l\'installation du dernier OK quand elle vaut le prix IMMEUBLE.', 30.0],
+            'b2b_reduc_autre' => ['number', $b6, 'Réduction doublon · autres installations', 'Retirée de l\'installation du dernier OK (hors E1).', 50.0],
+
+            // ---------------- Tisseo ----------------
+            'tisseo_installation' => ['map', $g7, 'Installation', 'Une ligne par tarif : valeur Kyntus=valeur Tisseo (ex. 68=92.93).', [
                 '0' => 0, '20' => 16.50, '68' => 92.93, '99' => 113.41, '110' => 110.40, '113' => 147.93,
                 '180' => 180.00, '218' => 275.27, '220' => 352.00, '250' => 297.48, '580' => 759.00, '840' => 1089.00,
             ]],
-            'tisseo_support' => ['map', $g10, 'Support', 'Même format : valeur Kyntus=valeur Tisseo.', ['75' => 85.80, '150' => 171.60]],
-            'tisseo_deplacement' => ['map', $g10, 'Déplacement', 'Même format : valeur Kyntus=valeur Tisseo.', ['30' => 53.90, '49' => 53.90]],
-            'tisseo_exc_installation' => ['number', $g10, 'Exception · Installation', 'Installation concernée par l\'exception.', 180],
-            'tisseo_exc_code' => ['text', $g10, 'Exception · Code clôture', 'Code de clôture concerné.', 'RET1b'],
-            'tisseo_exc_value' => ['number', $g10, 'Exception · Prix Tisseo', 'Prix appliqué quand les deux conditions sont réunies.', 177.09],
+            'tisseo_support' => ['map', $g7, 'Support', 'Même format : valeur Kyntus=valeur Tisseo.', ['75' => 85.80, '150' => 171.60]],
+            'tisseo_deplacement' => ['map', $g7, 'Déplacement', 'Même format : valeur Kyntus=valeur Tisseo.', ['30' => 53.90, '49' => 53.90]],
+            'tisseo_exc_installation' => ['number', $g7, 'Exception · Installation', 'Installation concernée par l\'exception.', 180],
+            'tisseo_exc_code' => ['text', $g7, 'Exception · Code clôture', 'Code de clôture concerné.', 'RET1b'],
+            'tisseo_exc_value' => ['number', $g7, 'Exception · Prix Tisseo', 'Prix appliqué quand les deux conditions sont réunies.', 177.09],
         ];
     }
 
@@ -207,8 +243,7 @@ class FactureSettings
                     if (!preg_match('/^(\d+(?:[.,]\d+)?)\s*-\s*(\d+(?:[.,]\d+)?)\s*=\s*(\d+(?:[.,]\d+)?)$/', $l, $m)) {
                         return [null, "Ligne invalide : « $l » (format 0-1=68)."];
                     }
-                    $min = $num($m[1]);
-                    $max = $num($m[2]);
+                    $min = $num($m[1]); $max = $num($m[2]);
                     if ($min > $max) {
                         return [null, "Tranche incohérente : « $l » (min > max)."];
                     }

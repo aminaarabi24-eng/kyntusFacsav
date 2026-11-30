@@ -206,8 +206,14 @@ Route::middleware([CheckAuth::class, ManagerOnly::class])->group(function () {
     // MODULE FACTURATION B2B
     // --------------------------------------
 
-    Route::get('/b2b', [B2bController::class, 'index'])
-        ->name('b2b.index');
+    // Choix du type de facture B2B (RACC ou SAV)
+    Route::get('/b2b', function () {
+        return view('b2b-choice');
+    })->name('b2b.index');
+
+    // B2B RACC (page existante)
+    Route::get('/b2b-racc', [B2bController::class, 'index'])
+        ->name('b2b.racc');
 
     Route::post('/b2b', [B2bController::class, 'store'])
         ->name('b2b.store');

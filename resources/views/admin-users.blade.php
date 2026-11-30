@@ -896,7 +896,7 @@
 
             <div class="nav-right">
                 <a href="{{ route('home') }}" class="btn-nav">
-                    <i class="fa-solid fa-gears"></i> Traitement
+                    <i class="fa-solid fa-gears"></i> Accueil
                 </a>
 
                 <a href="{{ route('archive.index') }}" class="btn-nav">

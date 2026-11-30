@@ -29,6 +29,20 @@
         .btn-save:hover { color:#fff; filter:brightness(1.08); }
         .alert { border-radius:14px; font-size:13.5px; }
         table { font-size:12.5px; }
+        .tabs { display:flex; gap:8px; margin:0 0 22px; padding:6px; background:#fff; border:1px solid var(--line); border-radius:16px; width:fit-content; box-shadow:0 8px 22px -10px rgba(10,31,68,.12); }
+        .tab-btn { border:0; background:transparent; padding:10px 22px; border-radius:11px; font-weight:700; font-size:13.5px; color:#475569; display:flex; align-items:center; gap:8px; cursor:pointer; transition:all .2s; }
+        .tab-btn:hover { background:var(--blue-50); color:var(--navy); }
+        .tab-btn.active { background:linear-gradient(135deg,var(--navy),var(--blue)); color:#fff; box-shadow:0 8px 18px rgba(30,99,233,.28); }
+        .tab-btn.b2b.active { background:linear-gradient(135deg,#065f46,#10b981); box-shadow:0 8px 18px rgba(16,185,129,.28); }
+        .tab-pane-x[hidden] { display:none !important; }
+        .cardx.b2b { border-top:4px solid #10b981; }
+        .cardx.sav { border-top:4px solid var(--blue); }
+        .cardx.b2b h2 i, .cardx.sav h2 i { margin-right:6px; }
+        .grille th { font-size:11.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); font-weight:800; white-space:nowrap; }
+        .grille td .form-control { min-width:92px; text-align:right; }
+        .grille .cat { font-weight:800; color:var(--navy); white-space:nowrap; }
+        .grille .sub { font-size:11px; color:var(--muted); font-weight:600; }
+        .section-note { font-size:12.5px; color:var(--muted); margin:-8px 0 14px; }
         .savebar { position:sticky; bottom:14px; z-index:40; }
     </style>
 </head>
@@ -45,7 +59,7 @@
 </div>
 
 <div class="wrap">
-    <h1>Prix de la facture par étape</h1>
+    <h1>Paramétrage des prix</h1>
     <p class="text-secondary mb-4">Modifiez ici les prix de chaque étape du calcul. Aucun code à toucher : les changements s'appliquent à la <b>prochaine facture générée</b>.</p>
 
     @if(session('success')) <div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> {{ session('success') }}</div> @endif
@@ -57,9 +71,73 @@
 
     <form method="POST" action="{{ route('admin.facture.settings.update') }}">
         @csrf
+        @php
+            $flat = [];
+            foreach ($groups as $g => $its) { foreach ($its as $k => $v) { $flat[$k] = $v; } }
+            $isB2b = fn ($g) => str_starts_with($g, 'B2B');
+            $isGrille = fn ($g) => str_starts_with($g, 'B2B · Grille');
+            $cell = function ($key) use ($flat, $errors) {
+                $it = $flat[$key] ?? null;
+                if (!$it) return '';
+                $bad = $errors->has("s.$key") ? ' is-invalid' : '';
+                return '<input type="text" inputmode="decimal" name="s['.$key.']" value="'.e($it['text']).'" class="form-control form-control-sm'.$bad.'">'
+                     . ($it['modified'] ? '<span class="mod">modifié</span>' : '');
+            };
+            $grilleRows = [
+                ['IMMEUBLE', 'même prix quelle que soit la longueur', 'b2b_imm_inst', 'b2b_imm_mat', null, null],
+                ['AÉRIEN', '', 'b2b_aer_inst_p', 'b2b_aer_mat_p', 'b2b_aer_inst_g', 'b2b_aer_mat_g'],
+                ['FAÇADE', '', 'b2b_fac_inst_p', 'b2b_fac_mat_p', 'b2b_fac_inst_g', 'b2b_fac_mat_g'],
+                ['SOUTERRAIN', '', 'b2b_sou_inst_p', 'b2b_sou_mat_p', 'b2b_sou_inst_g', 'b2b_sou_mat_g'],
+            ];
+            $nbSav = collect($groups)->keys()->reject(fn ($g) => $isB2b($g))->count();
+        @endphp
+
+        <div class="tabs" id="tabs">
+            <button type="button" class="tab-btn active" data-tab="sav"><i class="fa-solid fa-screwdriver-wrench"></i> Facture SAV</button>
+            <button type="button" class="tab-btn b2b" data-tab="b2b"><i class="fa-solid fa-building"></i> Facture B2B</button>
+        </div>
+
         @foreach($groups as $group => $items)
-            <div class="cardx">
-                <h2>{{ $group }}</h2>
+            @if($isGrille($group))
+                @if($group === 'B2B · Grille IMMEUBLE')
+                    <div class="cardx b2b tab-pane-x" data-pane="b2b" hidden>
+                        <h2><i class="fa-solid fa-table-cells"></i> Grille des prix par catégorie</h2>
+                        <p class="section-note">Le « seuil » (longueur de tirage) est dans la carte « Prix fixes ». Au-dessus du seuil, la colonne « &gt; seuil » s'applique.</p>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0 grille">
+                                <thead>
+                                    <tr>
+                                        <th>Catégorie</th>
+                                        <th>Installation (€)<div class="sub">≤ seuil</div></th>
+                                        <th>Matériel (€)<div class="sub">≤ seuil</div></th>
+                                        <th>Installation (€)<div class="sub">&gt; seuil</div></th>
+                                        <th>Matériel (€)<div class="sub">&gt; seuil</div></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                @foreach($grilleRows as [$cat, $note, $ip, $mp, $ig, $mg])
+                                    <tr>
+                                        <td class="cat">{{ $cat }}@if($note)<div class="sub">{{ $note }}</div>@endif</td>
+                                        <td>{!! $cell($ip) !!}</td>
+                                        <td>{!! $cell($mp) !!}</td>
+                                        @if($ig)
+                                            <td>{!! $cell($ig) !!}</td>
+                                            <td>{!! $cell($mg) !!}</td>
+                                        @else
+                                            <td colspan="2" class="text-muted small">idem</td>
+                                        @endif
+                                    </tr>
+                                @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                @endif
+                @continue
+            @endif
+
+            <div class="cardx {{ $isB2b($group) ? 'b2b' : 'sav' }} tab-pane-x" data-pane="{{ $isB2b($group) ? 'b2b' : 'sav' }}" @if($isB2b($group)) hidden @endif>
+                <h2>{{ $isB2b($group) ? trim(str_replace('B2B ·', '', $group)) : $group }}</h2>
                 <div class="row g-3">
                     @foreach($items as $key => $it)
                         @php $multi = in_array($it['type'], ['list','map','tiers']); @endphp
@@ -122,5 +200,22 @@
         </div>
     </div>
 </div>
+<script>
+    (function () {
+        var btns = document.querySelectorAll('#tabs .tab-btn');
+        function show(tab) {
+            btns.forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tab); });
+            document.querySelectorAll('.tab-pane-x').forEach(function (p) { p.hidden = p.dataset.pane !== tab; });
+            try { sessionStorage.setItem('paramTab', tab); } catch (e) {}
+        }
+        btns.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.tab); }); });
+        var saved = 'sav';
+        try { saved = sessionStorage.getItem('paramTab') || 'sav'; } catch (e) {}
+        // si une erreur concerne le B2B, ouvrir cet onglet
+        if (document.querySelector('.tab-pane-x[data-pane="b2b"] .is-invalid')) saved = 'b2b';
+        else if (document.querySelector('.tab-pane-x[data-pane="sav"] .is-invalid')) saved = 'sav';
+        show(saved);
+    })();
+</script>
 </body>
 </html>

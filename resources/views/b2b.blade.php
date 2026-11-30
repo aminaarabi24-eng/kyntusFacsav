@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Facture B2B - {{ config('app.name') }}</title>
+    <title>Facture B2B RACC - {{ config('app.name') }}</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -845,10 +845,8 @@
                     <i class="fa-solid fa-house"></i> Accueil
                 </a>
 
-                {{-- Bouton Facture B2B --}}
-                <a href="{{ route('b2b.index') }}" class="btn-nav primary">
-                    <i class="fa-solid fa-building"></i> Facture B2B
-                </a>
+                {{-- Boutons B2B RACC / B2B SAV --}}
+                @include('b2b-nav', ['active' => 'racc'])
 
             </div>
 
@@ -863,7 +861,7 @@
             <div class="hero-icon"><i class="fa-solid fa-building"></i></div>
 
             <div class="hero-text">
-                <h1 class="page-title">Facture B2B</h1>
+                <h1 class="page-title">Facture B2B RACC</h1>
                 <p class="page-sub">
                     Importez les exports <b>Tecno</b>, <b>Code clôture</b> et <b>Métrage</b> : les EP sont fusionnés,
                     puis les EP <b>« TERMINEE_OK »</b> sans métrage sont à compléter ici.

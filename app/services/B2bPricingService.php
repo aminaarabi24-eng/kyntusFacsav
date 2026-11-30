@@ -49,6 +49,51 @@ class B2bPricingService
         'CLIENT ABSENT',
     ];
 
+    /** Paramètres (modifiables dans Paramétrage) ; les constantes ci-dessus servent de repli. */
+    private ?array $settings;
+
+    public function __construct(?array $settings = null)
+    {
+        $this->settings = $settings;
+    }
+
+    private function s(string $key, float $fallback): float
+    {
+        if ($this->settings === null) {
+            try {
+                $this->settings = FactureSettings::all();
+            } catch (\Throwable $e) {
+                $this->settings = [];
+            }
+        }
+
+        $v = $this->settings[$key] ?? null;
+
+        return is_numeric($v) ? (float) $v : $fallback;
+    }
+
+    /** Grille [inst <= seuil, mat <= seuil, inst > seuil, mat > seuil] par catégorie. */
+    private function grille(): array
+    {
+        $imm = [$this->s('b2b_imm_inst', 190.0), $this->s('b2b_imm_mat', 31.0)];
+
+        return [
+            'IMMEUBLE' => [$imm[0], $imm[1], $imm[0], $imm[1]],
+            'AERIEN' => [
+                $this->s('b2b_aer_inst_p', 380.0), $this->s('b2b_aer_mat_p', 70.0),
+                $this->s('b2b_aer_inst_g', 470.0), $this->s('b2b_aer_mat_g', 129.26),
+            ],
+            'FACADE' => [
+                $this->s('b2b_fac_inst_p', 350.0), $this->s('b2b_fac_mat_p', 55.0),
+                $this->s('b2b_fac_inst_g', 440.0), $this->s('b2b_fac_mat_g', 83.1),
+            ],
+            'SOUTERRAIN' => [
+                $this->s('b2b_sou_inst_p', 290.0), $this->s('b2b_sou_mat_p', 70.0),
+                $this->s('b2b_sou_inst_g', 380.0), $this->s('b2b_sou_mat_g', 123.9),
+            ],
+        ];
+    }
+
     /**
      * Normalisation du code de clôture.
      */
@@ -153,11 +198,11 @@ class B2bPricingService
 
                 if (
                     $inst > 0 &&
-                    abs($inst - self::E1['installation']) > 0.001
+                    abs($inst - $this->s('b2b_e1_installation', self::E1['installation'])) > 0.001
                 ) {
-                    $reduc = abs($inst - 190.0) < 0.001
-                        ? self::REDUC_190
-                        : self::REDUC_AUTRE;
+                    $reduc = abs($inst - $this->s('b2b_imm_inst', 190.0)) < 0.001
+                        ? $this->s('b2b_reduc_190', self::REDUC_190)
+                        : $this->s('b2b_reduc_autre', self::REDUC_AUTRE);
 
                     $priced[$lastOk]['installation'] = $inst - $reduc;
 
@@ -179,12 +224,12 @@ class B2bPricingService
                     $p['racc_ko']
                 ) == 0.0
             ) {
-                $p['previsite'] = self::PREVISITE;
+                $p['previsite'] = $this->s('b2b_previsite', self::PREVISITE);
                 $stats['previsite']++;
             }
 
             if (($l['projet'] ?? null) === true) {
-                $p['support'] = self::SUPPORT;
+                $p['support'] = $this->s('b2b_support', self::SUPPORT);
                 $stats['support']++;
             }
 
@@ -240,12 +285,12 @@ class B2bPricingService
             $etat === 'TERMINEE_OK' &&
             strtoupper(trim((string) ($l['typologie_rdv'] ?? ''))) === 'RACC_AVEC_MER'
         ) {
-            $p['install_unique'] = self::INSTALL_UNIQUE;
+            $p['install_unique'] = $this->s('b2b_install_unique', self::INSTALL_UNIQUE);
         }
 
         // POSE_EQPT : T13 = En Cours (OK et NOK).
         if (trim((string) ($l['t13'] ?? '')) === 'En Cours') {
-            $p['pose_eqpt'] = self::POSE_EQPT;
+            $p['pose_eqpt'] = $this->s('b2b_pose_eqpt', self::POSE_EQPT);
             $stats['pose_eqpt']++;
         }
 
@@ -256,7 +301,7 @@ class B2bPricingService
          */
         if ($etat === 'TERMINEE_NOK') {
             if (!$this->isExcludedNok($l)) {
-                $p['racc_ko'] = self::RACC_KO;
+                $p['racc_ko'] = $this->s('b2b_racc_ko', self::RACC_KO);
                 $stats['racc_ko']++;
             }
 
@@ -273,22 +318,23 @@ class B2bPricingService
 
         $pto = strtoupper(trim((string) ($l['pto_installed'] ?? '')));
         $cat = strtoupper(trim((string) ($l['cat_racc'] ?? '')));
+        $grille = $this->grille();
 
         if ($pto === 'E1') {
-            $p['installation'] = self::E1['installation'];
-            $p['materiel'] = self::E1['materiel'];
+            $p['installation'] = $this->s('b2b_e1_installation', self::E1['installation']);
+            $p['materiel'] = $this->s('b2b_e1_materiel', self::E1['materiel']);
 
         } elseif (
-            isset(self::GRILLE[$cat]) &&
+            isset($grille[$cat]) &&
             (
                 $cat === 'IMMEUBLE' ||
                 ($l['long_tir'] ?? null) !== null
             )
         ) {
             $big = $cat !== 'IMMEUBLE' &&
-                (float) $l['long_tir'] > self::SEUIL_TIR;
+                (float) $l['long_tir'] > $this->s('b2b_seuil_tir', (float) self::SEUIL_TIR);
 
-            $g = self::GRILLE[$cat];
+            $g = $grille[$cat];
 
             $p['installation'] = $big ? $g[2] : $g[0];
             $p['materiel'] = $big ? $g[3] : $g[1];

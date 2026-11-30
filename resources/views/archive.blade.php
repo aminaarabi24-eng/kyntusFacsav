@@ -830,6 +830,16 @@
             margin: 0;
         }
 
+        .arch-more {
+            padding: 14px 22px;
+            text-align: center;
+            border-top: 1px solid var(--line);
+        }
+
+        .arch-more .btn-nav {
+            cursor: pointer;
+        }
+
         .pagination .page-link {
             border-radius: 50px !important;
             margin: 0 2px;
@@ -1065,7 +1075,7 @@
 
                         <tbody>
                             @foreach($factures as $facture)
-                                <tr>
+                                <tr class="arch-row">
                                     <td>
                                         <div class="cell-file">
                                             <div class="file-ico">
@@ -1171,11 +1181,18 @@
                     </table>
                 </div>
 
+                <div class="arch-more" id="arch-more" hidden>
+                    <button type="button" class="btn-nav" id="arch-toggle">
+                        <i class="fa-solid fa-angles-down"></i>
+                        <span>Afficher tout</span>
+                    </button>
+                </div>
+
                 <div class="table-foot">
-                    <div>
+                    <div id="arch-count">
                         {{ $factures->firstItem() }}–{{ $factures->lastItem() }} sur {{ $factures->total() }} facture(s)
                     </div>
-                    <div>
+                    <div id="arch-pager">
                         {{ $factures->withQueryString()->links('pagination::bootstrap-5') }}
                     </div>
                 </div>
@@ -1202,6 +1219,44 @@
 
     <!-- Bootstrap 5 JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        (function () {
+            const LIMIT = 4;
+            const rows = document.querySelectorAll('.arch-row');
+            const more = document.getElementById('arch-more');
+            const btn = document.getElementById('arch-toggle');
+            const pager = document.getElementById('arch-pager');
+            let expanded = false;
+
+            if (!rows.length || !more || !btn) return;
+
+            function render() {
+                rows.forEach(function (r, i) {
+                    r.style.display = (expanded || i < LIMIT) ? '' : 'none';
+                });
+
+                more.hidden = rows.length <= LIMIT;
+
+                if (pager) pager.hidden = !expanded;
+
+                btn.querySelector('span').textContent = expanded
+                    ? 'Réduire (' + LIMIT + ' dernières)'
+                    : 'Afficher tout (' + rows.length + ')';
+
+                btn.querySelector('i').className = expanded
+                    ? 'fa-solid fa-angles-up'
+                    : 'fa-solid fa-angles-down';
+            }
+
+            btn.addEventListener('click', function () {
+                expanded = !expanded;
+                render();
+            });
+
+            render();
+        })();
+    </script>
 
 </body>
 </html>
