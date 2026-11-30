@@ -55,7 +55,8 @@ RUN if [ -d "app/services" ]; then mv app/services app/Services; fi
  
 COPY --from=frontend-builder /app/public/build public/build
  
-RUN composer install --no-interaction --optimize-autoloader --no-dev
+RUN composer update openspout/openspout --no-interaction --optimize-autoloader --no-dev \
+&& php -r "require 'vendor/autoload.php'; if (!class_exists(OpenSpout\Reader\XLSX\Reader::class)) { fwrite(STDERR, 'OpenSpout missing!\n'); exit(1); }"
  
 RUN echo '#!/bin/bash\n\
 echo "⏳ Attente de MySQL et exécution des migrations..."\n\

@@ -446,7 +446,7 @@
             gap: 20px;
         }
 
-        /* ===== DARK OBSIDIAN CARDS (ROW 1 & ROW 2) ===== */
+        /* ===== DARK OBSIDIAN CARDS ===== */
         .dark-card {
             position: relative;
             border-radius: 22px;
@@ -468,8 +468,8 @@
         .dark-card[data-type="RACC"]   { --accent: #3b82f6; --accent-glow: rgba(59, 130, 246, 0.22); }
         .dark-card[data-type="SAV"]    { --accent: #f59e0b; --accent-glow: rgba(245, 158, 11, 0.18); }
         .dark-card[data-type="PRESTA"] { --accent: #14b8a6; --accent-glow: rgba(20, 184, 166, 0.20); }
+        .dark-card[data-type="CHART"]  { --accent: #38bdf8; --accent-glow: rgba(56, 189, 248, 0.14); }
 
-        /* Animated top neon border */
         .dark-card::before {
             content: "";
             position: absolute;
@@ -483,7 +483,6 @@
             animation: topLineFlow 5s linear infinite;
         }
 
-        /* Cursor-tracking spotlight */
         .dark-card::after {
             content: "";
             position: absolute;
@@ -515,7 +514,6 @@
             to   { background-position: 200% 0; }
         }
 
-        /* Type Pill Badge inside Dark Cards */
         .type-pill {
             position: relative;
             z-index: 1;
@@ -633,7 +631,7 @@
             transform: scale(1.18);
         }
 
-        /* ===== SECTION HEADING ("Contrôle qualité & Delta") ===== */
+        /* ===== SECTION HEADING ===== */
         .section-label {
             display: inline-flex;
             align-items: center;
@@ -734,7 +732,6 @@
             box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
         }
 
-        /* Crisp White Delta Pill Box */
         .delta-box {
             margin-top: 14px;
             padding: 15px 18px;
@@ -787,7 +784,6 @@
             color: var(--ink-400);
         }
 
-        /* Enregistrer Button */
         .btn-save {
             position: relative;
             margin-top: 14px;
@@ -1139,7 +1135,6 @@
             box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.11);
         }
 
-        .search-box input:focus + i,
         .search-box:focus-within i {
             color: var(--blue-600);
         }
@@ -1209,7 +1204,7 @@
 
         .hist-table tbody tr {
             position: relative;
-            transition: background 0.22s ease, transform 0.22s var(--ease-spring);
+            transition: background 0.22s ease;
         }
 
         .hist-table tbody tr:hover {
@@ -1390,6 +1385,258 @@
             color: #fff;
         }
 
+        /* ===== SECTION 5: EVOLUTION CURVE CHART (M1 -> M12) ===== */
+        .chart-card {
+            margin-top: 26px;
+            padding: 26px 28px 24px;
+        }
+
+        .chart-head {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .chart-title-block h2 {
+            margin: 0 0 4px;
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-title-block h2 i {
+            color: #38bdf8;
+        }
+
+        .chart-title-block p {
+            margin: 0;
+            font-size: 12.5px;
+            color: #8ba3d0;
+        }
+
+        .chart-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .chart-pills {
+            display: inline-flex;
+            gap: 4px;
+            padding: 4px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        .chart-pill {
+            border: none;
+            background: transparent;
+            color: #9fb4dc;
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.25s var(--ease-spring);
+        }
+
+        .chart-pill:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .chart-pill.active {
+            background: linear-gradient(135deg, #1d4ed8, #2563eb);
+            color: #fff;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.42);
+        }
+
+        .chart-pill .swatch {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .chart-select {
+            height: 34px;
+            padding: 0 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            background: rgba(255, 255, 255, 0.06);
+            color: #e2ecff;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .chart-select:hover,
+        .chart-select:focus {
+            border-color: #60a5fa;
+            background: rgba(37, 99, 235, 0.18);
+        }
+
+        .chart-select option {
+            background: #0a1430;
+            color: #fff;
+        }
+
+        .chart-legend {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .legend-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 7px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            background: rgba(255, 255, 255, 0.04);
+            color: #e2ecff;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s var(--ease-spring);
+        }
+
+        .legend-chip:hover {
+            transform: translateY(-2px);
+            border-color: rgba(148, 163, 184, 0.42);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .legend-chip.off {
+            opacity: 0.36;
+            filter: grayscale(0.7);
+        }
+
+        .legend-line {
+            width: 14px;
+            height: 3.5px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .legend-sum {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: #93c5fd;
+            margin-left: 2px;
+        }
+
+        .chart-stage {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 340px;
+            border-radius: 16px;
+            background: rgba(4, 9, 22, 0.55);
+            border: 1px solid rgba(96, 165, 250, 0.12);
+            overflow: hidden;
+        }
+
+        #evolution-chart {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: crosshair;
+        }
+
+        .chart-tooltip {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            opacity: 0;
+            transform: translate3d(0, 6px, 0) scale(0.96);
+            transition: opacity 0.18s ease, transform 0.22s var(--ease-spring);
+            min-width: 210px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(8, 16, 38, 0.94);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(96, 165, 250, 0.35);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
+
+        .chart-tooltip.show {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+
+        .tt-head {
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: #93c5fd;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+        }
+
+        .tt-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 3px 0;
+            font-size: 12px;
+        }
+
+        .tt-name {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: #cbd9f5;
+            font-weight: 600;
+        }
+
+        .tt-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .tt-total {
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px dashed rgba(148, 163, 184, 0.22);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #7dd3fc;
+            font-weight: 800;
+        }
+
         /* ===== SCROLL REVEAL ===== */
         .reveal {
             opacity: 0;
@@ -1459,6 +1706,8 @@
         @media (max-width: 640px) {
             .container { padding: 24px 14px 56px; }
             .navbar-inner { padding: 10px 14px; }
+            .chart-card { padding: 20px 16px; }
+            .chart-stage { height: 280px; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -1476,6 +1725,98 @@
 
     $lastUpdated = $allBatches->first()?->created_at;
     $types = ['RACC', 'SAV', 'PRESTA'];
+
+    $chartByYear = [];
+
+    foreach ($allBatches as $b) {
+        $bType = $b->type;
+        if (!in_array($bType, $types, true)) {
+            continue;
+        }
+
+        $bYear = $b->created_at ? (int) $b->created_at->format('Y') : (int) date('Y');
+        $pTotals = [];
+
+        if (!empty($b->period_totals)) {
+            $decoded = is_array($b->period_totals)
+                ? $b->period_totals
+                : json_decode((string) $b->period_totals, true);
+            if (is_array($decoded)) {
+                $pTotals = $decoded;
+            }
+        }
+
+        if (!empty($pTotals)) {
+            foreach ($pTotals as $pKey => $pVal) {
+                $pStr = trim((string) $pKey);
+                $yr = $bYear;
+                $mo = null;
+
+                if (preg_match('/(20\d{2})[-_\/\s]+M?[-_]?(\d{1,2})\b/i', $pStr, $m)) {
+                    $yr = (int) $m[1];
+                    $mo = (int) $m[2];
+                } elseif (preg_match('/\b(\d{1,2})[-_\/\s]+(20\d{2})\b/', $pStr, $m)) {
+                    $mo = (int) $m[1];
+                    $yr = (int) $m[2];
+                } elseif (preg_match('/M[-_\s]?(\d{1,2})\b/i', $pStr, $m)) {
+                    $mo = (int) $m[1];
+                }
+
+                if ($mo !== null && $mo >= 1 && $mo <= 12) {
+                    $yrKey = (string) $yr;
+                    if (!isset($chartByYear[$yrKey][$bType][$mo])) {
+                        $chartByYear[$yrKey][$bType][$mo] = [
+                            'total' => round((float) ($pVal['total'] ?? 0), 2),
+                            'brut'  => round((float) ($pVal['total_brut'] ?? 0), 2),
+                        ];
+                    }
+                }
+            }
+        } else {
+            $fname = (string) ($b->original_filename ?? '');
+            $yr = $bYear;
+            $mo = $b->created_at ? (int) $b->created_at->format('n') : (int) date('n');
+
+            if (preg_match('/(?:^|[^A-Za-z])M[-_\s]?(\d{1,2})(?:[^\d]|$)/i', $fname, $m)) {
+                $cand = (int) $m[1];
+                if ($cand >= 1 && $cand <= 12) {
+                    $mo = $cand;
+                }
+            }
+            if (preg_match('/(20\d{2})/', $fname, $ym)) {
+                $yr = (int) $ym[1];
+            }
+
+            $yrKey = (string) $yr;
+            if (!isset($chartByYear[$yrKey][$bType][$mo])) {
+                $chartByYear[$yrKey][$bType][$mo] = [
+                    'total' => round((float) $b->total, 2),
+                    'brut'  => round((float) $b->total_brut, 2),
+                ];
+            }
+        }
+    }
+
+    if (empty($chartByYear)) {
+        $chartByYear[(string) date('Y')] = [];
+    }
+
+    krsort($chartByYear);
+    $chartYears = array_keys($chartByYear);
+    $defaultChartYear = $chartYears[0];
+
+    $chartPayload = [];
+    foreach ($chartByYear as $yr => $byType) {
+        foreach ($types as $t) {
+            $netArr = [];
+            $brutArr = [];
+            for ($m = 1; $m <= 12; $m++) {
+                $netArr[] = isset($byType[$t][$m]) ? $byType[$t][$m]['total'] : 0;
+                $brutArr[] = isset($byType[$t][$m]) ? $byType[$t][$m]['brut'] : 0;
+            }
+            $chartPayload[$yr][$t] = ['total' => $netArr, 'brut' => $brutArr];
+        }
+    }
 @endphp
 
     <!-- Interactive Background -->
@@ -1612,10 +1953,6 @@
 
                     <div class="summary-amount">
                         <span class="js-count js-sum-num" data-target="{{ round($tot, 2) }}">0,00</span><span class="currency">€</span>
-                    </div>
-
-                    <div class="summary-amount js-sum-brut" hidden style="margin-top:-12px; font-size:clamp(20px, 2vw, 25px);">
-                        <span class="js-sum-brut-num">{{ number_format($brut, 2, ',', ' ') }}</span><span class="currency">€</span>
                     </div>
 
                     <button type="button" class="btn-brut-toggle js-toggle-brut js-ripple">
@@ -1901,6 +2238,67 @@
             @endif
         </section>
 
+        <!-- SECTION 5: COURBE D'ÉVOLUTION PAR PÉRIODE (M1 -> M12) -->
+        <section class="dark-card chart-card reveal" data-type="CHART" id="chart-section" style="--d: 140ms">
+            <div class="chart-head">
+                <div class="chart-title-block">
+                    <h2><i class="fa-solid fa-chart-area"></i> Évolution mensuelle par catégorie (M1 → M12)</h2>
+                    <p>Comparez les courbes RACC, SAV et PRESTA sur les 12 mois ou filtrez par type d'export</p>
+                </div>
+
+                <div class="chart-controls">
+                    <div class="chart-pills" id="chart-filter-pills">
+                        <button type="button" class="chart-pill active" data-series="ALL">Tous</button>
+                        <button type="button" class="chart-pill" data-series="RACC">
+                            <span class="swatch" style="background:#3b82f6;"></span> RACC
+                        </button>
+                        <button type="button" class="chart-pill" data-series="SAV">
+                            <span class="swatch" style="background:#f59e0b;"></span> SAV
+                        </button>
+                        <button type="button" class="chart-pill" data-series="PRESTA">
+                            <span class="swatch" style="background:#14b8a6;"></span> PRESTA
+                        </button>
+                    </div>
+
+                    <div class="chart-pills" id="chart-metric-pills">
+                        <button type="button" class="chart-pill active" data-metric="total">Total</button>
+                        <button type="button" class="chart-pill" data-metric="brut">Total brut</button>
+                    </div>
+
+                    @if(count($chartYears) > 0)
+                        <select id="chart-year-select" class="chart-select" aria-label="Année">
+                            @foreach($chartYears as $yr)
+                                <option value="{{ $yr }}" {{ $yr === $defaultChartYear ? 'selected' : '' }}>{{ $yr }}</option>
+                            @endforeach
+                        </select>
+                    @endif
+                </div>
+            </div>
+
+            <div class="chart-legend" id="chart-legend">
+                <button type="button" class="legend-chip" data-toggle="RACC">
+                    <span class="legend-line" style="background:#3b82f6;box-shadow:0 0 8px #3b82f6;"></span>
+                    <span>RACC</span>
+                    <span class="legend-sum" data-sum="RACC">0 €</span>
+                </button>
+                <button type="button" class="legend-chip" data-toggle="SAV">
+                    <span class="legend-line" style="background:#f59e0b;box-shadow:0 0 8px #f59e0b;"></span>
+                    <span>SAV</span>
+                    <span class="legend-sum" data-sum="SAV">0 €</span>
+                </button>
+                <button type="button" class="legend-chip" data-toggle="PRESTA">
+                    <span class="legend-line" style="background:#14b8a6;box-shadow:0 0 8px #14b8a6;"></span>
+                    <span>PRESTA</span>
+                    <span class="legend-sum" data-sum="PRESTA">0 €</span>
+                </button>
+            </div>
+
+            <div class="chart-stage" id="chart-stage">
+                <canvas id="evolution-chart"></canvas>
+                <div class="chart-tooltip" id="chart-tooltip"></div>
+            </div>
+        </section>
+
     </main>
 
     <script>
@@ -1910,6 +2308,12 @@
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         }).format(n);
+
+        const fmtCompact = (n) => {
+            if (n >= 1000000) return (n / 1000000).toFixed(1).replace('.', ',') + ' M€';
+            if (n >= 1000) return Math.round(n / 1000) + ' k€';
+            return Math.round(n) + ' €';
+        };
 
         /* ===== 1. INTERACTIVE CONSTELLATION BACKGROUND ===== */
         if (!reduced) {
@@ -2045,11 +2449,16 @@
             requestAnimationFrame(step);
         }
 
+        let triggerChartAnim = null;
+
         const io = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
                 if (!entry.isIntersecting) return;
                 entry.target.classList.add('visible');
                 entry.target.querySelectorAll('.js-count').forEach(runCountUp);
+                if (entry.target.id === 'chart-section' && typeof triggerChartAnim === 'function') {
+                    triggerChartAnim();
+                }
                 io.unobserve(entry.target);
             });
         }, { threshold: 0.08 });
@@ -2077,18 +2486,32 @@
             });
         });
 
-        /* ===== 4. AFFICHER / MASQUER LE TOTAL BRUT SANS CACHER LE TOTAL ===== */
+        /* ===== 4. TOTAL / TOTAL BRUT SMOOTH TOGGLE ===== */
         document.querySelectorAll('.summary-card').forEach((card) => {
             const btn = card.querySelector('.js-toggle-brut');
-            const brutWrap = card.querySelector('.js-sum-brut');
-            if (!btn || !brutWrap) return;
+            const label = card.querySelector('.js-sum-label');
+            const numEl = card.querySelector('.js-sum-num');
+            const amountWrap = card.querySelector('.summary-amount');
+            if (!btn || !numEl) return;
+
+            let showingBrut = false;
+            const net = parseFloat(card.dataset.net || '0');
+            const brut = parseFloat(card.dataset.brut || '0');
 
             btn.addEventListener('click', () => {
-                const showingBrut = brutWrap.hidden;
-                brutWrap.hidden = !showingBrut;
+                showingBrut = !showingBrut;
                 btn.classList.toggle('is-brut', showingBrut);
-                btn.querySelector('span').textContent = showingBrut ? 'Masquer total brut' : 'Total brut';
-                btn.querySelector('i').className = showingBrut ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+                amountWrap.classList.add('morphing');
+
+                setTimeout(() => {
+                    label.textContent = showingBrut
+                        ? 'TOTAL BRUT · Dernier export importé'
+                        : 'TOTAL · Dernier export importé';
+                    numEl.textContent = fmt(showingBrut ? brut : net);
+                    btn.querySelector('span').textContent = showingBrut ? 'Total net' : 'Total brut';
+                    btn.querySelector('i').className = showingBrut ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+                    amountWrap.classList.remove('morphing');
+                }, 170);
             });
         });
 
@@ -2277,6 +2700,393 @@
         }
 
         renderHistory();
+
+        /* ===== 9. INTERACTIVE 12-MONTH CURVE CHART (RACC / SAV / PRESTA) ===== */
+        const chartData = @json($chartPayload);
+        const chartCanvas = document.getElementById('evolution-chart');
+        const chartStage = document.getElementById('chart-stage');
+        const tooltip = document.getElementById('chart-tooltip');
+        const yearSelect = document.getElementById('chart-year-select');
+        const filterPills = document.querySelectorAll('#chart-filter-pills .chart-pill');
+        const metricPills = document.querySelectorAll('#chart-metric-pills .chart-pill');
+        const legendChips = document.querySelectorAll('#chart-legend .legend-chip');
+
+        if (chartCanvas && chartStage) {
+            const ctx = chartCanvas.getContext('2d');
+            const MONTHS_SHORT = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12'];
+            const MONTHS_FULL = [
+                'Mois 1 · Janvier', 'Mois 2 · Février', 'Mois 3 · Mars', 'Mois 4 · Avril',
+                'Mois 5 · Mai', 'Mois 6 · Juin', 'Mois 7 · Juillet', 'Mois 8 · Août',
+                'Mois 9 · Septembre', 'Mois 10 · Octobre', 'Mois 11 · Novembre', 'Mois 12 · Décembre'
+            ];
+
+            const SERIES = [
+                { key: 'RACC',   color: '#3b82f6', glow: 'rgba(59, 130, 246, 0.55)', fillTop: 'rgba(59, 130, 246, 0.28)', fillBot: 'rgba(59, 130, 246, 0.0)' },
+                { key: 'SAV',    color: '#f59e0b', glow: 'rgba(245, 158, 11, 0.55)', fillTop: 'rgba(245, 158, 11, 0.25)', fillBot: 'rgba(245, 158, 11, 0.0)' },
+                { key: 'PRESTA', color: '#14b8a6', glow: 'rgba(20, 184, 166, 0.55)', fillTop: 'rgba(20, 184, 166, 0.26)', fillBot: 'rgba(20, 184, 166, 0.0)' }
+            ];
+
+            let currentYear = yearSelect ? yearSelect.value : Object.keys(chartData)[0];
+            let currentMetric = 'total';
+            let visibleSeries = { RACC: true, SAV: true, PRESTA: true };
+            let hoverIdx = -1;
+            let animProgress = reduced ? 1 : 0;
+            let animId = null;
+            let layout = { w: 0, h: 0, padL: 78, padR: 26, padT: 26, padB: 48 };
+
+            function getValues(key) {
+                const yr = chartData[currentYear] || {};
+                const s = yr[key] || {};
+                return Array.isArray(s[currentMetric]) ? s[currentMetric] : new Array(12).fill(0);
+            }
+
+            function updateLegendSums() {
+                SERIES.forEach((s) => {
+                    const sum = getValues(s.key).reduce((a, b) => a + b, 0);
+                    const el = document.querySelector(`[data-sum="${s.key}"]`);
+                    if (el) el.textContent = fmtCompact(sum);
+                });
+            }
+
+            function syncLegendUI() {
+                legendChips.forEach((chip) => {
+                    const k = chip.dataset.toggle;
+                    chip.classList.toggle('off', !visibleSeries[k]);
+                });
+
+                const activeKeys = SERIES.filter((s) => visibleSeries[s.key]).map((s) => s.key);
+                filterPills.forEach((p) => {
+                    const target = p.dataset.series;
+                    const isActive = (target === 'ALL' && activeKeys.length === 3)
+                        || (activeKeys.length === 1 && activeKeys[0] === target);
+                    p.classList.toggle('active', isActive);
+                });
+            }
+
+            function resizeChart() {
+                const rect = chartStage.getBoundingClientRect();
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                layout.w = Math.max(300, rect.width);
+                layout.h = Math.max(240, rect.height);
+                layout.padL = layout.w < 520 ? 58 : 78;
+                chartCanvas.width = Math.round(layout.w * dpr);
+                chartCanvas.height = Math.round(layout.h * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                drawChart();
+            }
+
+            function niceMax(rawMax) {
+                if (rawMax <= 0) return 1000;
+                const exp = Math.floor(Math.log10(rawMax));
+                const base = Math.pow(10, exp);
+                const norm = rawMax / base;
+                let step = 1;
+                if (norm <= 1.2) step = 1.2;
+                else if (norm <= 1.5) step = 1.5;
+                else if (norm <= 2) step = 2;
+                else if (norm <= 2.5) step = 2.5;
+                else if (norm <= 3) step = 3;
+                else if (norm <= 4) step = 4;
+                else if (norm <= 5) step = 5;
+                else if (norm <= 6) step = 6;
+                else if (norm <= 8) step = 8;
+                else step = 10;
+                return step * base;
+            }
+
+            function traceSmoothCurve(points, yBase, yTop) {
+                ctx.moveTo(points[0].x, points[0].y);
+                for (let i = 0; i < points.length - 1; i++) {
+                    const p0 = points[i - 1] || points[i];
+                    const p1 = points[i];
+                    const p2 = points[i + 1];
+                    const p3 = points[i + 2] || p2;
+
+                    const clampY = (val) => Math.max(yTop, Math.min(yBase, val));
+
+                    let cp1x = p1.x + (p2.x - p0.x) / 6;
+                    let cp1y = clampY(p1.y + (p2.y - p0.y) / 6);
+                    let cp2x = p2.x - (p3.x - p1.x) / 6;
+                    let cp2y = clampY(p2.y - (p3.y - p1.y) / 6);
+
+                    if (p1.val === 0 && p2.val === 0) {
+                        cp1y = yBase;
+                        cp2y = yBase;
+                    }
+
+                    ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y);
+                }
+            }
+
+            function drawChart() {
+                const { w, h, padL, padR, padT, padB } = layout;
+                const plotW = w - padL - padR;
+                const plotH = h - padT - padB;
+                const yBase = padT + plotH;
+
+                ctx.clearRect(0, 0, w, h);
+
+                let rawMax = 0;
+                SERIES.forEach((s) => {
+                    if (!visibleSeries[s.key]) return;
+                    getValues(s.key).forEach((v) => { if (v > rawMax) rawMax = v; });
+                });
+                const maxY = niceMax(rawMax * 1.12);
+
+                const xAt = (i) => padL + (plotW * i) / 11;
+                const yAt = (v) => yBase - (v / maxY) * plotH;
+
+                /* Gridlines & Y labels */
+                const ticks = 5;
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+
+                for (let t = 0; t <= ticks; t++) {
+                    const val = (maxY / ticks) * t;
+                    const y = yBase - (plotH / ticks) * t;
+
+                    ctx.beginPath();
+                    ctx.moveTo(padL, y);
+                    ctx.lineTo(w - padR, y);
+                    ctx.strokeStyle = t === 0 ? 'rgba(148, 163, 184, 0.28)' : 'rgba(148, 163, 184, 0.1)';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#7e96c4';
+                    ctx.fillText(fmtCompact(val), padL - 10, y);
+                }
+
+                /* X labels (M1 .. M12) */
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                for (let i = 0; i < 12; i++) {
+                    const x = xAt(i);
+                    const isHov = i === hoverIdx;
+
+                    ctx.beginPath();
+                    ctx.moveTo(x, padT);
+                    ctx.lineTo(x, yBase);
+                    ctx.strokeStyle = isHov ? 'rgba(96, 165, 250, 0.35)' : 'rgba(148, 163, 184, 0.05)';
+                    ctx.lineWidth = isHov ? 1.5 : 1;
+                    ctx.stroke();
+
+                    ctx.font = isHov ? '800 12px "Inter", sans-serif' : '700 11.5px "Inter", sans-serif';
+                    ctx.fillStyle = isHov ? '#ffffff' : '#93acd8';
+                    ctx.fillText(MONTHS_SHORT[i], x, yBase + 14);
+                }
+
+                /* Clipped curves animation */
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(padL - 8, 0, (plotW + 16) * animProgress, h);
+                ctx.clip();
+
+                SERIES.forEach((s) => {
+                    if (!visibleSeries[s.key]) return;
+                    const vals = getValues(s.key);
+                    const pts = vals.map((v, i) => ({ x: xAt(i), y: yAt(v), val: v }));
+
+                    /* Area gradient */
+                    const grad = ctx.createLinearGradient(0, padT, 0, yBase);
+                    grad.addColorStop(0, s.fillTop);
+                    grad.addColorStop(1, s.fillBot);
+
+                    ctx.beginPath();
+                    traceSmoothCurve(pts, yBase, padT);
+                    ctx.lineTo(pts[pts.length - 1].x, yBase);
+                    ctx.lineTo(pts[0].x, yBase);
+                    ctx.closePath();
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+
+                    /* Glowing curve line */
+                    ctx.save();
+                    ctx.beginPath();
+                    traceSmoothCurve(pts, yBase, padT);
+                    ctx.strokeStyle = s.color;
+                    ctx.lineWidth = 2.8;
+                    ctx.shadowColor = s.glow;
+                    ctx.shadowBlur = 12;
+                    ctx.stroke();
+                    ctx.restore();
+
+                    /* Data dots */
+                    pts.forEach((pt, idx) => {
+                        const isHov = idx === hoverIdx;
+                        if (pt.val === 0 && !isHov) return;
+
+                        if (isHov) {
+                            ctx.beginPath();
+                            ctx.arc(pt.x, pt.y, 9, 0, Math.PI * 2);
+                            ctx.fillStyle = s.fillTop;
+                            ctx.fill();
+                        }
+
+                        ctx.beginPath();
+                        ctx.arc(pt.x, pt.y, isHov ? 5 : 3.6, 0, Math.PI * 2);
+                        ctx.fillStyle = '#070e24';
+                        ctx.fill();
+                        ctx.lineWidth = 2.5;
+                        ctx.strokeStyle = s.color;
+                        ctx.stroke();
+                    });
+                });
+
+                ctx.restore();
+            }
+
+            function startChartAnimation() {
+                if (animId) cancelAnimationFrame(animId);
+                if (reduced) {
+                    animProgress = 1;
+                    drawChart();
+                    return;
+                }
+                animProgress = 0;
+                const start = performance.now();
+                const duration = 780;
+                function tick(now) {
+                    const t = Math.min(1, (now - start) / duration);
+                    animProgress = 1 - Math.pow(1 - t, 3);
+                    drawChart();
+                    if (t < 1) animId = requestAnimationFrame(tick);
+                }
+                animId = requestAnimationFrame(tick);
+            }
+
+            triggerChartAnim = startChartAnimation;
+
+            function updateTooltip(idx, clientX, clientY) {
+                if (idx < 0 || !tooltip) {
+                    if (tooltip) tooltip.classList.remove('show');
+                    return;
+                }
+
+                const stageRect = chartStage.getBoundingClientRect();
+                let rowsHtml = '';
+                let sum = 0;
+                let countVisible = 0;
+
+                SERIES.forEach((s) => {
+                    if (!visibleSeries[s.key]) return;
+                    const v = getValues(s.key)[idx] || 0;
+                    sum += v;
+                    countVisible++;
+                    rowsHtml += `
+                        <div class="tt-row">
+                            <span class="tt-name">
+                                <span style="width:8px;height:8px;border-radius:50%;background:${s.color};box-shadow:0 0 8px ${s.color};"></span>
+                                ${s.key}
+                            </span>
+                            <span class="tt-val">${fmt(v)} €</span>
+                        </div>
+                    `;
+                });
+
+                const totalHtml = countVisible > 1
+                    ? `<div class="tt-total"><span>Total cumulé</span><span>${fmt(sum)} €</span></div>`
+                    : '';
+
+                tooltip.innerHTML = `
+                    <div class="tt-head">${MONTHS_FULL[idx]} ${currentYear}</div>
+                    ${rowsHtml}
+                    ${totalHtml}
+                `;
+
+                const relX = clientX - stageRect.left;
+                const relY = clientY - stageRect.top;
+                const ttW = tooltip.offsetWidth || 220;
+                const ttH = tooltip.offsetHeight || 120;
+
+                let left = relX + 16;
+                if (left + ttW > stageRect.width - 10) left = relX - ttW - 16;
+                left = Math.max(10, left);
+
+                let top = relY - ttH / 2;
+                top = Math.max(10, Math.min(stageRect.height - ttH - 10, top));
+
+                tooltip.style.left = left + 'px';
+                tooltip.style.top = top + 'px';
+                tooltip.classList.add('show');
+            }
+
+            chartCanvas.addEventListener('mousemove', (e) => {
+                const r = chartCanvas.getBoundingClientRect();
+                const mx = e.clientX - r.left;
+                const plotW = layout.w - layout.padL - layout.padR;
+                const ratio = (mx - layout.padL) / plotW;
+                const idx = Math.max(0, Math.min(11, Math.round(ratio * 11)));
+
+                if (idx !== hoverIdx) {
+                    hoverIdx = idx;
+                    drawChart();
+                }
+                updateTooltip(idx, e.clientX, e.clientY);
+            });
+
+            chartCanvas.addEventListener('mouseleave', () => {
+                hoverIdx = -1;
+                drawChart();
+                if (tooltip) tooltip.classList.remove('show');
+            });
+
+            filterPills.forEach((pill) => {
+                pill.addEventListener('click', () => {
+                    const target = pill.dataset.series;
+                    if (target === 'ALL') {
+                        visibleSeries = { RACC: true, SAV: true, PRESTA: true };
+                    } else {
+                        visibleSeries = {
+                            RACC: target === 'RACC',
+                            SAV: target === 'SAV',
+                            PRESTA: target === 'PRESTA'
+                        };
+                    }
+                    syncLegendUI();
+                    startChartAnimation();
+                });
+            });
+
+            legendChips.forEach((chip) => {
+                chip.addEventListener('click', () => {
+                    const k = chip.dataset.toggle;
+                    const activeCount = Object.values(visibleSeries).filter(Boolean).length;
+                    if (visibleSeries[k] && activeCount === 1) return;
+                    visibleSeries[k] = !visibleSeries[k];
+                    syncLegendUI();
+                    startChartAnimation();
+                });
+            });
+
+            metricPills.forEach((pill) => {
+                pill.addEventListener('click', () => {
+                    metricPills.forEach((p) => p.classList.remove('active'));
+                    pill.classList.add('active');
+                    currentMetric = pill.dataset.metric;
+                    updateLegendSums();
+                    startChartAnimation();
+                });
+            });
+
+            if (yearSelect) {
+                yearSelect.addEventListener('change', () => {
+                    currentYear = yearSelect.value;
+                    updateLegendSums();
+                    startChartAnimation();
+                });
+            }
+
+            updateLegendSums();
+            syncLegendUI();
+            resizeChart();
+
+            if (typeof ResizeObserver !== 'undefined') {
+                new ResizeObserver(resizeChart).observe(chartStage);
+            } else {
+                window.addEventListener('resize', resizeChart);
+            }
+        }
     })();
     </script>
 </body>
