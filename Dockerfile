@@ -37,6 +37,16 @@ ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf
 RUN sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
  
+RUN echo "upload_max_filesize = 300M\n\
+post_max_size = 512M\n\
+memory_limit = 2048M\n\
+max_execution_time = 600\n\
+max_input_time = 600\n\
+max_file_uploads = 20" > /usr/local/etc/php/conf.d/uploads.ini
+ 
+RUN echo "LimitRequestBody 0" > /etc/apache2/conf-available/upload-limit.conf \
+&& a2enconf upload-limit
+ 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
  
 COPY . .

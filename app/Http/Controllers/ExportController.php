@@ -10,7 +10,6 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 use Throwable;
 use RuntimeException;
 use SplFileObject;
-use Generator;
  
 class ExportController extends Controller
 {
@@ -18,9 +17,6 @@ class ExportController extends Controller
  
     private const INSERT_CHUNK_SIZE = 100;
  
-    /**
-     * Réservé à l'administrateur.
-     */
     private function requireAdmin(): void
     {
         $isAdmin = session('role') === 'admin'
@@ -43,6 +39,7 @@ class ExportController extends Controller
                 'materiel',
                 'cq',
                 'mt_facture',
+                'period_totals',
                 'created_at',
             ]);
  
@@ -50,7 +47,6 @@ class ExportController extends Controller
             ->unique('type')
             ->keyBy('type');
  
-        // Anciens imports : calcul unique du total MATERIEL
         foreach ($latest as $batch) {
             if ($batch->type === 'RACC' && $batch->materiel === null) {
                 $batch->materiel = $this->backfillMateriel((int) $batch->id);
@@ -68,17 +64,22 @@ class ExportController extends Controller
     {
         $this->requireAdmin();
  
+        set_time_limit(0);
+        ini_set('memory_limit', '2048M');
+        DB::connection()->disableQueryLog();
+ 
         $validated = $request->validate([
             'type' => ['required', 'in:RACC,SAV,PRESTA'],
             'file' => [
                 'required',
                 'file',
-                'max:51200',
-                'mimes:csv,txt,xlsx,xls'
+                'max:307200',
+                'extensions:csv,txt,xlsx,xls',
             ],
         ], [
-            'file.max' => 'Le fichier ne doit pas dépasser 50 Mo.',
-            'file.mimes' => 'Formats acceptés : CSV, XLSX ou XLS.',
+            'file.max' => 'Le fichier ne doit pas dépasser 300 Mo.',
+            'file.extensions' => 'Formats acceptés : CSV, TXT, XLSX ou XLS.',
+            'file.uploaded' => "Le fichier n'a pas pu être envoyé. Vérifiez les limites PHP du serveur.",
         ]);
  
         $file = $request->file('file');
@@ -100,9 +101,6 @@ class ExportController extends Controller
         $batch = null;
  
         try {
-            /*
-             * Lecture progressive du fichier.
-             */
             [$headers, $rows] = $this->readFile(
                 $absolutePath,
                 $extension
@@ -114,11 +112,7 @@ class ExportController extends Controller
                 );
             }
  
-            /*
-             * Vérification des colonnes obligatoires.
-             */
             $totalIndex = $this->findHeaderIndex($headers, 'TOTAL');
- 
             $brutIndex = $this->findHeaderIndex($headers, 'TOTAL_BRUT');
  
             if ($totalIndex === null || $brutIndex === null) {
@@ -127,17 +121,12 @@ class ExportController extends Controller
                 );
             }
  
-            // Colonne MATERIEL (facultative) pour le calcul CQ / Delta
             $materielIndex = $this->findHeaderIndex($headers, 'MATERIEL');
             $materiel = 0.0;
  
             $periodIndex = $this->findPeriodIndex($headers);
             $periods = [];
  
-            /*
-             * Création du lot.
-             * Chaque import possède son propre lot.
-             */
             $batch = ExportBatch::create([
                 'type' => $validated['type'],
                 'original_filename' => $file->getClientOriginalName(),
@@ -152,12 +141,9 @@ class ExportController extends Controller
             $totalBrut = 0.0;
             $rowCount = 0;
             $buffer = [];
+            $now = now();
  
-            /*
-             * Traitement progressif des lignes.
-             */
             foreach ($rows as $values) {
- 
                 $values = array_values($values);
  
                 if ($this->isEmptyRow($values)) {
@@ -170,16 +156,11 @@ class ExportController extends Controller
                     $data[$header] = $values[$index] ?? null;
                 }
  
-                /*
-                 * Calcul des totaux.
-                 */
-                $total += $this->number(
-                    $values[$totalIndex] ?? 0
-                );
+                $rowTotal = $this->number($values[$totalIndex] ?? 0);
+                $rowBrut = $this->number($values[$brutIndex] ?? 0);
  
-                $totalBrut += $this->number(
-                    $values[$brutIndex] ?? 0
-                );
+                $total += $rowTotal;
+                $totalBrut += $rowBrut;
  
                 if ($materielIndex !== null) {
                     $materiel += $this->number($values[$materielIndex] ?? 0);
@@ -188,10 +169,8 @@ class ExportController extends Controller
                 if ($periodIndex !== null) {
                     $p = trim((string) ($values[$periodIndex] ?? ''));
                     if ($p !== '') {
-                        $periods[$p]['total'] = ($periods[$p]['total'] ?? 0)
-                            + $this->number($values[$totalIndex] ?? 0);
-                        $periods[$p]['total_brut'] = ($periods[$p]['total_brut'] ?? 0)
-                            + $this->number($values[$brutIndex] ?? 0);
+                        $periods[$p]['total'] = ($periods[$p]['total'] ?? 0) + $rowTotal;
+                        $periods[$p]['total_brut'] = ($periods[$p]['total_brut'] ?? 0) + $rowBrut;
                     }
                 }
  
@@ -206,33 +185,20 @@ class ExportController extends Controller
                         JSON_INVALID_UTF8_SUBSTITUTE |
                         JSON_PARTIAL_OUTPUT_ON_ERROR
                     ),
-                    'created_at' => now(),
-                    'updated_at' => now(),
+                    'created_at' => $now,
+                    'updated_at' => $now,
                 ];
  
-                /*
-                 * Insertion par petits lots.
-                 * Pas de transaction globale sur tout le fichier.
-                 */
                 if (count($buffer) >= self::INSERT_CHUNK_SIZE) {
- 
                     DB::table('export_rows')->insert($buffer);
- 
                     $buffer = [];
- 
                 }
             }
  
-            /*
-             * Insertion des dernières lignes.
-             */
             if (!empty($buffer)) {
                 DB::table('export_rows')->insert($buffer);
             }
  
-            /*
-             * Mise à jour du résumé du lot.
-             */
             $batch->update([
                 'row_count' => $rowCount,
                 'total' => round($total, 2),
@@ -246,6 +212,7 @@ class ExportController extends Controller
                     'total_brut' => round($v['total_brut'], 2),
                 ];
             }
+ 
             DB::table('export_batches')
                 ->where('id', $batch->id)
                 ->update([
@@ -259,13 +226,7 @@ class ExportController extends Controller
                     'success',
                     "Import {$validated['type']} terminé : {$rowCount} lignes archivées."
                 );
- 
         } catch (Throwable $e) {
- 
-            /*
-             * Suppression des données partielles
-             * si l'import échoue.
-             */
             try {
                 if ($batch) {
                     DB::table('export_rows')
@@ -278,9 +239,6 @@ class ExportController extends Controller
                 report($cleanupError);
             }
  
-            /*
-             * Suppression du fichier original en cas d'échec.
-             */
             try {
                 Storage::disk('local')->delete($path);
             } catch (Throwable $storageError) {
@@ -297,9 +255,6 @@ class ExportController extends Controller
         }
     }
  
-    /**
-     * Saisie manuelle : CQ (%) et MT facturé. Admin et manager uniquement.
-     */
     public function saveCalc(Request $request, ExportBatch $batch)
     {
         $role = session('role') ?? (auth()->check() ? auth()->user()->role : null);
@@ -327,12 +282,11 @@ class ExportController extends Controller
                 ? null
                 : (float) str_replace(',', '.', $data['mt_facture']),
         ];
-
-        // PRESTA n'a pas de CQ
+ 
         if ($batch->type !== 'PRESTA') {
             $update['cq'] = (float) str_replace(',', '.', $data['cq']);
         }
-
+ 
         DB::table('export_batches')->where('id', $batch->id)->update($update);
  
         return redirect()
@@ -340,9 +294,6 @@ class ExportController extends Controller
             ->with('success', "Calcul {$batch->type} enregistré.");
     }
  
-    /**
-     * Total de la colonne MATERIEL pour un import ancien.
-     */
     private function backfillMateriel(int $batchId): float
     {
         $sum = 0.0;
@@ -408,19 +359,11 @@ class ExportController extends Controller
         );
     }
  
-    /**
-     * Lecture progressive CSV / Excel.
-     */
     private function readFile(
         string $path,
         string $extension
     ): array {
- 
-        /*
-         * CSV / TXT
-         */
         if (in_array($extension, ['csv', 'txt'], true)) {
- 
             $handle = new SplFileObject($path, 'r');
  
             $handle->setFlags(
@@ -433,20 +376,15 @@ class ExportController extends Controller
             $first = $handle->fgetcsv();
  
             if (!$first || count($first) <= 1) {
- 
                 $handle->rewind();
- 
                 $handle->setCsvControl(',', '"', '\\');
- 
                 $first = $handle->fgetcsv();
             }
  
             $headers = $this->uniqueHeaders($first ?: []);
  
             $generator = (function () use ($handle) {
- 
                 while (!$handle->eof()) {
- 
                     $line = $handle->fgetcsv();
  
                     if (
@@ -457,60 +395,39 @@ class ExportController extends Controller
                         yield $line;
                     }
                 }
- 
             })();
  
             return [$headers, $generator];
         }
  
-        /*
-         * Excel XLSX / XLS
-         */
         $reader = IOFactory::createReaderForFile($path);
- 
-        /*
-         * Lecture des valeurs calculées si disponibles.
-         */
         $reader->setReadDataOnly(true);
  
         $spreadsheet = $reader->load($path);
- 
         $sheet = $spreadsheet->getActiveSheet();
  
         $highestColumn = $sheet->getHighestDataColumn();
- 
         $highestColumnIndex = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::columnIndexFromString(
             $highestColumn
         );
  
-        /*
-         * Lecture de l'en-tête uniquement.
-         */
         $headerValues = [];
  
         for ($column = 1; $column <= $highestColumnIndex; $column++) {
- 
             $headerValues[] = $sheet->getCell([$column, 1])->getValue();
         }
  
         $headers = $this->uniqueHeaders($headerValues);
  
-        /*
-         * Générateur : les lignes sont lues une par une.
-         * Le classeur reste ouvert jusqu'à la fin du traitement.
-         */
         $generator = (function () use (
             $sheet,
             $highestColumnIndex,
             $spreadsheet
         ) {
- 
             try {
- 
                 $highestRow = $sheet->getHighestDataRow();
  
                 for ($rowNumber = 2; $rowNumber <= $highestRow; $rowNumber++) {
- 
                     $values = [];
  
                     for (
@@ -518,7 +435,6 @@ class ExportController extends Controller
                         $column <= $highestColumnIndex;
                         $column++
                     ) {
- 
                         $values[] = $sheet
                             ->getCell([$column, $rowNumber])
                             ->getFormattedValue();
@@ -526,21 +442,14 @@ class ExportController extends Controller
  
                     yield $values;
                 }
- 
             } finally {
- 
                 $spreadsheet->disconnectWorksheets();
- 
             }
- 
         })();
  
         return [$headers, $generator];
     }
  
-    /**
-     * Index de la colonne période (periode / période / period).
-     */
     private function findPeriodIndex(array $headers): ?int
     {
         foreach ($headers as $index => $header) {
@@ -553,17 +462,12 @@ class ExportController extends Controller
         return null;
     }
  
-    /**
-     * Gestion des en-têtes dupliqués.
-     */
     private function uniqueHeaders(array $headers): array
     {
         $seen = [];
- 
         $result = [];
  
         foreach ($headers as $index => $header) {
- 
             $name = trim((string) $header);
  
             if ($index === 0) {
@@ -584,16 +488,11 @@ class ExportController extends Controller
         return $result;
     }
  
-    /**
-     * Recherche d'une colonne obligatoire.
-     */
     private function findHeaderIndex(
         array $headers,
         string $name
     ): ?int {
- 
         foreach ($headers as $index => $header) {
- 
             if (strtoupper(trim($header)) === $name) {
                 return $index;
             }
@@ -602,9 +501,6 @@ class ExportController extends Controller
         return null;
     }
  
-    /**
-     * Conversion des nombres.
-     */
     private function number(mixed $value): float
     {
         if ($value === null || $value === '') {
@@ -627,27 +523,19 @@ class ExportController extends Controller
             str_contains($value, ',') &&
             str_contains($value, '.')
         ) {
- 
             $value = strrpos($value, ',') > strrpos($value, '.')
                 ? str_replace(',', '.', str_replace('.', '', $value))
                 : str_replace(',', '', $value);
- 
         } else {
- 
             $value = str_replace(',', '.', $value);
- 
         }
  
         return is_numeric($value) ? (float) $value : 0.0;
     }
  
-    /**
-     * Détection des lignes vides.
-     */
     private function isEmptyRow(array $values): bool
     {
         foreach ($values as $value) {
- 
             if (
                 $value !== null &&
                 trim((string) $value) !== ''
