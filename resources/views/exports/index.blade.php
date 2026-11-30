@@ -2131,6 +2131,7 @@
             </section>
         @endif
 
+        @if($isAdmin)
         <!-- SECTION 4: HISTORY TABLE -->
         <section class="white-card reveal" style="--d: 120ms">
             <div class="history-toolbar">
@@ -2237,6 +2238,7 @@
                 </div>
             @endif
         </section>
+        @endif
 
         <!-- SECTION 5: COURBE D'ÉVOLUTION PAR PÉRIODE (M1 -> M12) -->
         <section class="dark-card chart-card reveal" data-type="CHART" id="chart-section" style="--d: 140ms">
