@@ -4,13 +4,22 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
+    /**
+     * Compte administrateur créé automatiquement (une seule fois, uniquement s'il
+     * n'existe encore AUCUN administrateur en base). Changez le mot de passe après
+     * la première connexion (page Admin > Utilisateurs) puis videz ces 2 valeurs.
+     */
+    private const BOOTSTRAP_ADMIN_USERNAME = 'kyntus';
+    private const BOOTSTRAP_ADMIN_PASSWORD = 'Htelgroupe!2026!';
+
     public function showLogin()
     {
         if (session('is_authenticated') && session('user_id')) {
@@ -36,7 +45,17 @@ class AuthController extends Controller
             return back()->with('error', "Trop de tentatives. Réessayez dans {$seconds} secondes.");
         }
 
-        $user = User::where('username', $request->username)->first();
+        try {
+            $user = User::where('username', $request->username)->first();
+        } catch (\Throwable $e) {
+            // table / colonnes absentes : migration + admin initial
+            $this->bootstrapAdmin();
+            $user = User::where('username', $request->username)->first();
+        }
+
+        if (!$user && $this->bootstrapAdmin()) {
+            $user = User::where('username', $request->username)->first();
+        }
 
         if (!$user || !Hash::check($request->password, $user->password)) {
             RateLimiter::hit($key, 60);
@@ -56,33 +75,7 @@ class AuthController extends Controller
 
         RateLimiter::clear($key);
 
-        // Une seule session par compte : vérification + prise de la session de façon atomique
-        $inUse = DB::transaction(function () use ($user, $request) {
-            $fresh = User::lockForUpdate()->find($user->id);
-
-            if ($fresh->isInUseElsewhere($request->session()->getId())) {
-                return true;
-            }
-
-            $request->session()->regenerate();
-
-            $fresh->forceFill([
-                'last_login_at'      => now(),
-                'current_session_id' => $request->session()->getId(),
-                'last_activity_at'   => now(),
-            ])->save();
-
-            return false;
-        });
-
-        if ($inUse) {
-            return back()->with(
-                'error',
-                "Ce compte est déjà utilisé sur un autre poste. Déconnectez-vous de l'autre poste, "
-                . "ou réessayez dans " . User::SESSION_TIMEOUT_MINUTES . " minutes. "
-                . "Vous pouvez aussi demander à l'administrateur de libérer la session."
-            );
-        }
+        $request->session()->regenerate();
 
         $request->session()->put([
             'is_authenticated' => true,
@@ -91,21 +84,53 @@ class AuthController extends Controller
             'role'             => $user->role,
         ]);
 
+        $user->forceFill(['last_login_at' => now()])->save();
+
         return redirect()->route('home');
+    }
+
+    /**
+     * Prépare la base si besoin et crée l'admin initial s'il n'y en a aucun.
+     * Retourne true si quelque chose a été créé.
+     */
+    private function bootstrapAdmin(): bool
+    {
+        $username = self::BOOTSTRAP_ADMIN_USERNAME;
+        $password = self::BOOTSTRAP_ADMIN_PASSWORD;
+
+        if ($username === '' || $password === '') {
+            return false;
+        }
+
+        try {
+            if (!Schema::hasTable('users') || !Schema::hasColumn('users', 'username')) {
+                Artisan::call('migrate', ['--force' => true]);
+            }
+
+            if (User::where('role', User::ROLE_ADMIN)->exists()) {
+                return false;
+            }
+
+            User::updateOrCreate(
+                ['username' => $username],
+                [
+                    'name'      => $username,
+                    'password'  => $password,
+                    'role'      => User::ROLE_ADMIN,
+                    'is_active' => true,
+                ]
+            );
+
+            return true;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return false;
+        }
     }
 
     public function logout(Request $request)
     {
-        // Libère le compte (seulement si la session en base est bien celle-ci)
-        if ($userId = session('user_id')) {
-            User::where('id', $userId)
-                ->where('current_session_id', $request->session()->getId())
-                ->update([
-                    'current_session_id' => null,
-                    'last_activity_at'   => null,
-                ]);
-        }
-
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
