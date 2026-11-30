@@ -41,15 +41,13 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
  
 COPY . .
  
+RUN if [ -d "app/services" ]; then mv app/services app/Services; fi
+ 
 COPY --from=frontend-builder /app/public/build public/build
  
 RUN composer install --no-interaction --optimize-autoloader --no-dev
  
 RUN echo '#!/bin/bash\n\
-echo "🔧 Fixation des permissions..."\n\
-chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache\n\
-chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache\n\
-\n\
 echo "⏳ Attente de MySQL et exécution des migrations..."\n\
 while ! php artisan migrate --force; do\n\
     echo "⚠️ Base de données pas encore prête, nouvelle tentative dans 3 secondes..."\n\
@@ -63,6 +61,13 @@ php artisan db:seed --force\n\
 echo "🧹 Nettoyage du cache..."\n\
 php artisan optimize:clear\n\
 php artisan view:cache\n\
+\n\
+echo "🔧 Fixation des permissions..."\n\
+mkdir -p /var/www/html/storage/logs /var/www/html/storage/framework/cache /var/www/html/storage/framework/sessions /var/www/html/storage/framework/views /var/www/html/bootstrap/cache\n\
+touch /var/www/html/storage/logs/laravel.log\n\
+chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache\n\
+chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache\n\
+chmod 664 /var/www/html/storage/logs/laravel.log\n\
 \n\
 echo "🌐 Démarrage de Apache..."\n\
 exec apache2-foreground' > /usr/local/bin/start.sh
