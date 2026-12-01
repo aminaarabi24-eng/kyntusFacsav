@@ -66,7 +66,6 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        /* ===== INTERACTIVE BACKGROUND ===== */
         #bg-canvas {
             position: fixed;
             inset: 0;
@@ -162,7 +161,6 @@
             will-change: left, top;
         }
 
-        /* ===== NAVBAR ===== */
         .navbar {
             position: sticky;
             top: 0;
@@ -282,7 +280,6 @@
             box-shadow: 0 8px 20px rgba(225, 29, 72, 0.28);
         }
 
-        /* ===== MAIN WRAP ===== */
         .container {
             position: relative;
             z-index: 10;
@@ -291,7 +288,6 @@
             padding: 36px 22px 72px;
         }
 
-        /* ===== PAGE HEADER & TEXT ANIMATIONS ===== */
         .page-header {
             margin-bottom: 24px;
         }
@@ -391,7 +387,6 @@
             }
         }
 
-        /* ===== SOCIETE + PERIODE ===== */
         .societe-badge { display:inline-flex; align-items:center; gap:8px; padding:5px 13px; border-radius:999px;
             background:linear-gradient(135deg,#12368a,#1d4ed8); color:#fff; font-size:12px; font-weight:800;
             box-shadow:0 6px 16px rgba(29,78,216,.28); }
@@ -409,7 +404,6 @@
         .period-reset.show { display:inline-flex; }
         .period-note { font-size:11.5px; color:var(--ink-500); margin-left:auto; }
 
-        /* ===== FLASH MESSAGES ===== */
         .alert-bar {
             display: flex;
             align-items: center;
@@ -457,14 +451,12 @@
             to   { opacity: 1; transform: translateY(0) scale(1); }
         }
 
-        /* ===== 3-COLUMN GRIDS ===== */
         .cards-3 {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 20px;
         }
 
-        /* ===== DARK OBSIDIAN CARDS ===== */
         .dark-card {
             position: relative;
             border-radius: 22px;
@@ -561,11 +553,16 @@
             box-shadow: 0 0 10px var(--accent);
         }
 
-        /* Row 1: Summary Total Card */
         .summary-card {
             display: flex;
             flex-direction: column;
             min-height: 205px;
+        }
+
+        .summary-clickable {
+            position: relative;
+            z-index: 1;
+            cursor: pointer;
         }
 
         .summary-label {
@@ -583,7 +580,7 @@
         .summary-amount {
             position: relative;
             z-index: 1;
-            margin: 8px 0 20px;
+            margin: 8px 0 18px;
             font-size: clamp(26px, 2.5vw, 33px);
             font-weight: 900;
             letter-spacing: -0.9px;
@@ -604,6 +601,58 @@
             opacity: 0;
             transform: translateY(-6px);
             filter: blur(4px);
+        }
+
+        .summary-brut-panel {
+            position: relative;
+            z-index: 1;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            margin-bottom: 0;
+            padding: 0 14px;
+            border-radius: 14px;
+            background: rgba(59, 130, 246, 0.13);
+            border: 1px solid transparent;
+            transition:
+                max-height 0.35s var(--ease-spring),
+                opacity 0.28s ease,
+                margin-bottom 0.3s ease,
+                padding 0.3s ease,
+                border-color 0.3s ease;
+        }
+
+        .summary-card.show-both .summary-brut-panel {
+            max-height: 96px;
+            opacity: 1;
+            margin-bottom: 16px;
+            padding: 11px 14px;
+            border-color: rgba(96, 165, 250, 0.38);
+        }
+
+        .summary-brut-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.65px;
+            text-transform: uppercase;
+            color: #93c5fd;
+        }
+
+        .summary-brut-amount {
+            margin-top: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(18px, 1.8vw, 22px);
+            font-weight: 800;
+            color: #e0f2fe;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.15;
+        }
+
+        .summary-brut-amount .currency {
+            font-size: 0.75em;
+            font-weight: 700;
+            color: #7dd3fc;
+            margin-left: 3px;
         }
 
         .btn-brut-toggle {
@@ -649,7 +698,6 @@
             transform: scale(1.18);
         }
 
-        /* ===== SECTION HEADING ===== */
         .section-label {
             display: inline-flex;
             align-items: center;
@@ -666,7 +714,6 @@
             font-size: 14px;
         }
 
-        /* ===== ROW 2: CQ & DELTA CARDS ===== */
         .cq-card {
             display: flex;
             flex-direction: column;
@@ -863,7 +910,6 @@
             font-size: 13px;
         }
 
-        /* ===== WHITE CARDS (IMPORT & HISTORY) ===== */
         .white-card {
             position: relative;
             margin-top: 24px;
@@ -899,7 +945,6 @@
                 0 4px 12px rgba(11, 42, 111, 0.05);
         }
 
-        /* Import Section */
         .import-card {
             padding: 24px 26px 26px;
         }
@@ -1104,7 +1149,6 @@
             filter: brightness(1.08);
         }
 
-        /* ===== HISTORY TABLE CARD ===== */
         .history-toolbar {
             display: flex;
             align-items: center;
@@ -1403,7 +1447,6 @@
             color: #fff;
         }
 
-        /* ===== SECTION 5: EVOLUTION CURVE CHART (M1 -> M12) ===== */
         .chart-card {
             margin-top: 26px;
             padding: 26px 28px 24px;
@@ -1655,7 +1698,6 @@
             font-weight: 800;
         }
 
-        /* ===== SCROLL REVEAL ===== */
         .reveal {
             opacity: 0;
             transform: translateY(24px) scale(0.985);
@@ -1668,7 +1710,6 @@
             transform: translateY(0) scale(1);
         }
 
-        /* ===== RIPPLE EFFECT ===== */
         .ripple {
             position: absolute;
             border-radius: 50%;
@@ -1682,7 +1723,6 @@
             to { transform: scale(4); opacity: 0; }
         }
 
-        /* ===== LOADING OVERLAY ===== */
         .loading-overlay {
             position: fixed;
             inset: 0;
@@ -1715,7 +1755,6 @@
             to { transform: rotate(360deg); }
         }
 
-        /* ===== RESPONSIVE ===== */
         @media (max-width: 992px) {
             .cards-3 { grid-template-columns: 1fr; }
             .import-grid { grid-template-columns: 1fr; }
@@ -1739,7 +1778,7 @@
     $role = session('role', 'user');
     $isAdmin = $role === 'admin';
     $isManager = $role === 'manager';
-    $canCalc = $isAdmin; // le manager est en lecture seule
+    $canCalc = $isAdmin;
 
     $societe = strtolower((string) ($societe ?? request('societe', 'kyntus')));
     $societeLabel = $societe === 'tesseo' ? 'Tesseo' : 'Kyntus';
@@ -1840,7 +1879,6 @@
         }
     }
 
-    /* Données par période pour les cartes (mois / année) */
     $moNames = [1=>'Janvier',2=>'Février',3=>'Mars',4=>'Avril',5=>'Mai',6=>'Juin',7=>'Juillet',8=>'Août',9=>'Septembre',10=>'Octobre',11=>'Novembre',12=>'Décembre'];
     $periodData = [];
     $periodOptions = [];
@@ -2022,15 +2060,24 @@
                         {{ $type }}
                     </span>
 
-                    <div class="summary-label js-sum-label">TOTAL · Dernier export importé</div>
+                    <div class="summary-clickable js-toggle-both-area" title="Cliquer pour afficher Total brut + Total net">
+                        <div class="summary-label js-sum-label">TOTAL NET · Dernier export importé</div>
 
-                    <div class="summary-amount">
-                        <span class="js-count js-sum-num" data-target="{{ round($tot, 2) }}">0,00</span><span class="currency">€</span>
+                        <div class="summary-amount">
+                            <span class="js-count js-sum-num" data-target="{{ round($tot, 2) }}">0,00</span><span class="currency">€</span>
+                        </div>
+                    </div>
+
+                    <div class="summary-brut-panel" aria-hidden="true">
+                        <div class="summary-brut-label js-sum-brut-label">TOTAL BRUT · Dernier export importé</div>
+                        <div class="summary-brut-amount">
+                            <span class="js-sum-brut-num">{{ number_format($brut, 2, ',', ' ') }}</span><span class="currency">€</span>
+                        </div>
                     </div>
 
                     <button type="button" class="btn-brut-toggle js-toggle-brut js-ripple">
                         <i class="fa-regular fa-eye"></i>
-                        <span>Total brut</span>
+                        <span>Brut + Net</span>
                     </button>
                 </article>
             @endforeach
@@ -2230,7 +2277,7 @@
                             <th>Type</th>
                             <th>Date d'import</th>
                             <th class="num-col">Lignes</th>
-                            <th class="num-col">Total</th>
+                            <th class="num-col">Total net</th>
                             <th class="num-col">Total brut</th>
                             @if($isAdmin)
                                 <th class="num-col">Actions</th>
@@ -2337,7 +2384,7 @@
                     </div>
 
                     <div class="chart-pills" id="chart-metric-pills">
-                        <button type="button" class="chart-pill active" data-metric="total">Total</button>
+                        <button type="button" class="chart-pill active" data-metric="total">Total net</button>
                         <button type="button" class="chart-pill" data-metric="brut">Total brut</button>
                     </div>
 
@@ -2391,7 +2438,6 @@
             return Math.round(n) + ' €';
         };
 
-        /* ===== 1. INTERACTIVE CONSTELLATION BACKGROUND ===== */
         if (!reduced) {
             const canvas = document.getElementById('bg-canvas');
             const ctx = canvas.getContext('2d');
@@ -2505,7 +2551,6 @@
             frame();
         }
 
-        /* ===== 2. SCROLL REVEAL + COUNT-UP NUMBERS ===== */
         function runCountUp(el) {
             if (el.dataset.counted) return;
             el.dataset.counted = '1';
@@ -2541,7 +2586,6 @@
 
         document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
 
-        /* ===== 3. DARK CARDS SPOTLIGHT & SUBTLE 3D TILT ===== */
         document.querySelectorAll('.dark-card').forEach((card) => {
             card.addEventListener('mousemove', (e) => {
                 const r = card.getBoundingClientRect();
@@ -2564,36 +2608,31 @@
 
         const periodSel = document.getElementById('period-select');
 
-        /* ===== 4. TOTAL / TOTAL BRUT SMOOTH TOGGLE ===== */
         document.querySelectorAll('.summary-card').forEach((card) => {
             const btn = card.querySelector('.js-toggle-brut');
-            const label = card.querySelector('.js-sum-label');
-            const numEl = card.querySelector('.js-sum-num');
-            const amountWrap = card.querySelector('.summary-amount');
-            if (!btn || !numEl) return;
+            const clickArea = card.querySelector('.js-toggle-both-area');
+            const brutPanel = card.querySelector('.summary-brut-panel');
+            const brutNumEl = card.querySelector('.js-sum-brut-num');
+            if (!btn || !brutPanel) return;
 
-            let showingBrut = false;
-            const net = parseFloat(card.dataset.net || '0');
-            const brut = parseFloat(card.dataset.brut || '0');
+            const toggleBoth = () => {
+                const showingBoth = !card.classList.contains('show-both');
+                card.classList.toggle('show-both', showingBoth);
+                btn.classList.toggle('is-brut', showingBoth);
+                brutPanel.setAttribute('aria-hidden', showingBoth ? 'false' : 'true');
 
-            btn.addEventListener('click', () => {
-                showingBrut = !showingBrut;
-                btn.classList.toggle('is-brut', showingBrut);
-                amountWrap.classList.add('morphing');
+                if (showingBoth && brutNumEl) {
+                    brutNumEl.textContent = fmt(parseFloat(card.dataset.brut || '0'));
+                }
 
-                setTimeout(() => {
-                    const optTxt = (periodSel && periodSel.value !== 'LAST')
-                        ? periodSel.options[periodSel.selectedIndex].text : 'Dernier export importé';
-                    label.textContent = (showingBrut ? 'TOTAL BRUT · ' : 'TOTAL · ') + optTxt;
-                    numEl.textContent = fmt(showingBrut ? parseFloat(card.dataset.brut || '0') : parseFloat(card.dataset.net || '0'));
-                    btn.querySelector('span').textContent = showingBrut ? 'Total net' : 'Total brut';
-                    btn.querySelector('i').className = showingBrut ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
-                    amountWrap.classList.remove('morphing');
-                }, 170);
-            });
+                btn.querySelector('span').textContent = showingBoth ? 'Masquer brut' : 'Brut + Net';
+                btn.querySelector('i').className = showingBoth ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+            };
+
+            btn.addEventListener('click', toggleBoth);
+            if (clickArea) clickArea.addEventListener('click', toggleBoth);
         });
 
-        /* ===== 4b. PÉRIODE AFFICHÉE ===== */
         const periodData = @json($periodData);
         const periodReset = document.getElementById('period-reset');
         const periodNote = document.getElementById('period-note');
@@ -2617,17 +2656,20 @@
                 card.dataset.net = net;
                 card.dataset.brut = brut;
 
-                const showingBrut = card.querySelector('.js-toggle-brut').classList.contains('is-brut');
                 const numEl = card.querySelector('.js-sum-num');
                 const label = card.querySelector('.js-sum-label');
+                const brutNumEl = card.querySelector('.js-sum-brut-num');
+                const brutLabel = card.querySelector('.js-sum-brut-label');
                 const amountWrap = card.querySelector('.summary-amount');
                 const optTxt = key === 'LAST' ? 'Dernier export importé'
                     : periodSel.options[periodSel.selectedIndex].text;
                 amountWrap.classList.add('morphing');
                 setTimeout(() => {
                     numEl.dataset.counted = '1';
-                    numEl.textContent = fmt(showingBrut ? brut : net);
-                    label.textContent = (showingBrut ? 'TOTAL BRUT · ' : 'TOTAL · ') + optTxt;
+                    numEl.textContent = fmt(net);
+                    label.textContent = 'TOTAL NET · ' + optTxt;
+                    if (brutNumEl) brutNumEl.textContent = fmt(brut);
+                    if (brutLabel) brutLabel.textContent = 'TOTAL BRUT · ' + optTxt;
                     amountWrap.classList.remove('morphing');
                 }, 170);
             });
@@ -2639,7 +2681,6 @@
         if (periodSel) periodSel.addEventListener('change', applyPeriod);
         if (periodReset) periodReset.addEventListener('click', () => { periodSel.value = 'LAST'; applyPeriod(); });
 
-        /* ===== 5. LIVE CQ & DELTA CALCULATOR ===== */
         document.querySelectorAll('.js-cq-card').forEach((card) => {
             const type = card.dataset.type;
             const total = parseFloat(card.dataset.total || '0');
@@ -2694,7 +2735,6 @@
             if (facIn) facIn.addEventListener('input', recalc);
         });
 
-        /* ===== 6. RIPPLE MICRO-INTERACTION ===== */
         document.querySelectorAll('.js-ripple').forEach((btn) => {
             btn.addEventListener('click', (e) => {
                 const r = btn.getBoundingClientRect();
@@ -2709,7 +2749,6 @@
             });
         });
 
-        /* ===== 7. FILE PICKER + DRAG & DROP + LOADING ===== */
         const picker = document.getElementById('file-picker');
         const fileInput = document.getElementById('export-file');
         const namePart = document.getElementById('file-name-part');
@@ -2758,7 +2797,6 @@
             });
         }
 
-        /* ===== 8. HISTORY SEARCH, TYPE FILTER & EXPAND/COLLAPSE ===== */
         const rows = Array.from(document.querySelectorAll('.js-hist-row'));
         const searchIn = document.getElementById('hist-search');
         const filterBtns = document.querySelectorAll('#hist-filters .filter-pill');
@@ -2825,7 +2863,6 @@
 
         renderHistory();
 
-        /* ===== 9. INTERACTIVE 12-MONTH CURVE CHART (RACC / SAV / PRESTA) ===== */
         const chartData = @json($chartPayload);
         const chartCanvas = document.getElementById('evolution-chart');
         const chartStage = document.getElementById('chart-stage');
@@ -2960,7 +2997,6 @@
                 const xAt = (i) => padL + (plotW * i) / 11;
                 const yAt = (v) => yBase - (v / maxY) * plotH;
 
-                /* Gridlines & Y labels */
                 const ticks = 5;
                 ctx.font = '600 11px "JetBrains Mono", monospace';
                 ctx.textAlign = 'right';
@@ -2981,7 +3017,6 @@
                     ctx.fillText(fmtCompact(val), padL - 10, y);
                 }
 
-                /* X labels (M1 .. M12) */
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'top';
                 for (let i = 0; i < 12; i++) {
@@ -3000,7 +3035,6 @@
                     ctx.fillText(MONTHS_SHORT[i], x, yBase + 14);
                 }
 
-                /* Clipped curves animation */
                 ctx.save();
                 ctx.beginPath();
                 ctx.rect(padL - 8, 0, (plotW + 16) * animProgress, h);
@@ -3011,7 +3045,6 @@
                     const vals = getValues(s.key);
                     const pts = vals.map((v, i) => ({ x: xAt(i), y: yAt(v), val: v }));
 
-                    /* Area gradient */
                     const grad = ctx.createLinearGradient(0, padT, 0, yBase);
                     grad.addColorStop(0, s.fillTop);
                     grad.addColorStop(1, s.fillBot);
@@ -3024,7 +3057,6 @@
                     ctx.fillStyle = grad;
                     ctx.fill();
 
-                    /* Glowing curve line */
                     ctx.save();
                     ctx.beginPath();
                     traceSmoothCurve(pts, yBase, padT);
@@ -3035,7 +3067,6 @@
                     ctx.stroke();
                     ctx.restore();
 
-                    /* Data dots */
                     pts.forEach((pt, idx) => {
                         const isHov = idx === hoverIdx;
                         if (pt.val === 0 && !isHov) return;

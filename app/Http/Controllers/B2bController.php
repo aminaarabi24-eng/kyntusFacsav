@@ -1,7 +1,7 @@
 <?php
-
+ 
 namespace App\Http\Controllers;
-
+ 
 use App\Models\B2bBatch;
 use App\Models\B2bLine;
 use App\Services\B2bExtrasService;
@@ -10,12 +10,9 @@ use App\Services\B2bImportService;
 use App\Services\B2bPricingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-
+ 
 class B2bController extends Controller
 {
-    /**
-     * Page B2B.
-     */
     public function index()
     {
         return view('b2b', [
@@ -25,40 +22,40 @@ class B2bController extends Controller
             'missing' => collect(),
         ]);
     }
-
-    /**
-     * Import des 3 exports.
-     */
+ 
     public function store(Request $request)
     {
         $request->validate([
-            'tecno'   => 'required|file|mimes:xlsx|max:307200',
-            'cloture' => 'required|file|mimes:xlsx|max:307200',
-            'metrage' => 'required|file|mimes:xlsx|max:307200',
+            'tecno'   => 'required|file|extensions:xlsx,xls,csv,txt|max:307200',
+            'cloture' => 'required|file|extensions:xlsx,xls,csv,txt|max:307200',
+            'metrage' => 'required|file|extensions:xlsx,xls,csv,txt|max:307200',
         ], [
-            'required' => 'Les 3 exports sont obligatoires (Tecno, Code clôture, Métrage).',
-            'mimes'    => 'Chaque export doit être un fichier Excel (.xlsx).',
-            'max'      => 'Un des fichiers est trop volumineux.',
-            'uploaded' => "Un fichier n'a pas pu être envoyé. Vérifiez les limites PHP.",
+            'required'   => 'Les 3 exports sont obligatoires (Tecno, Code clôture, Métrage).',
+            'extensions' => 'Formats acceptés : Excel (.xlsx, .xls) ou CSV (.csv, .txt).',
+            'max'        => 'Un des fichiers est trop volumineux.',
+            'uploaded'   => "Un fichier n'a pas pu être envoyé. Vérifiez les limites PHP.",
         ]);
-
+ 
         set_time_limit(0);
         ini_set('memory_limit', '1024M');
-
+ 
         try {
             $result = (new B2bImportService())->build(
                 $request->file('tecno')->getRealPath(),
                 $request->file('cloture')->getRealPath(),
-                $request->file('metrage')->getRealPath()
+                $request->file('metrage')->getRealPath(),
+                strtolower($request->file('tecno')->getClientOriginalExtension()),
+                strtolower($request->file('cloture')->getClientOriginalExtension()),
+                strtolower($request->file('metrage')->getClientOriginalExtension())
             );
-
+ 
             if (empty($result['lines'])) {
                 return back()->withInput()->with(
                     'error',
                     "Aucun EP trouvé dans l'export Tecno."
                 );
             }
-
+ 
             $batch = DB::transaction(function () use ($request, $result) {
                 $batch = B2bBatch::create([
                     'tecno_name'   => $request->file('tecno')->getClientOriginalName(),
@@ -67,9 +64,9 @@ class B2bController extends Controller
                     'nb_lines'     => count($result['lines']),
                     'status'       => 'metrage',
                 ]);
-
+ 
                 $now = now();
-
+ 
                 foreach (array_chunk($result['lines'], 200) as $chunk) {
                     DB::table('b2b_lines')->insert(
                         array_map(
@@ -82,44 +79,41 @@ class B2bController extends Controller
                         )
                     );
                 }
-
+ 
                 return $batch;
             });
-
+ 
         } catch (\Throwable $e) {
             report($e);
-
+ 
             return back()->withInput()->with(
                 'error',
                 'Erreur import B2B : ' . $e->getMessage()
             );
         }
-
+ 
         return redirect()->route('b2b.show', $batch)->with(
             'success',
             count($result['lines']) . ' EP importés et fusionnés.'
         );
     }
-
-    /**
-     * Affichage du traitement.
-     */
+ 
     public function show(B2bBatch $batch)
     {
         $needs = $batch->lines()->where('needs_metrage', true);
-
+ 
         $nbNeeds = (clone $needs)->count();
         $nbMissing = (clone $needs)->whereNull('long_tir')->count();
-
+ 
         $missing = (clone $needs)
             ->orderByRaw('long_tir IS NULL DESC')
             ->orderBy('ref_partenaire')
             ->get();
-
+ 
         return view('b2b', [
             'batch'   => $batch,
             'batches' => B2bBatch::latest()->limit(10)->get(),
-
+ 
             'stats' => [
                 'total'   => $batch->nb_lines,
                 'needs'   => $nbNeeds,
@@ -128,13 +122,13 @@ class B2bController extends Controller
                 'ok'      => $batch->lines()->where('etat', 'TERMINEE_OK')->count(),
                 'nok'     => $batch->lines()->where('etat', 'TERMINEE_NOK')->count(),
             ],
-
+ 
             'missing' => $missing,
-
+ 
             'facture' => $batch->hasFacture()
                 ? $this->factureStats($batch)
                 : null,
-
+ 
             'lines' => $batch->hasFacture()
                 ? $batch->lines()
                     ->orderBy('ref_partenaire')
@@ -143,101 +137,100 @@ class B2bController extends Controller
                 : collect(),
         ]);
     }
-
-    /**
-     * Calcul de la facture.
-     */
+ 
     public function generate(Request $request, B2bBatch $batch)
     {
         $reuse = $batch->projet_name
-            && $batch->t13_name
-            && !$request->hasFile('projet_vtt')
-            && !$request->hasFile('t13');
-
+&& $batch->t13_name
+&& !$request->hasFile('projet_vtt')
+&& !$request->hasFile('t13');
+ 
         if (!$reuse) {
             $request->validate([
-                'projet_vtt' => 'required|file|mimes:xlsx|max:307200',
-                't13'        => 'required|file|mimes:xlsx|max:307200',
+                'projet_vtt' => 'required|file|extensions:xlsx,xls,csv,txt|max:307200',
+                't13'        => 'required|file|extensions:xlsx,xls,csv,txt|max:307200',
             ], [
-                'required' => 'Les 2 exports sont obligatoires (Projet/VTT et T13).',
-                'mimes'    => 'Chaque export doit être un fichier Excel (.xlsx).',
-                'max'      => 'Un des fichiers est trop volumineux.',
-                'uploaded' => "Un fichier n'a pas pu être envoyé. Vérifiez les limites PHP.",
+                'required'   => 'Les 2 exports sont obligatoires (Projet/VTT et T13).',
+                'extensions' => 'Formats acceptés : Excel (.xlsx, .xls) ou CSV (.csv, .txt).',
+                'max'        => 'Un des fichiers est trop volumineux.',
+                'uploaded'   => "Un fichier n'a pas pu être envoyé. Vérifiez les limites PHP.",
             ]);
         }
-
+ 
         $missing = $batch->lines()
             ->where('needs_metrage', true)
             ->whereNull('long_tir')
             ->count();
-
+ 
         if ($missing > 0) {
             return back()->with(
                 'error',
                 "Il reste $missing métrage(s) à saisir avant de générer la facture."
             );
         }
-
+ 
         set_time_limit(0);
         ini_set('memory_limit', '1024M');
-
+ 
         try {
             $extras = new B2bExtrasService();
-
+ 
             if ($reuse) {
                 $projet = null;
                 $t13 = null;
             } else {
                 $projet = $extras->readProjetVtt(
-                    $request->file('projet_vtt')->getRealPath()
+                    $request->file('projet_vtt')->getRealPath(),
+                    strtolower($request->file('projet_vtt')->getClientOriginalExtension())
                 );
-
+ 
                 $t13 = $extras->readT13(
-                    $request->file('t13')->getRealPath()
+                    $request->file('t13')->getRealPath(),
+                    strtolower($request->file('t13')->getClientOriginalExtension())
                 );
             }
-
+ 
             $rows = DB::table('b2b_lines')
                 ->where('b2b_batch_id', $batch->id)
                 ->get()
                 ->map(fn ($r) => (array) $r)
                 ->all();
-
+ 
             $lines = [];
-
+ 
             foreach ($rows as $r) {
                 $eps = strtoupper(trim((string) $r['eps']));
-
+ 
                 if ($projet !== null) {
                     $r['vt'] = isset($projet[$eps])
                         ? $projet[$eps]['vt']
                         : null;
-
+ 
                     $r['projet'] = isset($projet[$eps])
                         ? $projet[$eps]['projet']
                         : null;
-
+ 
                     $r['t13'] = $t13[$eps] ?? null;
                 } else {
                     $r['vt'] = $r['vt'] === null ? null : (bool) $r['vt'];
                     $r['projet'] = $r['projet'] === null ? null : (bool) $r['projet'];
                 }
-
+ 
                 $r['long_tir'] = $r['long_tir'] === null
                     ? null
                     : (float) $r['long_tir'];
-
+ 
                 $lines[] = $r;
             }
-
+ 
             $result = (new B2bPricingService())->compute($lines);
-
+ 
             DB::transaction(function () use ($batch, $result, $request, $reuse) {
                 $total = 0;
-
+ 
                 foreach ($result['lines'] as $l) {
                     $total += $l['total'];
-
+ 
                     DB::table('b2b_lines')
                         ->where('id', $l['id'])
                         ->update([
@@ -256,61 +249,58 @@ class B2bController extends Controller
                             'updated_at'     => now(),
                         ]);
                 }
-
+ 
                 $batch->update([
                     'status'        => 'facture',
                     'total_facture' => round($total, 2),
-
+ 
                     'projet_name' => $reuse
                         ? $batch->projet_name
                         : $request->file('projet_vtt')->getClientOriginalName(),
-
+ 
                     't13_name' => $reuse
                         ? $batch->t13_name
                         : $request->file('t13')->getClientOriginalName(),
                 ]);
             });
-
+ 
         } catch (\Throwable $e) {
             report($e);
-
+ 
             return back()->with(
                 'error',
                 'Erreur calcul facture B2B : ' . $e->getMessage()
             );
         }
-
+ 
         $msg = 'Facture calculée : ' . $result['stats']['total'] . ' ligne(s).';
-
+ 
         if ($result['stats']['sans_prix'] > 0) {
             $msg .= ' Attention : ' . $result['stats']['sans_prix']
                 . ' EP TERMINEE_OK sans catégorie (prix à 0).';
         }
-
+ 
         return redirect()->route('b2b.show', $batch)->with('success', $msg);
     }
-
-    /**
-     * Téléchargement Excel.
-     */
+ 
     public function download(B2bBatch $batch)
     {
         if (!$batch->hasFacture()) {
             return redirect()->route('b2b.show', $batch)
                 ->with('error', "La facture n'a pas encore été calculée.");
         }
-
+ 
         set_time_limit(0);
         ini_set('memory_limit', '1024M');
-
+ 
         $lines = DB::table('b2b_lines')
             ->where('b2b_batch_id', $batch->id)
             ->get()
             ->map(fn ($r) => (array) $r)
             ->all();
-
+ 
         $directory = storage_path('app/b2b');
-
+ 
         if (!is_dir($directory) &&
             !mkdir($directory, 0775, true) &&
             !is_dir($directory)) {
@@ -319,50 +309,48 @@ class B2bController extends Controller
                 "Impossible de créer le dossier de stockage B2B."
             );
         }
-
+ 
         $name = 'Facture_B2B_' .
             $batch->created_at->format('Y-m-d_His') . '.xlsx';
-
+ 
         $path = $directory . '/' . bin2hex(random_bytes(8)) . '.xlsx';
-
+ 
         try {
             (new B2bFactureExport())->write($lines, $path);
-
+ 
             clearstatcache(true, $path);
-
+ 
             if (!is_file($path) || filesize($path) === 0) {
                 throw new \RuntimeException("Fichier Excel vide ou introuvable.");
             }
-
-            // Vérification ZIP
+ 
             $zip = new \ZipArchive();
             $result = $zip->open($path);
-
+ 
             if ($result !== true) {
                 throw new \RuntimeException("Fichier XLSX invalide.");
             }
-
+ 
             $valid = (
                 $zip->locateName('[Content_Types].xml') !== false &&
                 $zip->locateName('xl/workbook.xml') !== false
             );
-
+ 
             $zip->close();
-
+ 
             if (!$valid) {
                 throw new \RuntimeException("Structure interne Excel invalide.");
             }
-
-            // Vérification de la signature au début du fichier
+ 
             $handle = fopen($path, 'rb');
-
+ 
             if ($handle === false) {
                 throw new \RuntimeException("Impossible de lire le fichier.");
             }
-
+ 
             $signature = fread($handle, 4);
             fclose($handle);
-
+ 
             if ($signature !== "PK\x03\x04" &&
                 $signature !== "PK\x05\x06" &&
                 $signature !== "PK\x07\x08") {
@@ -370,14 +358,13 @@ class B2bController extends Controller
                     "Signature ZIP incorrecte au début du fichier."
                 );
             }
-
-            // Nettoyage des buffers
+ 
             while (ob_get_level() > 0) {
                 if (!@ob_end_clean()) {
                     break;
                 }
             }
-
+ 
             return response()->download($path, $name, [
                 'Content-Type' =>
                     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -385,29 +372,26 @@ class B2bController extends Controller
                 'Pragma' => 'no-cache',
                 'X-Content-Type-Options' => 'nosniff',
             ])->deleteFileAfterSend(true);
-
+ 
         } catch (\Throwable $e) {
             report($e);
-
+ 
             if (is_file($path)) {
                 @unlink($path);
             }
-
+ 
             return back()->with(
                 'error',
                 'Erreur génération Excel : ' . $e->getMessage()
             );
         }
     }
-
-    /**
-     * Statistiques facture.
-     */
+ 
     private function factureStats(B2bBatch $batch): array
     {
         $q = fn () => DB::table('b2b_lines')
             ->where('b2b_batch_id', $batch->id);
-
+ 
         return [
             'total'     => (float) $q()->sum('total'),
             'nb_total'  => $q()->where('total', '>', 0)->count(),
@@ -417,10 +401,7 @@ class B2bController extends Controller
             'pose'      => $q()->where('pose_eqpt', '>', 0)->count(),
         ];
     }
-
-    /**
-     * Enregistrement des métrages.
-     */
+ 
     public function saveMetrage(Request $request, B2bBatch $batch)
     {
         $data = $request->validate([
@@ -433,17 +414,17 @@ class B2bController extends Controller
             'lengths.*.regex' =>
                 'Le métrage doit être un nombre positif (ex. 120 ou 85,5).',
         ]);
-
+ 
         $saved = 0;
-
+ 
         DB::transaction(function () use ($data, $batch, &$saved) {
             foreach ($data['lengths'] as $id => $value) {
                 $value = trim((string) $value);
-
+ 
                 if ($value === '') {
                     continue;
                 }
-
+ 
                 $saved += B2bLine::where('b2b_batch_id', $batch->id)
                     ->where('id', (int) $id)
                     ->where('needs_metrage', true)
@@ -452,27 +433,24 @@ class B2bController extends Controller
                     ]);
             }
         });
-
+ 
         $note = '';
-
+ 
         if ($saved > 0 && $batch->hasFacture()) {
             $batch->update(['status' => 'metrage']);
             $note = ' Recalculez la facture pour mettre à jour les prix.';
         }
-
+ 
         return redirect()->route('b2b.show', $batch)->with(
             'success',
             $saved . ' métrage(s) enregistré(s).' . $note
         );
     }
-
-    /**
-     * Suppression d'un traitement.
-     */
+ 
     public function destroy(B2bBatch $batch)
     {
         $batch->delete();
-
+ 
         return redirect()->route('b2b.index')->with(
             'success',
             'Traitement supprimé.'

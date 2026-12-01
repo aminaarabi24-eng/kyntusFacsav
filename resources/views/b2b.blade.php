@@ -42,7 +42,6 @@
             overflow-x: hidden;
         }
 
-        /* ---------- FOND ANIMÉ ---------- */
         .aurora { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 
         .aurora::before, .aurora::after {
@@ -128,7 +127,6 @@
             to   { background-position: 200% 0; }
         }
 
-        /* ---------- NAVBAR ---------- */
         .navbar-custom {
             position: sticky;
             top: 0;
@@ -203,7 +201,6 @@
 
         .btn-logout:hover { background: #dc2626; border-color: #dc2626; color: #fff; }
 
-        /* ---------- PAGE ---------- */
         .main-wrap { padding-top: 32px; padding-bottom: 48px; position: relative; z-index: 10; }
 
         .hero-card {
@@ -280,7 +277,6 @@
             box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.06);
         }
 
-        /* Étapes */
         .steps { display: flex; gap: 10px; flex-wrap: wrap; width: 100%; }
 
         .step {
@@ -407,7 +403,6 @@
 
         .btn-go:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(13, 99, 214, 0.4); }
 
-        /* Bandeau résultat */
         .result-head {
             display: flex;
             align-items: center;
@@ -464,7 +459,6 @@
             transform: none;
         }
 
-        /* Statistiques */
         .stat-card {
             display: flex;
             align-items: center;
@@ -498,7 +492,6 @@
         .stat-value { font-size: 20px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
         .stat-label { font-size: 11.5px; color: var(--ink-500); font-weight: 600; margin-top: 2px; }
 
-        /* Barre de progression RAS */
         .ras-bar {
             height: 10px;
             border-radius: 50px;
@@ -513,7 +506,6 @@
             transition: width 0.8s ease;
         }
 
-        /* ---------- DATAGRID (aperçu du fichier Contestation) ---------- */
         .dg-card {
             position: relative;
             margin-bottom: 22px;
@@ -916,21 +908,21 @@
                         <label class="form-label">
                             <i class="fa-solid fa-file-excel me-1"></i> 1. Export Tecno
                         </label>
-                        <input type="file" name="tecno" class="form-control file-input" accept=".xlsx" required>
+                        <input type="file" name="tecno" class="form-control file-input" accept=".xlsx,.xls,.csv,.txt" required>
                     </div>
 
                     <div class="col-md-4">
                         <label class="form-label">
                             <i class="fa-solid fa-file-excel me-1"></i> 2. Export Intitulés code clôture
                         </label>
-                        <input type="file" name="cloture" class="form-control file-input" accept=".xlsx" required>
+                        <input type="file" name="cloture" class="form-control file-input" accept=".xlsx,.xls,.csv,.txt" required>
                     </div>
 
                     <div class="col-md-4">
                         <label class="form-label">
                             <i class="fa-solid fa-file-excel me-1"></i> 3. Export Métrage
                         </label>
-                        <input type="file" name="metrage" class="form-control file-input" accept=".xlsx" required>
+                        <input type="file" name="metrage" class="form-control file-input" accept=".xlsx,.xls,.csv,.txt" required>
                     </div>
 
                     <div class="col-12 col-md-4 offset-md-8">
@@ -942,7 +934,7 @@
 
                 <p class="form-note">
                     <i class="fa-solid fa-circle-info me-1"></i>
-                    Les EP sont reliés par leur numéro EPS. Un métrage « NA » ou absent est considéré comme manquant.
+                    Formats acceptés : Excel (.xlsx, .xls) et CSV (.csv, .txt). Les EP sont reliés par leur numéro EPS. Un métrage « NA » ou absent est considéré comme manquant.
                 </p>
 
             </div>
@@ -1054,13 +1046,13 @@
 
                         <div class="col-md-4">
                             <label class="form-label"><i class="fa-solid fa-file-excel me-1"></i> Export Projet / VTT</label>
-                            <input type="file" name="projet_vtt" class="form-control file-input" accept=".xlsx"
+                            <input type="file" name="projet_vtt" class="form-control file-input" accept=".xlsx,.xls,.csv,.txt"
                                    {{ $batch->projet_name ? '' : 'required' }}>
                         </div>
 
                         <div class="col-md-4">
                             <label class="form-label"><i class="fa-solid fa-file-excel me-1"></i> Export T13</label>
-                            <input type="file" name="t13" class="form-control file-input" accept=".xlsx"
+                            <input type="file" name="t13" class="form-control file-input" accept=".xlsx,.xls,.csv,.txt"
                                    {{ $batch->t13_name ? '' : 'required' }}>
                         </div>
 
@@ -1348,7 +1340,6 @@
                 }
             });
 
-            // Recherche dans les tableaux
             document.querySelectorAll('input[data-filter]').forEach(function (input) {
                 input.addEventListener('input', function () {
                     const q = input.value.trim().toLowerCase();
