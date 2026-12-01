@@ -1,7 +1,7 @@
 <?php
- 
+
 namespace App\Http\Controllers;
- 
+
 use App\Models\ExportBatch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -10,28 +10,50 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 use Throwable;
 use RuntimeException;
 use SplFileObject;
- 
+
 class ExportController extends Controller
 {
     private const TYPES = ['RACC', 'SAV', 'PRESTA'];
- 
+
+    private const SOCIETES = ['kyntus', 'tesseo'];
+
     private const INSERT_CHUNK_SIZE = 100;
- 
+
+    private function requireAdminOrManager(): void
+    {
+        $role = session('role') ?? (auth()->check() ? (auth()->user()->role ?? null) : null);
+
+        abort_unless(
+            in_array($role, ['admin', 'manager'], true),
+            403,
+            'Accès réservé aux administrateurs et managers.'
+        );
+    }
+
     private function requireAdmin(): void
     {
-        $isAdmin = session('role') === 'admin'
-            || (auth()->check() && (auth()->user()->role ?? null) === 'admin');
- 
-        abort_unless($isAdmin, 403, 'Accès réservé à l\'administrateur.');
+        $role = session('role') ?? (auth()->check() ? (auth()->user()->role ?? null) : null);
+
+        abort_unless($role === 'admin', 403, 'Action réservée aux administrateurs.');
     }
- 
-    public function index()
+
+    public function index(Request $request)
     {
+        $this->requireAdminOrManager();
+
+        $societe = strtolower((string) $request->query('societe', ''));
+
+        if (!in_array($societe, self::SOCIETES, true)) {
+            return view('exports-choice');
+        }
+
         $allBatches = ExportBatch::query()
+            ->where('societe', $societe)
             ->orderByDesc('created_at')
             ->get([
                 'id',
                 'type',
+                'societe',
                 'original_filename',
                 'row_count',
                 'total',
@@ -42,34 +64,37 @@ class ExportController extends Controller
                 'period_totals',
                 'created_at',
             ]);
- 
+
         $latest = $allBatches
             ->unique('type')
             ->keyBy('type');
- 
+
         foreach ($latest as $batch) {
             if ($batch->type === 'RACC' && $batch->materiel === null) {
                 $batch->materiel = $this->backfillMateriel((int) $batch->id);
             }
         }
- 
+
         $history = ExportBatch::query()
+            ->where('societe', $societe)
             ->latest()
-            ->paginate(15);
- 
-        return view('exports.index', compact('latest', 'history', 'allBatches'));
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('exports.index', compact('latest', 'history', 'allBatches', 'societe'));
     }
- 
+
     public function store(Request $request)
     {
         $this->requireAdmin();
- 
+
         set_time_limit(0);
         ini_set('memory_limit', '2048M');
         DB::connection()->disableQueryLog();
- 
+
         $validated = $request->validate([
             'type' => ['required', 'in:RACC,SAV,PRESTA'],
+            'societe' => ['required', 'in:kyntus,tesseo'],
             'file' => [
                 'required',
                 'file',
@@ -81,54 +106,55 @@ class ExportController extends Controller
             'file.extensions' => 'Formats acceptés : CSV, TXT, XLSX ou XLS.',
             'file.uploaded' => "Le fichier n'a pas pu être envoyé. Vérifiez les limites PHP du serveur.",
         ]);
- 
+
         $file = $request->file('file');
- 
+
         $extension = strtolower(
             $file->getClientOriginalExtension()
         );
- 
+
         $path = $file->store('exports/originals', 'local');
- 
+
         if (!$path) {
             return back()->withErrors([
                 'file' => 'Impossible de sauvegarder le fichier original.'
             ]);
         }
- 
+
         $absolutePath = Storage::disk('local')->path($path);
- 
+
         $batch = null;
- 
+
         try {
             [$headers, $rows] = $this->readFile(
                 $absolutePath,
                 $extension
             );
- 
+
             if (empty($headers)) {
                 throw new RuntimeException(
                     'Le fichier est vide ou ne contient pas de ligne d’en-tête.'
                 );
             }
- 
+
             $totalIndex = $this->findHeaderIndex($headers, 'TOTAL');
             $brutIndex = $this->findHeaderIndex($headers, 'TOTAL_BRUT');
- 
+
             if ($totalIndex === null || $brutIndex === null) {
                 throw new RuntimeException(
                     'Les colonnes TOTAL et TOTAL_BRUT sont obligatoires.'
                 );
             }
- 
+
             $materielIndex = $this->findHeaderIndex($headers, 'MATERIEL');
             $materiel = 0.0;
- 
+
             $periodIndex = $this->findPeriodIndex($headers);
             $periods = [];
- 
+
             $batch = ExportBatch::create([
                 'type' => $validated['type'],
+                'societe' => $validated['societe'],
                 'original_filename' => $file->getClientOriginalName(),
                 'stored_path' => $path,
                 'imported_by' => auth()->id() ?? session('user_id'),
@@ -136,36 +162,36 @@ class ExportController extends Controller
                 'total' => 0,
                 'total_brut' => 0,
             ]);
- 
+
             $total = 0.0;
             $totalBrut = 0.0;
             $rowCount = 0;
             $buffer = [];
             $now = now();
- 
+
             foreach ($rows as $values) {
                 $values = array_values($values);
- 
+
                 if ($this->isEmptyRow($values)) {
                     continue;
                 }
- 
+
                 $data = [];
- 
+
                 foreach ($headers as $index => $header) {
                     $data[$header] = $values[$index] ?? null;
                 }
- 
+
                 $rowTotal = $this->number($values[$totalIndex] ?? 0);
                 $rowBrut = $this->number($values[$brutIndex] ?? 0);
- 
+
                 $total += $rowTotal;
                 $totalBrut += $rowBrut;
- 
+
                 if ($materielIndex !== null) {
                     $materiel += $this->number($values[$materielIndex] ?? 0);
                 }
- 
+
                 if ($periodIndex !== null) {
                     $p = trim((string) ($values[$periodIndex] ?? ''));
                     if ($p !== '') {
@@ -173,9 +199,9 @@ class ExportController extends Controller
                         $periods[$p]['total_brut'] = ($periods[$p]['total_brut'] ?? 0) + $rowBrut;
                     }
                 }
- 
+
                 $rowCount++;
- 
+
                 $buffer[] = [
                     'export_batch_id' => $batch->id,
                     'row_number' => $rowCount,
@@ -188,23 +214,23 @@ class ExportController extends Controller
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];
- 
+
                 if (count($buffer) >= self::INSERT_CHUNK_SIZE) {
                     DB::table('export_rows')->insert($buffer);
                     $buffer = [];
                 }
             }
- 
+
             if (!empty($buffer)) {
                 DB::table('export_rows')->insert($buffer);
             }
- 
+
             $batch->update([
                 'row_count' => $rowCount,
                 'total' => round($total, 2),
                 'total_brut' => round($totalBrut, 2),
             ]);
- 
+
             ksort($periods);
             foreach ($periods as $k => $v) {
                 $periods[$k] = [
@@ -212,19 +238,19 @@ class ExportController extends Controller
                     'total_brut' => round($v['total_brut'], 2),
                 ];
             }
- 
+
             DB::table('export_batches')
                 ->where('id', $batch->id)
                 ->update([
                     'period_totals' => json_encode($periods),
                     'materiel' => round($materiel, 2),
                 ]);
- 
+
             return redirect()
-                ->route('exports.index')
+                ->route('exports.index', ['societe' => $validated['societe']])
                 ->with(
                     'success',
-                    "Import {$validated['type']} terminé : {$rowCount} lignes archivées."
+                    "Import {$validated['type']} ({$validated['societe']}) terminé : {$rowCount} lignes archivées."
                 );
         } catch (Throwable $e) {
             try {
@@ -232,21 +258,21 @@ class ExportController extends Controller
                     DB::table('export_rows')
                         ->where('export_batch_id', $batch->id)
                         ->delete();
- 
+
                     $batch->delete();
                 }
             } catch (Throwable $cleanupError) {
                 report($cleanupError);
             }
- 
+
             try {
                 Storage::disk('local')->delete($path);
             } catch (Throwable $storageError) {
                 report($storageError);
             }
- 
+
             report($e);
- 
+
             return back()
                 ->withInput()
                 ->withErrors([
@@ -254,20 +280,18 @@ class ExportController extends Controller
                 ]);
         }
     }
- 
+
     public function saveCalc(Request $request, ExportBatch $batch)
     {
-        $role = session('role') ?? (auth()->check() ? auth()->user()->role : null);
- 
-        abort_unless(in_array($role, ['admin', 'manager'], true), 403, 'Accès non autorisé.');
- 
+        $this->requireAdmin();
+
         $clean = fn ($v) => str_replace([' ', "\xc2\xa0", "\xe2\x80\xaf"], '', (string) $v);
- 
+
         $request->merge([
             'cq' => $clean($request->input('cq')),
             'mt_facture' => $clean($request->input('mt_facture')),
         ]);
- 
+
         $data = $request->validate([
             'cq' => [$batch->type === 'PRESTA' ? 'nullable' : 'required', 'regex:/^\d{1,3}([.,]\d{1,2})?$/'],
             'mt_facture' => ['nullable', 'regex:/^\d{1,13}([.,]\d{1,2})?$/'],
@@ -276,28 +300,28 @@ class ExportController extends Controller
             'cq.regex' => 'Le CQ doit être un pourcentage valide (ex. 105 ou 102,5).',
             'mt_facture.regex' => 'Le montant facturé doit être un nombre positif (ex. 650000 ou 650000,50).',
         ]);
- 
+
         $update = [
             'mt_facture' => ($data['mt_facture'] ?? '') === ''
                 ? null
                 : (float) str_replace(',', '.', $data['mt_facture']),
         ];
- 
+
         if ($batch->type !== 'PRESTA') {
             $update['cq'] = (float) str_replace(',', '.', $data['cq']);
         }
- 
+
         DB::table('export_batches')->where('id', $batch->id)->update($update);
- 
+
         return redirect()
-            ->route('exports.index')
+            ->route('exports.index', ['societe' => $batch->societe ?: 'kyntus'])
             ->with('success', "Calcul {$batch->type} enregistré.");
     }
- 
+
     private function backfillMateriel(int $batchId): float
     {
         $sum = 0.0;
- 
+
         DB::table('export_rows')
             ->where('export_batch_id', $batchId)
             ->orderBy('id')
@@ -315,78 +339,78 @@ class ExportController extends Controller
                     }
                 }
             });
- 
+
         $sum = round($sum, 2);
- 
+
         DB::table('export_batches')->where('id', $batchId)->update(['materiel' => $sum]);
- 
+
         return $sum;
     }
- 
+
     public function show(ExportBatch $batch)
     {
         $this->requireAdmin();
- 
+
         $rows = $batch->rows()
             ->orderBy('row_number')
             ->paginate(50);
- 
+
         $firstRow = $rows->first();
- 
+
         $columns = $firstRow && is_array($firstRow->data)
             ? array_keys($firstRow->data)
             : [];
- 
+
         return view(
             'exports.show',
             compact('batch', 'rows', 'columns')
         );
     }
- 
+
     public function downloadOriginal(ExportBatch $batch)
     {
         $this->requireAdmin();
- 
+
         abort_unless(
             $batch->stored_path &&
             Storage::disk('local')->exists($batch->stored_path),
             404
         );
- 
+
         return Storage::disk('local')->download(
             $batch->stored_path,
             $batch->original_filename
         );
     }
- 
+
     private function readFile(
         string $path,
         string $extension
     ): array {
         if (in_array($extension, ['csv', 'txt'], true)) {
             $handle = new SplFileObject($path, 'r');
- 
+
             $handle->setFlags(
                 SplFileObject::READ_CSV |
                 SplFileObject::SKIP_EMPTY
             );
- 
+
             $handle->setCsvControl(';', '"', '\\');
- 
+
             $first = $handle->fgetcsv();
- 
+
             if (!$first || count($first) <= 1) {
                 $handle->rewind();
                 $handle->setCsvControl(',', '"', '\\');
                 $first = $handle->fgetcsv();
             }
- 
+
             $headers = $this->uniqueHeaders($first ?: []);
- 
+
             $generator = (function () use ($handle) {
                 while (!$handle->eof()) {
                     $line = $handle->fgetcsv();
- 
+
                     if (
                         $line !== false &&
                         $line !== [null] &&
@@ -396,29 +420,29 @@ class ExportController extends Controller
                     }
                 }
             })();
- 
+
             return [$headers, $generator];
         }
- 
+
         $reader = IOFactory::createReaderForFile($path);
         $reader->setReadDataOnly(true);
- 
+
         $spreadsheet = $reader->load($path);
         $sheet = $spreadsheet->getActiveSheet();
- 
+
         $highestColumn = $sheet->getHighestDataColumn();
         $highestColumnIndex = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::columnIndexFromString(
             $highestColumn
         );
- 
+
         $headerValues = [];
- 
+
         for ($column = 1; $column <= $highestColumnIndex; $column++) {
             $headerValues[] = $sheet->getCell([$column, 1])->getValue();
         }
- 
+
         $headers = $this->uniqueHeaders($headerValues);
- 
+
         $generator = (function () use (
             $sheet,
             $highestColumnIndex,
@@ -426,10 +450,10 @@ class ExportController extends Controller
         ) {
             try {
                 $highestRow = $sheet->getHighestDataRow();
- 
+
                 for ($rowNumber = 2; $rowNumber <= $highestRow; $rowNumber++) {
                     $values = [];
- 
+
                     for (
                         $column = 1;
                         $column <= $highestColumnIndex;
@@ -439,17 +463,17 @@ class ExportController extends Controller
                             ->getCell([$column, $rowNumber])
                             ->getFormattedValue();
                     }
- 
+
                     yield $values;
                 }
             } finally {
                 $spreadsheet->disconnectWorksheets();
             }
         })();
- 
+
         return [$headers, $generator];
     }
- 
+
     private function findPeriodIndex(array $headers): ?int
     {
         foreach ($headers as $index => $header) {
@@ -461,33 +485,33 @@ class ExportController extends Controller
         }
         return null;
     }
- 
+
     private function uniqueHeaders(array $headers): array
     {
         $seen = [];
         $result = [];
- 
+
         foreach ($headers as $index => $header) {
             $name = trim((string) $header);
- 
+
             if ($index === 0) {
                 $name = preg_replace('/^\xEF\xBB\xBF/', '', $name);
             }
- 
+
             if ($name === '') {
                 $name = 'COLONNE_' . ($index + 1);
             }
- 
+
             $seen[$name] = ($seen[$name] ?? 0) + 1;
- 
+
             $result[] = $seen[$name] === 1
                 ? $name
                 : $name . '__' . $seen[$name];
         }
- 
+
         return $result;
     }
- 
+
     private function findHeaderIndex(
         array $headers,
         string $name
@@ -497,28 +521,28 @@ class ExportController extends Controller
                 return $index;
             }
         }
- 
+
         return null;
     }
- 
+
     private function number(mixed $value): float
     {
         if ($value === null || $value === '') {
             return 0.0;
         }
- 
+
         if (is_numeric($value)) {
             return (float) $value;
         }
- 
+
         $value = trim((string) $value);
- 
+
         $value = str_replace(
             [' ', "\xc2\xa0", "\xe2\x80\xaf"],
             '',
             $value
         );
- 
+
         if (
             str_contains($value, ',') &&
             str_contains($value, '.')
@@ -529,10 +553,10 @@ class ExportController extends Controller
         } else {
             $value = str_replace(',', '.', $value);
         }
- 
+
         return is_numeric($value) ? (float) $value : 0.0;
     }
- 
+
     private function isEmptyRow(array $values): bool
     {
         foreach ($values as $value) {
@@ -543,7 +567,7 @@ class ExportController extends Controller
                 return false;
             }
         }
- 
+
         return true;
     }
 }

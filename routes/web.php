@@ -9,6 +9,7 @@ use App\Http\Controllers\EpCheckController;
 use App\Http\Controllers\EpExportController;
 use App\Http\Controllers\EpEnrichController;
 use App\Http\Controllers\B2bController;
+use App\Http\Controllers\FactureB2bController;
 use App\Http\Controllers\AdminFactureSettingsController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\SuiviController;
@@ -166,7 +167,7 @@ Route::middleware([CheckAuth::class, ManagerOnly::class])->group(function () {
 
 
     // --------------------------------------
-    // EXPORTS RACC / SAV / PRESTA
+    // EXPORTS RACC / SAV / PRESTA (PROTEGE DANS ExportController : ADMIN & MANAGER)
     // --------------------------------------
 
     Route::get('/exports', [ExportController::class, 'index'])
@@ -210,6 +211,13 @@ Route::middleware([CheckAuth::class, ManagerOnly::class])->group(function () {
     Route::get('/b2b', function () {
         return view('b2b-choice');
     })->name('b2b.index');
+
+    // B2B SAV (nouveau) : AVANT les routes avec {batch}
+    Route::get('/b2b-sav', [FactureB2bController::class, 'index'])
+        ->name('b2b.sav');
+
+    Route::post('/b2b-sav/generate', [FactureB2bController::class, 'generate'])
+        ->name('b2b.sav.generate');
 
     // B2B RACC (page existante)
     Route::get('/b2b-racc', [B2bController::class, 'index'])

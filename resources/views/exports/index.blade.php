@@ -391,6 +391,24 @@
             }
         }
 
+        /* ===== SOCIETE + PERIODE ===== */
+        .societe-badge { display:inline-flex; align-items:center; gap:8px; padding:5px 13px; border-radius:999px;
+            background:linear-gradient(135deg,#12368a,#1d4ed8); color:#fff; font-size:12px; font-weight:800;
+            box-shadow:0 6px 16px rgba(29,78,216,.28); }
+        .societe-badge.tesseo { background:linear-gradient(135deg,#9f1239,#e11d48); box-shadow:0 6px 16px rgba(225,29,72,.28); }
+        .period-bar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:0 0 18px; padding:12px 16px;
+            border-radius:16px; background:rgba(255,255,255,.88); border:1px solid var(--line);
+            box-shadow:0 8px 22px rgba(11,42,111,.06); }
+        .period-bar label { display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:800; color:var(--ink-700); }
+        .period-bar label i { color:var(--blue-500); }
+        .period-bar select { height:38px; min-width:230px; padding:0 14px; border-radius:12px; border:1.5px solid var(--line);
+            background:#f8fbff; color:var(--ink-900); font-family:inherit; font-size:13px; font-weight:700; outline:none; cursor:pointer; }
+        .period-bar select:focus { border-color:var(--blue-500); box-shadow:0 0 0 4px rgba(37,99,235,.12); }
+        .period-reset { border:1px solid var(--line-strong); background:#fff; color:var(--blue-600); padding:7px 14px; border-radius:999px;
+            font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; display:none; }
+        .period-reset.show { display:inline-flex; }
+        .period-note { font-size:11.5px; color:var(--ink-500); margin-left:auto; }
+
         /* ===== FLASH MESSAGES ===== */
         .alert-bar {
             display: flex;
@@ -1721,7 +1739,11 @@
     $role = session('role', 'user');
     $isAdmin = $role === 'admin';
     $isManager = $role === 'manager';
-    $canCalc = in_array($role, ['admin', 'manager'], true);
+    $canCalc = $isAdmin; // le manager est en lecture seule
+
+    $societe = strtolower((string) ($societe ?? request('societe', 'kyntus')));
+    $societeLabel = $societe === 'tesseo' ? 'Tesseo' : 'Kyntus';
+    $societeQs = ['societe' => $societe];
 
     $lastUpdated = $allBatches->first()?->created_at;
     $types = ['RACC', 'SAV', 'PRESTA'];
@@ -1817,6 +1839,38 @@
             $chartPayload[$yr][$t] = ['total' => $netArr, 'brut' => $brutArr];
         }
     }
+
+    /* Données par période pour les cartes (mois / année) */
+    $moNames = [1=>'Janvier',2=>'Février',3=>'Mars',4=>'Avril',5=>'Mai',6=>'Juin',7=>'Juillet',8=>'Août',9=>'Septembre',10=>'Octobre',11=>'Novembre',12=>'Décembre'];
+    $periodData = [];
+    $periodOptions = [];
+    foreach ($chartPayload as $yr => $byT) {
+        $hasYear = false;
+        for ($m = 12; $m >= 1; $m--) {
+            $has = false;
+            foreach ($types as $t) {
+                $n = $byT[$t]['total'][$m - 1] ?? 0;
+                $b2 = $byT[$t]['brut'][$m - 1] ?? 0;
+                if ($n != 0 || $b2 != 0) { $has = true; }
+                $periodData['M-' . $yr . '-' . $m][$t] = ['net' => $n, 'brut' => $b2];
+            }
+            if ($has) {
+                $periodOptions[] = ['key' => 'M-' . $yr . '-' . $m, 'label' => $moNames[$m] . ' ' . $yr, 'year' => $yr];
+                $hasYear = true;
+            } else {
+                unset($periodData['M-' . $yr . '-' . $m]);
+            }
+        }
+        if ($hasYear) {
+            foreach ($types as $t) {
+                $periodData['Y-' . $yr][$t] = [
+                    'net'  => array_sum($byT[$t]['total']),
+                    'brut' => array_sum($byT[$t]['brut']),
+                ];
+            }
+            array_unshift($periodOptions, ['key' => 'Y-' . $yr, 'label' => 'Année ' . $yr . ' (cumul)', 'year' => $yr]);
+        }
+    }
 @endphp
 
     <!-- Interactive Background -->
@@ -1866,8 +1920,11 @@
                     </a>
                 @endunless
 
-                <a href="{{ route('exports.index') }}" class="btn-nav active">
-                    <i class="fa-solid fa-chart-line"></i> Exports
+                <a href="{{ route('exports.index') }}" class="btn-nav" title="Changer de société">
+                    <i class="fa-solid fa-building"></i> Sociétés
+                </a>
+                <a href="{{ route('exports.index', $societeQs) }}" class="btn-nav active">
+                    <i class="fa-solid fa-chart-line"></i> Exports {{ $societeLabel }}
                 </a>
 
                 <form action="{{ route('logout') }}" method="POST" style="margin:0;">
@@ -1893,6 +1950,9 @@
                 <span class="title-word" style="--w:4">/</span>
                 <span class="title-word" style="--w:5">PRESTA</span>
             </h1>
+            <div style="margin-bottom:10px;">
+                <span class="societe-badge {{ $societe }}"><i class="fa-solid fa-building"></i> {{ $societeLabel }}</span>
+            </div>
 
             <div class="page-meta-row">
                 <p class="page-sub">Totaux calculés selon les fichiers injectés par période (Année / Mois / Jour)</p>
@@ -1928,6 +1988,19 @@
                 <button type="button" class="alert-dismiss" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>
             </div>
         @endif
+
+        <!-- PÉRIODE -->
+        <div class="period-bar reveal">
+            <label for="period-select"><i class="fa-regular fa-calendar"></i> Période affichée</label>
+            <select id="period-select">
+                <option value="LAST">Dernier export importé</option>
+                @foreach($periodOptions as $po)
+                    <option value="{{ $po['key'] }}">{{ $po['label'] }}</option>
+                @endforeach
+            </select>
+            <button type="button" class="period-reset" id="period-reset"><i class="fa-solid fa-rotate-left"></i> Réinitialiser</button>
+            <span class="period-note" id="period-note">Totaux des cartes : dernier fichier injecté</span>
+        </div>
 
         <!-- ROW 1: 3 TOTAL CARDS -->
         <section class="cards-3">
@@ -2096,6 +2169,7 @@
 
                 <form id="import-form" action="{{ url('/exports') }}" method="POST" enctype="multipart/form-data">
                     @csrf
+                    <input type="hidden" name="societe" value="{{ $societe }}">
                     <div class="import-grid">
                         <div>
                             <label class="field-label" for="export-type">
@@ -2488,6 +2562,8 @@
             });
         });
 
+        const periodSel = document.getElementById('period-select');
+
         /* ===== 4. TOTAL / TOTAL BRUT SMOOTH TOGGLE ===== */
         document.querySelectorAll('.summary-card').forEach((card) => {
             const btn = card.querySelector('.js-toggle-brut');
@@ -2506,16 +2582,62 @@
                 amountWrap.classList.add('morphing');
 
                 setTimeout(() => {
-                    label.textContent = showingBrut
-                        ? 'TOTAL BRUT · Dernier export importé'
-                        : 'TOTAL · Dernier export importé';
-                    numEl.textContent = fmt(showingBrut ? brut : net);
+                    const optTxt = (periodSel && periodSel.value !== 'LAST')
+                        ? periodSel.options[periodSel.selectedIndex].text : 'Dernier export importé';
+                    label.textContent = (showingBrut ? 'TOTAL BRUT · ' : 'TOTAL · ') + optTxt;
+                    numEl.textContent = fmt(showingBrut ? parseFloat(card.dataset.brut || '0') : parseFloat(card.dataset.net || '0'));
                     btn.querySelector('span').textContent = showingBrut ? 'Total net' : 'Total brut';
                     btn.querySelector('i').className = showingBrut ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
                     amountWrap.classList.remove('morphing');
                 }, 170);
             });
         });
+
+        /* ===== 4b. PÉRIODE AFFICHÉE ===== */
+        const periodData = @json($periodData);
+        const periodReset = document.getElementById('period-reset');
+        const periodNote = document.getElementById('period-note');
+
+        function applyPeriod() {
+            const key = periodSel ? periodSel.value : 'LAST';
+            document.querySelectorAll('.summary-card').forEach((card) => {
+                const type = card.dataset.type;
+                if (!card.dataset.net0) {
+                    card.dataset.net0 = card.dataset.net;
+                    card.dataset.brut0 = card.dataset.brut;
+                }
+                let net, brut;
+                if (key === 'LAST') {
+                    net = parseFloat(card.dataset.net0 || '0');
+                    brut = parseFloat(card.dataset.brut0 || '0');
+                } else {
+                    const d = (periodData[key] && periodData[key][type]) || { net: 0, brut: 0 };
+                    net = d.net; brut = d.brut;
+                }
+                card.dataset.net = net;
+                card.dataset.brut = brut;
+
+                const showingBrut = card.querySelector('.js-toggle-brut').classList.contains('is-brut');
+                const numEl = card.querySelector('.js-sum-num');
+                const label = card.querySelector('.js-sum-label');
+                const amountWrap = card.querySelector('.summary-amount');
+                const optTxt = key === 'LAST' ? 'Dernier export importé'
+                    : periodSel.options[periodSel.selectedIndex].text;
+                amountWrap.classList.add('morphing');
+                setTimeout(() => {
+                    numEl.dataset.counted = '1';
+                    numEl.textContent = fmt(showingBrut ? brut : net);
+                    label.textContent = (showingBrut ? 'TOTAL BRUT · ' : 'TOTAL · ') + optTxt;
+                    amountWrap.classList.remove('morphing');
+                }, 170);
+            });
+            if (periodReset) periodReset.classList.toggle('show', key !== 'LAST');
+            if (periodNote) periodNote.textContent = key === 'LAST'
+                ? 'Totaux des cartes : dernier fichier injecté'
+                : 'Totaux des cartes : ' + periodSel.options[periodSel.selectedIndex].text;
+        }
+        if (periodSel) periodSel.addEventListener('change', applyPeriod);
+        if (periodReset) periodReset.addEventListener('click', () => { periodSel.value = 'LAST'; applyPeriod(); });
 
         /* ===== 5. LIVE CQ & DELTA CALCULATOR ===== */
         document.querySelectorAll('.js-cq-card').forEach((card) => {

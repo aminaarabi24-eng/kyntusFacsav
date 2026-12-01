@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class ExportBatch extends Model
 {
     protected $fillable = [
-        'type', 'original_filename', 'stored_path', 'row_count',
+        'type', 'societe', 'original_filename', 'stored_path', 'row_count',
         'total', 'total_brut', 'imported_by',
     ];
 
