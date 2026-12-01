@@ -15,8 +15,6 @@ class ExportController extends Controller
 {
     private const TYPES = ['RACC', 'SAV', 'PRESTA'];
 
-    private const SOCIETES = ['kyntus', 'tesseo'];
-
     private const INSERT_CHUNK_SIZE = 100;
 
     private function requireAdminOrManager(): void
@@ -30,30 +28,15 @@ class ExportController extends Controller
         );
     }
 
-    private function requireAdmin(): void
-    {
-        $role = session('role') ?? (auth()->check() ? (auth()->user()->role ?? null) : null);
-
-        abort_unless($role === 'admin', 403, 'Action réservée aux administrateurs.');
-    }
-
-    public function index(Request $request)
+    public function index()
     {
         $this->requireAdminOrManager();
 
-        $societe = strtolower((string) $request->query('societe', ''));
-
-        if (!in_array($societe, self::SOCIETES, true)) {
-            return view('exports-choice');
-        }
-
         $allBatches = ExportBatch::query()
-            ->where('societe', $societe)
             ->orderByDesc('created_at')
             ->get([
                 'id',
                 'type',
-                'societe',
                 'original_filename',
                 'row_count',
                 'total',
@@ -76,17 +59,15 @@ class ExportController extends Controller
         }
 
         $history = ExportBatch::query()
-            ->where('societe', $societe)
             ->latest()
-            ->paginate(15)
-            ->withQueryString();
+            ->paginate(15);
 
-        return view('exports.index', compact('latest', 'history', 'allBatches', 'societe'));
+        return view('exports.index', compact('latest', 'history', 'allBatches'));
     }
 
     public function store(Request $request)
     {
-        $this->requireAdmin();
+        $this->requireAdminOrManager();
 
         set_time_limit(0);
         ini_set('memory_limit', '2048M');
@@ -94,7 +75,6 @@ class ExportController extends Controller
 
         $validated = $request->validate([
             'type' => ['required', 'in:RACC,SAV,PRESTA'],
-            'societe' => ['required', 'in:kyntus,tesseo'],
             'file' => [
                 'required',
                 'file',
@@ -154,7 +134,6 @@ class ExportController extends Controller
 
             $batch = ExportBatch::create([
                 'type' => $validated['type'],
-                'societe' => $validated['societe'],
                 'original_filename' => $file->getClientOriginalName(),
                 'stored_path' => $path,
                 'imported_by' => auth()->id() ?? session('user_id'),
@@ -247,10 +226,10 @@ class ExportController extends Controller
                 ]);
 
             return redirect()
-                ->route('exports.index', ['societe' => $validated['societe']])
+                ->route('exports.index')
                 ->with(
                     'success',
-                    "Import {$validated['type']} ({$validated['societe']}) terminé : {$rowCount} lignes archivées."
+                    "Import {$validated['type']} terminé : {$rowCount} lignes archivées."
                 );
         } catch (Throwable $e) {
             try {
@@ -283,7 +262,7 @@ class ExportController extends Controller
 
     public function saveCalc(Request $request, ExportBatch $batch)
     {
-        $this->requireAdmin();
+        $this->requireAdminOrManager();
 
         $clean = fn ($v) => str_replace([' ', "\xc2\xa0", "\xe2\x80\xaf"], '', (string) $v);
 
@@ -314,7 +293,7 @@ class ExportController extends Controller
         DB::table('export_batches')->where('id', $batch->id)->update($update);
 
         return redirect()
-            ->route('exports.index', ['societe' => $batch->societe ?: 'kyntus'])
+            ->route('exports.index')
             ->with('success', "Calcul {$batch->type} enregistré.");
     }
 
@@ -349,7 +328,7 @@ class ExportController extends Controller
 
     public function show(ExportBatch $batch)
     {
-        $this->requireAdmin();
+        $this->requireAdminOrManager();
 
         $rows = $batch->rows()
             ->orderBy('row_number')
@@ -369,7 +348,7 @@ class ExportController extends Controller
 
     public function downloadOriginal(ExportBatch $batch)
     {
-        $this->requireAdmin();
+        $this->requireAdminOrManager();
 
         abort_unless(
             $batch->stored_path &&

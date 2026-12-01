@@ -12,10 +12,12 @@ use App\Http\Controllers\B2bController;
 use App\Http\Controllers\FactureB2bController;
 use App\Http\Controllers\AdminFactureSettingsController;
 use App\Http\Controllers\ExportController;
-use App\Http\Controllers\SuiviController;
+// use App\Http\Controllers\SuiviController;
+
 use App\Http\Middleware\CheckAuth;
 use App\Http\Middleware\AdminOnly;
 use App\Http\Middleware\ManagerOnly;
+
 
 // ==========================================
 // AUTHENTIFICATION
@@ -47,7 +49,8 @@ Route::middleware([CheckAuth::class, ManagerOnly::class])->group(function () {
 
 
     // --------------------------------------
-    // ADMINISTRATION DES UTILISATEURS (ADMIN UNIQUEMENT)
+    // ADMINISTRATION DES UTILISATEURS
+    // ADMIN UNIQUEMENT
     // --------------------------------------
 
     Route::middleware([AdminOnly::class])->prefix('admin')->group(function () {
@@ -73,7 +76,9 @@ Route::middleware([CheckAuth::class, ManagerOnly::class])->group(function () {
         Route::delete('/utilisateurs/{user}', [AdminUserController::class, 'destroy'])
             ->name('admin.users.destroy');
 
-        // Paramétrage des règles de facturation (ADMIN)
+
+        // Paramétrage des règles de facturation
+
         Route::get('/parametrage-factures', [AdminFactureSettingsController::class, 'index'])
             ->name('admin.facture.settings');
 
@@ -87,7 +92,7 @@ Route::middleware([CheckAuth::class, ManagerOnly::class])->group(function () {
 
 
     // --------------------------------------
-    // MODULE FACTURES SAV (ANCIENNE PAGE)
+    // MODULE FACTURES SAV
     // --------------------------------------
 
     Route::get('/factures', function () {
@@ -167,7 +172,7 @@ Route::middleware([CheckAuth::class, ManagerOnly::class])->group(function () {
 
 
     // --------------------------------------
-    // EXPORTS RACC / SAV / PRESTA (PROTEGE DANS ExportController : ADMIN & MANAGER)
+    // EXPORTS RACC / SAV / PRESTA
     // --------------------------------------
 
     Route::get('/exports', [ExportController::class, 'index'])
@@ -188,8 +193,11 @@ Route::middleware([CheckAuth::class, ManagerOnly::class])->group(function () {
 
     // --------------------------------------
     // SUIVI DES MONTANTS
+    // TEMPORAIREMENT DESACTIVE
+    // SuiviController.php est absent
     // --------------------------------------
 
+    /*
     Route::get('/suivi', [SuiviController::class, 'index'])
         ->name('suivi.index');
 
@@ -201,25 +209,31 @@ Route::middleware([CheckAuth::class, ManagerOnly::class])->group(function () {
 
     Route::delete('/suivi/{import}', [SuiviController::class, 'destroy'])
         ->name('suivi.destroy');
+    */
 
 
     // --------------------------------------
     // MODULE FACTURATION B2B
     // --------------------------------------
 
-    // Choix du type de facture B2B (RACC ou SAV)
+    // Choix du type de facture B2B
+
     Route::get('/b2b', function () {
         return view('b2b-choice');
     })->name('b2b.index');
 
-    // B2B SAV (nouveau) : AVANT les routes avec {batch}
+
+    // B2B SAV
+
     Route::get('/b2b-sav', [FactureB2bController::class, 'index'])
         ->name('b2b.sav');
 
     Route::post('/b2b-sav/generate', [FactureB2bController::class, 'generate'])
         ->name('b2b.sav.generate');
 
-    // B2B RACC (page existante)
+
+    // B2B RACC
+
     Route::get('/b2b-racc', [B2bController::class, 'index'])
         ->name('b2b.racc');
 
