@@ -42,12 +42,16 @@ class FactureSettings
         $g5 = 'Étape 5 · Barème IMC (SAV MC)';
         $g6 = 'Étape 6 · PBO nacelle';
         $g7 = 'Grille tarifaire Tisseo';
-        $b1 = 'B2B · Prix fixes';
-        $b2 = 'B2B · Grille IMMEUBLE';
-        $b3 = 'B2B · Grille AÉRIEN';
-        $b4 = 'B2B · Grille FAÇADE';
-        $b5 = 'B2B · Grille SOUTERRAIN';
-        $b6 = 'B2B · TERMINEE_NOK, doublons et prévisite';
+        $b1 = 'B2B RACC · Prix fixes';
+        $b2 = 'B2B RACC · Grille IMMEUBLE';
+        $b3 = 'B2B RACC · Grille AÉRIEN';
+        $b4 = 'B2B RACC · Grille FAÇADE';
+        $b5 = 'B2B RACC · Grille SOUTERRAIN';
+        $b6 = 'B2B RACC · TERMINEE_NOK, doublons et prévisite';
+        $s1 = 'B2B SAV · Facturable (prix par défaut)';
+        $s2 = 'B2B SAV · Problème d\'accès PBO / PM';
+        $s3 = 'B2B SAV · RET4a';
+        $s4 = 'B2B SAV · Reprise RACC (RET1b) selon le type de desserte';
 
         return [
             // ---------------- Étape 1 ----------------
@@ -128,9 +132,30 @@ class FactureSettings
             'b2b_sou_mat_g' => ['number', $b5, 'MATERIEL · > seuil', 'SOUTERRAIN, longueur > seuil.', 123.9],
 
             'b2b_racc_ko' => ['number', $b6, 'RACC_KO', 'TERMINEE_NOK (sauf codes de clôture exclus).', 120.0],
+            'b2b_racc_codes_exclus' => ['list', $b6, 'Codes de clôture exclus du RACC_KO', 'Un code de clôture par ligne. Un TERMINEE_NOK avec un de ces codes ne reçoit pas le RACC_KO (sauf NOK retenu par la règle des doublons). Majuscules, accents et ponctuation sont ignorés.', [
+                'CLIENT : REFUS TRAVAUX CLIENT (APRES RDV)',
+                'ORGANISATION INSTALLATEUR',
+                'CLIENT : CLIENT N HABITE PAS A L ADRESSE INDIQUEE',
+                'CLIENT ABSENT',
+            ]],
             'b2b_previsite' => ['number', $b6, 'PREVISITE', 'NOK en VT sans aucun autre montant.', 150.0],
             'b2b_reduc_190' => ['number', $b6, 'Réduction doublon · installation 190', 'Retirée de l\'installation du dernier OK quand elle vaut le prix IMMEUBLE.', 30.0],
             'b2b_reduc_autre' => ['number', $b6, 'Réduction doublon · autres installations', 'Retirée de l\'installation du dernier OK (hors E1).', 50.0],
+
+            // ---------------- B2B SAV ----------------
+            'b2b_sav_default_installation' => ['number', $s1, 'INSTALLATION', 'Lignes facturables (aucune autre règle).', 68.0],
+            'b2b_sav_default_support' => ['number', $s1, 'SUPPORT', 'Lignes facturables (aucune autre règle).', 20.0],
+
+            'b2b_sav_acces_installation' => ['number', $s2, 'INSTALLATION', 'Intitulé CC = Problème d\'accès PBO ou PM.', 20.0],
+            'b2b_sav_acces_deplacement' => ['number', $s2, 'DEPLACEMENT', 'Intitulé CC = Problème d\'accès PBO ou PM.', 30.0],
+
+            'b2b_sav_ret4a_installation' => ['number', $s3, 'INSTALLATION', 'CODE_RESULTAT = RET4a.', 20.0],
+            'b2b_sav_ret4a_deplacement' => ['number', $s3, 'DEPLACEMENT', 'CODE_RESULTAT = RET4a.', 30.0],
+
+            'b2b_sav_price_chambre' => ['number', $s4, 'CHAMBRE · INSTALLATION', 'CODE_RESULTAT = RET1b, type dessete = CHAMBRE.', 180.0],
+            'b2b_sav_price_aerien' => ['number', $s4, 'AÉRIEN · INSTALLATION', 'CODE_RESULTAT = RET1b, type dessete = AERIEN.', 250.0],
+            'b2b_sav_price_facade' => ['number', $s4, 'FAÇADE · INSTALLATION', 'CODE_RESULTAT = RET1b, type dessete = FACADE.', 218.0],
+            'b2b_sav_price_interieure' => ['number', $s4, 'INTÉRIEUR · INSTALLATION', 'CODE_RESULTAT = RET1b, type dessete = INTERIEUR.', 99.0],
 
             // ---------------- Tisseo ----------------
             'tisseo_installation' => ['map', $g7, 'Installation', 'Une ligne par tarif : valeur Kyntus=valeur Tisseo (ex. 68=92.93).', [

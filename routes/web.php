@@ -1,6 +1,8 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
+
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\FactureController;
@@ -12,7 +14,6 @@ use App\Http\Controllers\B2bController;
 use App\Http\Controllers\FactureB2bController;
 use App\Http\Controllers\AdminFactureSettingsController;
 use App\Http\Controllers\ExportController;
-// use App\Http\Controllers\SuiviController;
 
 use App\Http\Middleware\CheckAuth;
 use App\Http\Middleware\AdminOnly;
@@ -171,30 +172,43 @@ Route::middleware([CheckAuth::class, ManagerOnly::class])->group(function () {
         ->name('eps.enrich.download');
 
 
-    // --------------------------------------
+    // ======================================
     // EXPORTS RACC / SAV / PRESTA
-    // --------------------------------------
+    // KYNTUS / TESSEO
+    // ======================================
 
+    // Page de choix de la société
+    Route::get('/exports/choix', function () {
+        return view('exports-choix');
+    })->name('exports.choix');
+
+    // Page des exports selon la société
     Route::get('/exports', [ExportController::class, 'index'])
         ->name('exports.index');
 
+    // Import Excel
     Route::post('/exports', [ExportController::class, 'store'])
         ->name('exports.store');
 
+    // Détails d'un export
     Route::get('/exports/{batch}', [ExportController::class, 'show'])
+        ->whereNumber('batch')
         ->name('exports.show');
 
+    // Téléchargement du fichier original
     Route::get('/exports/{batch}/original', [ExportController::class, 'downloadOriginal'])
+        ->whereNumber('batch')
         ->name('exports.original');
 
+    // Enregistrement CQ et montant facturé
     Route::post('/exports/{batch}/calcul', [ExportController::class, 'saveCalc'])
+        ->whereNumber('batch')
         ->name('exports.calc');
 
 
     // --------------------------------------
     // SUIVI DES MONTANTS
     // TEMPORAIREMENT DESACTIVE
-    // SuiviController.php est absent
     // --------------------------------------
 
     /*
@@ -217,7 +231,6 @@ Route::middleware([CheckAuth::class, ManagerOnly::class])->group(function () {
     // --------------------------------------
 
     // Choix du type de facture B2B
-
     Route::get('/b2b', function () {
         return view('b2b-choice');
     })->name('b2b.index');

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\FactureB2bProcessor;
+use App\Services\FactureSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
@@ -57,9 +58,26 @@ class FactureB2bController extends Controller
             ]);
 
             // Calcul de la facture (règles inchangées)
+            // Prix modifiables depuis Paramétrage > Facture B2B SAV
+            $st = FactureSettings::all();
+            $cfg = [
+                'default_installation' => (float) $st['b2b_sav_default_installation'],
+                'default_support'      => (float) $st['b2b_sav_default_support'],
+                'acces_installation'   => (float) $st['b2b_sav_acces_installation'],
+                'acces_deplacement'    => (float) $st['b2b_sav_acces_deplacement'],
+                'ret4a_installation'   => (float) $st['b2b_sav_ret4a_installation'],
+                'ret4a_deplacement'    => (float) $st['b2b_sav_ret4a_deplacement'],
+                'price_chambre'        => (float) $st['b2b_sav_price_chambre'],
+                'price_aerien'         => (float) $st['b2b_sav_price_aerien'],
+                'price_facade'         => (float) $st['b2b_sav_price_facade'],
+                'price_interieure'     => (float) $st['b2b_sav_price_interieure'],
+            ];
+
             $result = FactureB2bProcessor::process(
                 $validationRows,
-                $interventionRows
+                $interventionRows,
+                [],
+                $cfg
             );
 
             Log::info('B2B SAV : calcul terminé', ['secondes' => round(microtime(true) - $t0, 1)]);

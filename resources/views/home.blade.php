@@ -867,7 +867,7 @@
 
         @if($canViewExports)
         <div class="col-md-6 col-lg-4 module-col" style="--i: 6;">
-            <a href="{{ route('exports.index') }}" class="module-card">
+            <a href="{{ route('exports.choix') }}" class="module-card">
                 <i class="fa-solid fa-file-excel module-watermark" aria-hidden="true"></i>
                 <div class="module-head">
                     <div class="module-icon"><i class="fa-solid fa-file-excel"></i></div>

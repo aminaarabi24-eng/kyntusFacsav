@@ -75,7 +75,9 @@
             $flat = [];
             foreach ($groups as $g => $its) { foreach ($its as $k => $v) { $flat[$k] = $v; } }
             $isB2b = fn ($g) => str_starts_with($g, 'B2B');
-            $isGrille = fn ($g) => str_starts_with($g, 'B2B · Grille');
+            $isGrille = fn ($g) => str_starts_with($g, 'B2B RACC · Grille');
+            $paneOf = fn ($g) => str_starts_with($g, 'B2B SAV') ? 'b2b-sav' : (str_starts_with($g, 'B2B') ? 'b2b-racc' : 'sav');
+            $hasB2bSav = collect($groups)->keys()->contains(fn ($g) => str_starts_with($g, 'B2B SAV'));
             $cell = function ($key) use ($flat, $errors) {
                 $it = $flat[$key] ?? null;
                 if (!$it) return '';
@@ -94,13 +96,14 @@
 
         <div class="tabs" id="tabs">
             <button type="button" class="tab-btn active" data-tab="sav"><i class="fa-solid fa-screwdriver-wrench"></i> Facture SAV</button>
-            <button type="button" class="tab-btn b2b" data-tab="b2b"><i class="fa-solid fa-building"></i> Facture B2B</button>
+            <button type="button" class="tab-btn b2b" data-tab="b2b-racc"><i class="fa-solid fa-building"></i> Facture B2B RACC</button>
+            <button type="button" class="tab-btn b2b" data-tab="b2b-sav"><i class="fa-solid fa-screwdriver-wrench"></i> Facture B2B SAV</button>
         </div>
 
         @foreach($groups as $group => $items)
             @if($isGrille($group))
-                @if($group === 'B2B · Grille IMMEUBLE')
-                    <div class="cardx b2b tab-pane-x" data-pane="b2b" hidden>
+                @if($group === 'B2B RACC · Grille IMMEUBLE')
+                    <div class="cardx b2b tab-pane-x" data-pane="b2b-racc" hidden>
                         <h2><i class="fa-solid fa-table-cells"></i> Grille des prix par catégorie</h2>
                         <p class="section-note">Le « seuil » (longueur de tirage) est dans la carte « Prix fixes ». Au-dessus du seuil, la colonne « &gt; seuil » s'applique.</p>
                         <div class="table-responsive">
@@ -136,8 +139,8 @@
                 @continue
             @endif
 
-            <div class="cardx {{ $isB2b($group) ? 'b2b' : 'sav' }} tab-pane-x" data-pane="{{ $isB2b($group) ? 'b2b' : 'sav' }}" @if($isB2b($group)) hidden @endif>
-                <h2>{{ $isB2b($group) ? trim(str_replace('B2B ·', '', $group)) : $group }}</h2>
+            <div class="cardx {{ $isB2b($group) ? 'b2b' : 'sav' }} tab-pane-x" data-pane="{{ $paneOf($group) }}" @if($isB2b($group)) hidden @endif>
+                <h2>{{ $isB2b($group) ? trim(preg_replace('/^B2B (RACC|SAV) ·/u', '', $group)) : $group }}</h2>
                 <div class="row g-3">
                     @foreach($items as $key => $it)
                         @php $multi = in_array($it['type'], ['list','map','tiers']); @endphp
@@ -167,6 +170,13 @@
                 </div>
             </div>
         @endforeach
+
+        @unless($hasB2bSav)
+            <div class="cardx b2b tab-pane-x" data-pane="b2b-sav" hidden>
+                <h2><i class="fa-solid fa-screwdriver-wrench"></i> Facture B2B SAV</h2>
+                <p class="mb-0 text-muted">Aucun paramètre pour le moment. Les prix et règles de la facture B2B SAV s'afficheront ici dès qu'ils seront configurés.</p>
+            </div>
+        @endunless
 
         <div class="savebar d-flex gap-2 justify-content-end">
             <button type="submit" class="btn-save"><i class="fa-solid fa-floppy-disk"></i> Enregistrer les paramètres</button>
@@ -212,8 +222,10 @@
         var saved = 'sav';
         try { saved = sessionStorage.getItem('paramTab') || 'sav'; } catch (e) {}
         // si une erreur concerne le B2B, ouvrir cet onglet
-        if (document.querySelector('.tab-pane-x[data-pane="b2b"] .is-invalid')) saved = 'b2b';
-        else if (document.querySelector('.tab-pane-x[data-pane="sav"] .is-invalid')) saved = 'sav';
+        ['b2b-racc', 'b2b-sav', 'sav'].forEach(function (p) {
+            if (document.querySelector('.tab-pane-x[data-pane="' + p + '"] .is-invalid')) saved = p;
+        });
+        if (saved === 'b2b') saved = 'b2b-racc';
         show(saved);
     })();
 </script>

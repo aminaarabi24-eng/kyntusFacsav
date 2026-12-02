@@ -54,10 +54,20 @@
         .choice p { margin:0; color:var(--ink-500); font-size:13.5px; line-height:1.5; max-width:300px; }
         .choice .go { margin-top:6px; display:inline-flex; align-items:center; gap:8px; padding:10px 22px; border-radius:999px; font-weight:700; font-size:13px;
             color:#fff; background:var(--acc); }
-        .choice.racc { --acc:linear-gradient(135deg,#0b2a6f,#3b95ff); }
-        .choice.sav  { --acc:linear-gradient(135deg,#991b1b,#f87171); }
-        .choice.sav .ico { box-shadow:0 14px 28px rgba(220,38,38,.28); }
-        .choice.sav:hover { box-shadow:0 28px 54px -16px rgba(220,38,38,.3); }
+        
+        /* ========================================= */
+        /* NOUVELLES COULEURS                        */
+        /* ========================================= */
+        /* B2B RACC : Bleu France (Foncé, profond) */
+        .choice.racc { --acc:linear-gradient(135deg, #002395, #0055A4); } 
+        
+        /* B2B SAV : Bleu Clair (Océan, lumineux, moderne) */
+        .choice.sav  { --acc:linear-gradient(135deg, #0077b6, #48cae4); }
+        
+        /* Adaptation des ombres pour le SAV */
+        .choice.sav .ico { box-shadow:0 14px 28px rgba(72,202,228,.3); }
+        .choice.sav:hover { box-shadow:0 28px 54px -16px rgba(72,202,228,.35); }
+        
         .choice.disabled { cursor:not-allowed; }
         .choice.disabled:hover { transform:none; border-color:var(--line); box-shadow:0 18px 40px -14px rgba(13,99,214,.22); }
         .soon { position:absolute; top:16px; right:16px; font-size:11px; font-weight:800; letter-spacing:.5px; padding:4px 12px; border-radius:999px;
@@ -83,6 +93,7 @@
     <p class="sub">Choisissez le type de facture à traiter</p>
 
     <div class="choices">
+        <!-- CARTE B2B RACC (Bleu France) -->
         <a href="{{ route('b2b.racc') }}" class="choice racc">
             <div class="ico"><i class="fa-solid fa-network-wired"></i></div>
             <h2>B2B RACC</h2>
@@ -90,6 +101,7 @@
             <span class="go">Ouvrir <i class="fa-solid fa-arrow-right"></i></span>
         </a>
 
+        <!-- CARTE B2B SAV (Bleu Clair / Océan) -->
         @if(Route::has('b2b.sav'))
             <a href="{{ route('b2b.sav') }}" class="choice sav">
                 <div class="ico"><i class="fa-solid fa-screwdriver-wrench"></i></div>

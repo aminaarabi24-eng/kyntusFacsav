@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -10,8 +11,9 @@ return new class extends Migration
     {
         if (!Schema::hasColumn('export_batches', 'societe')) {
             Schema::table('export_batches', function (Blueprint $table) {
-                // Les exports existants sont rattachés à Kyntus
-                $table->string('societe', 20)->default('kyntus')->after('type')->index();
+                $table->string('societe', 20)
+                    ->default('kyntus')
+                    ->index();
             });
         }
     }
