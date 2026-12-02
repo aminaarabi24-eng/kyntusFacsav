@@ -42,7 +42,9 @@ post_max_size = 512M\n\
 memory_limit = 2048M\n\
 max_execution_time = 600\n\
 max_input_time = 600\n\
-max_file_uploads = 20" > /usr/local/etc/php/conf.d/uploads.ini
+max_file_uploads = 20\n\
+output_buffering = 4096\n\
+display_errors = Off" > /usr/local/etc/php/conf.d/uploads.ini
  
 RUN echo "LimitRequestBody 0" > /etc/apache2/conf-available/upload-limit.conf \
 && a2enconf upload-limit

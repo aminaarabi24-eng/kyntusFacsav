@@ -23,6 +23,10 @@ services:
       - DB_PASSWORD=secretpassword
       - SESSION_DRIVER=database
       - SESSION_LIFETIME=120
+      - SESSION_DOMAIN=null
+      - SESSION_SECURE_COOKIE=false
+      - SESSION_SAME_SITE=lax
+      - SESSION_COOKIE=facsav_session
       - CACHE_STORE=database
       - QUEUE_CONNECTION=database
     volumes:
