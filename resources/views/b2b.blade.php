@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Facture B2B RACC - {{ config('app.name') }}</title>
+    <title>Facture B2B RACC {{ ucfirst($societe ?? 'kyntus') }} - {{ config('app.name') }}</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -799,6 +799,15 @@
         .len-input:focus { outline: none; border-color: #5aa8ff; box-shadow: 0 0 0 3px rgba(59, 149, 255, 0.25); }
         .len-input.saved { border-color: rgba(74, 222, 128, 0.55); background: rgba(74, 222, 128, 0.08); }
 
+        .soc-switch { display: inline-flex; gap: 4px; padding: 4px; margin-top: 12px; border-radius: 50px; background: var(--blue-50); border: 1px solid var(--line); }
+        .soc-switch a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 20px; border-radius: 50px; font-size: 13px; font-weight: 700; color: var(--ink-500); text-decoration: none; transition: all 0.25s ease; }
+        .soc-switch a:hover { color: var(--blue-700); }
+        .soc-switch a.on-kyntus { background: linear-gradient(135deg, #1e40af, #3b82f6); color: #fff; box-shadow: 0 8px 18px rgba(30, 64, 175, 0.32); }
+        .soc-switch a.on-tesseo { background: linear-gradient(135deg, #0f766e, #14b8a6); color: #fff; box-shadow: 0 8px 18px rgba(15, 118, 110, 0.32); }
+        .soc-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; margin-top: 12px; border-radius: 50px; font-size: 12.5px; font-weight: 800; color: #fff; }
+        .soc-badge.kyntus { background: linear-gradient(135deg, #1e40af, #3b82f6); }
+        .soc-badge.tesseo { background: linear-gradient(135deg, #0f766e, #14b8a6); }
+
         .link-soft { color: var(--blue-600); font-weight: 700; font-size: 12.5px; text-decoration: none; }
         .link-soft:hover { text-decoration: underline; }
         .link-danger { background: none; border: none; padding: 0; color: #ef4444; font-weight: 700; font-size: 12.5px; }
@@ -853,11 +862,24 @@
             <div class="hero-icon"><i class="fa-solid fa-building"></i></div>
 
             <div class="hero-text">
-                <h1 class="page-title">Facture B2B RACC</h1>
+                <h1 class="page-title">Facture B2B RACC · {{ ucfirst($societe) }}</h1>
                 <p class="page-sub">
                     Importez les exports <b>Tecno</b>, <b>Code clôture</b> et <b>Métrage</b> : les EP sont fusionnés,
                     puis les EP <b>« TERMINEE_OK »</b> sans métrage sont à compléter ici.
                 </p>
+
+                @if($batch)
+                    <span class="soc-badge {{ $societe }}"><i class="fa-solid fa-building"></i> {{ ucfirst($societe) }}</span>
+                @else
+                    <div class="soc-switch">
+                        <a href="{{ route('b2b.racc', ['societe' => 'kyntus']) }}" class="{{ $societe === 'kyntus' ? 'on-kyntus' : '' }}">
+                            <i class="fa-solid fa-building"></i> Kyntus
+                        </a>
+                        <a href="{{ route('b2b.racc', ['societe' => 'tesseo']) }}" class="{{ $societe === 'tesseo' ? 'on-tesseo' : '' }}">
+                            <i class="fa-solid fa-city"></i> Tesseo
+                        </a>
+                    </div>
+                @endif
             </div>
 
             <div class="steps">
@@ -903,6 +925,7 @@
 
                 <form id="import-form" action="{{ route('b2b.store') }}" method="POST" enctype="multipart/form-data" class="row g-3 align-items-end">
                     @csrf
+                    <input type="hidden" name="societe" value="{{ $societe }}">
 
                     <div class="col-md-4">
                         <label class="form-label">
@@ -1031,8 +1054,14 @@
 
                     <div class="file-main mb-1" style="font-weight:800;">
                         <i class="fa-solid fa-calculator me-2" style="color: var(--blue-600);"></i>
-                        3. Générer la facture
+                        3. Générer la facture {{ ucfirst($societe) }}
                     </div>
+
+                    <p class="form-note mt-0 mb-3">
+                        <i class="fa-solid fa-circle-info me-1"></i>
+                        Un seul fichier avec les colonnes : <b>ID Externe</b>, <b>Projet</b>, <b>Visite Technique</b>,
+                        <b>T14 – Récupération équipement</b>, <b>T13 – Logistique installateur</b>.
+                    </p>
 
                     @if($stats['missing'] > 0)
                         <p class="form-note" style="color:#b45309;">
@@ -1044,16 +1073,10 @@
                     <form id="facture-form" action="{{ route('b2b.facture', $batch) }}" method="POST" enctype="multipart/form-data" class="row g-3 align-items-end">
                         @csrf
 
-                        <div class="col-md-4">
-                            <label class="form-label"><i class="fa-solid fa-file-excel me-1"></i> Export Projet / VTT</label>
-                            <input type="file" name="projet_vtt" class="form-control file-input" accept=".xlsx,.xls,.csv,.txt"
+                        <div class="col-md-8">
+                            <label class="form-label"><i class="fa-solid fa-file-excel me-1"></i> Export Projet / VTT / T13</label>
+                            <input type="file" name="export_ep" class="form-control file-input" accept=".xlsx,.xls,.csv,.txt"
                                    {{ $batch->projet_name ? '' : 'required' }}>
-                        </div>
-
-                        <div class="col-md-4">
-                            <label class="form-label"><i class="fa-solid fa-file-excel me-1"></i> Export T13</label>
-                            <input type="file" name="t13" class="form-control file-input" accept=".xlsx,.xls,.csv,.txt"
-                                   {{ $batch->t13_name ? '' : 'required' }}>
                         </div>
 
                         <div class="col-md-4">
@@ -1067,7 +1090,7 @@
                     @if($batch->projet_name)
                         <p class="form-note">
                             <i class="fa-solid fa-circle-info me-1"></i>
-                            Exports déjà importés : {{ $batch->projet_name }} · {{ $batch->t13_name }}.
+                            Export déjà importé : {{ $batch->projet_name }}.
                             Laissez les champs vides pour recalculer avec ces fichiers (par exemple après avoir modifié un métrage).
                         </p>
                     @endif
@@ -1271,7 +1294,7 @@
             <!-- DERNIERS TRAITEMENTS -->
             <div class="dg-card">
                 <div class="dg-head">
-                    <h2 class="dg-title"><i class="fa-solid fa-clock-rotate-left"></i> Derniers traitements</h2>
+                    <h2 class="dg-title"><i class="fa-solid fa-clock-rotate-left"></i> Derniers traitements · {{ ucfirst($societe) }}</h2>
                 </div>
 
                 <div class="dg-scroll">

@@ -53,7 +53,7 @@ class FactureSettings
         $s3 = 'B2B SAV · RET4a';
         $s4 = 'B2B SAV · Reprise RACC (RET1b) selon le type de desserte';
 
-        return [
+        $schema = [
             // ---------------- Étape 1 ----------------
             'ret1b_code' => ['text', $g1, 'Code clôture concerné', 'Seules les lignes avec ce CODE_RESULTAT reçoivent le prix selon la catégorie.', 'RET1b'],
             'typo_aerien' => ['list', $g1, 'Typologie technicien → PBO aérien', 'Une typologie par ligne.', ['AERIEN', 'AEROSOUTERRAIN']],
@@ -168,6 +168,37 @@ class FactureSettings
             'tisseo_exc_code' => ['text', $g7, 'Exception · Code clôture', 'Code de clôture concerné.', 'RET1b'],
             'tisseo_exc_value' => ['number', $g7, 'Exception · Prix Tisseo', 'Prix appliqué quand les deux conditions sont réunies.', 177.09],
         ];
+
+        // ---------------- B2B RACC Tesseo : mêmes règles, prix propres à Tesseo ----------------
+        $tess = [
+            'b2b_e1_installation' => 94.0, 'b2b_e1_materiel' => 4.6,
+            'b2b_imm_inst' => 190.0, 'b2b_imm_mat' => 21.1,
+            'b2b_aer_inst_p' => 450.0, 'b2b_aer_mat_p' => 71.6, 'b2b_aer_inst_g' => 535.0, 'b2b_aer_mat_g' => 71.6,
+            'b2b_fac_inst_p' => 390.0, 'b2b_fac_mat_p' => 65.5, 'b2b_fac_inst_g' => 475.0, 'b2b_fac_mat_g' => 65.5,
+            'b2b_sou_inst_p' => 250.0, 'b2b_sou_mat_p' => 65.5, 'b2b_sou_inst_g' => 407.0, 'b2b_sou_mat_g' => 65.5,
+            'b2b_support' => 50.0,
+        ];
+        $skip = ['b2b_reduc_190', 'b2b_reduc_autre'];
+        $bt6 = 'B2B RACC Tesseo · TERMINEE_NOK, doublons et prévisite';
+
+        foreach ($schema as $key => $def) {
+            if (!str_starts_with($key, 'b2b_') || str_starts_with($key, 'b2b_sav_') || in_array($key, $skip, true)) {
+                continue;
+            }
+            $def[1] = str_replace('B2B RACC', 'B2B RACC Tesseo', $def[1]);
+            if (array_key_exists($key, $tess)) {
+                $def[count($def) - 1] = $tess[$key];
+            }
+            $schema['b2b_tess_' . substr($key, 4)] = $def;
+        }
+
+        $schema['b2b_tess_install_unique_nok'] = ['number', 'B2B RACC Tesseo · Prix fixes', 'INSTALL_UNIQUE · NOK', 'TERMINEE_NOK + typologie RACC_AVEC_MER. Mettre 0 pour désactiver.', 30.0];
+        $schema['b2b_tess_reduc_imm'] = ['number', $bt6, 'Réduction doublon · IMMEUBLE', 'Retirée de l\'installation du dernier OK (catégorie IMMEUBLE).', 30.0];
+        $schema['b2b_tess_reduc_aer'] = ['number', $bt6, 'Réduction doublon · AÉRIEN', 'Retirée de l\'installation du dernier OK (catégorie AÉRIEN).', 50.0];
+        $schema['b2b_tess_reduc_fac'] = ['number', $bt6, 'Réduction doublon · FAÇADE', 'Retirée de l\'installation du dernier OK (catégorie FAÇADE).', 50.0];
+        $schema['b2b_tess_reduc_sou'] = ['number', $bt6, 'Réduction doublon · SOUTERRAIN', 'Retirée de l\'installation du dernier OK (catégorie SOUTERRAIN).', 45.0];
+
+        return $schema;
     }
 
     public static function defaults(): array

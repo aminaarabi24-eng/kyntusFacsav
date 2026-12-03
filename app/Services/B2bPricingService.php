@@ -47,9 +47,13 @@ class B2bPricingService
 
     private ?array $settings;
 
-    public function __construct(?array $settings = null)
+    /** kyntus (par défaut) ou tesseo : Tesseo lit ses propres prix (b2b_tess_*). */
+    private string $societe;
+
+    public function __construct(?array $settings = null, string $societe = 'kyntus')
     {
         $this->settings = $settings;
+        $this->societe = strtolower($societe) === 'tesseo' ? 'tesseo' : 'kyntus';
     }
 
     /**
@@ -62,6 +66,14 @@ class B2bPricingService
                 $this->settings = FactureSettings::all();
             } catch (\Throwable $e) {
                 $this->settings = [];
+            }
+        }
+
+        // Tesseo : on lit d'abord le prix Tesseo (b2b_tess_*), sinon le prix commun.
+        if ($this->societe === 'tesseo' && str_starts_with($key, 'b2b_')) {
+            $tess = $this->settings['b2b_tess_' . substr($key, 4)] ?? null;
+            if (is_numeric($tess)) {
+                return (float) $tess;
             }
         }
 
@@ -117,6 +129,23 @@ class B2bPricingService
     }
 
     /**
+     * Réduction doublon Tesseo selon la catégorie (IMMEUBLE 30, AERIEN 50,
+     * FACADE 50, SOUTERRAIN 45 par défaut — modifiable dans Paramétrage).
+     */
+    private function reductionTesseo(string $cat): float
+    {
+        $cat = strtoupper(trim($cat));
+
+        return match ($cat) {
+            'IMMEUBLE' => $this->s('b2b_reduc_imm', 30.0),
+            'AERIEN', 'AEROSOUTERRAIN' => $this->s('b2b_reduc_aer', 50.0),
+            'FACADE' => $this->s('b2b_reduc_fac', 50.0),
+            'SOUTERRAIN' => $this->s('b2b_reduc_sou', 45.0),
+            default => $this->s('b2b_reduc_autre', self::REDUC_AUTRE),
+        };
+    }
+
+    /**
      * Normalisation du code de clôture.
      */
     private function normalizeCodeCloture($value): string
@@ -149,7 +178,13 @@ class B2bPricingService
 
         // Liste modifiable dans Paramétrage > Facture B2B RACC (repli : constante)
         $this->s('b2b_racc_ko', 0.0); // charge les paramètres si besoin
-        $liste = $this->settings['b2b_racc_codes_exclus'] ?? null;
+        $liste = null;
+        if ($this->societe === 'tesseo') {
+            $liste = $this->settings['b2b_tess_racc_codes_exclus'] ?? null;
+        }
+        if (!is_array($liste) || !$liste) {
+            $liste = $this->settings['b2b_racc_codes_exclus'] ?? null;
+        }
 
         if (!is_array($liste) || !$liste) {
             $liste = self::NOK_EXCLUS_RACC_KO;
@@ -324,6 +359,12 @@ class B2bPricingService
                      * Installation = 190 € => réduction 30 €.
                      * Autre installation => réduction 50 €.
                      */
+                    if ($this->societe === 'tesseo') {
+                        // Tesseo : réduction propre à la catégorie du dernier OK.
+                        $reduc = $this->reductionTesseo(
+                            (string) ($lines[$lastOk]['cat_racc'] ?? '')
+                        );
+                    } else {
                     $reduc = abs(
                         $inst - $this->s(
                             'b2b_imm_inst',
@@ -338,6 +379,7 @@ class B2bPricingService
                             'b2b_reduc_autre',
                             self::REDUC_AUTRE
                         );
+                    }
 
                     $priced[$lastOk]['installation'] =
                         $inst - $reduc;
@@ -537,6 +579,22 @@ class B2bPricingService
             $p['install_unique'] = $this->s(
                 'b2b_install_unique',
                 self::INSTALL_UNIQUE
+            );
+        }
+
+        /*
+         * INSTALL_UNIQUE (Tesseo) : TERMINEE_NOK + RACC_AVEC_MER.
+         */
+        if (
+            $this->societe === 'tesseo' &&
+            $etat === 'TERMINEE_NOK' &&
+            strtoupper(trim(
+                (string) ($l['typologie_rdv'] ?? '')
+            )) === 'RACC_AVEC_MER'
+        ) {
+            $p['install_unique'] = $this->s(
+                'b2b_install_unique_nok',
+                30.0
             );
         }
 

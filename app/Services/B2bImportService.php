@@ -198,12 +198,28 @@ class B2bImportService
         ];
     }
 
+    /**
+     * Lecture publique d'un export (utilisée par B2bEpExportService).
+     * Les alias listés dans $optional peuvent être absents du fichier.
+     */
+    public function readTable(
+        string $path,
+        string $label,
+        array $cols,
+        string $keyAlias,
+        ?string $ext = null,
+        array $optional = []
+    ): array {
+        return $this->readRows($path, $label, $cols, $keyAlias, $ext, $optional);
+    }
+
     private function readRows(
         string $path,
         string $label,
         array $cols,
         string $keyAlias,
-        ?string $ext = null
+        ?string $ext = null,
+        array $optional = []
     ): array {
         if (!is_file($path)) {
             throw new RuntimeException("$label : fichier introuvable.");
@@ -237,7 +253,8 @@ class B2bImportService
 
                     $missing = array_diff(
                         array_keys($cols),
-                        array_keys($map)
+                        array_keys($map),
+                        $optional
                     );
 
                     if (!empty($missing)) {

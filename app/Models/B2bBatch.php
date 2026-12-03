@@ -9,7 +9,7 @@ class B2bBatch extends Model
 {
     protected $fillable = [
         'tecno_name', 'cloture_name', 'metrage_name', 'nb_lines', 'status',
-        'projet_name', 't13_name', 'total_facture',
+        'projet_name', 't13_name', 'total_facture', 'societe',
     ];
 
     public function lines(): HasMany
