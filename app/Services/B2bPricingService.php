@@ -27,6 +27,7 @@ class B2bPricingService
 
     public const INSTALL_UNIQUE = 40.0;
     public const POSE_EQPT = 15.0;
+    public const POSE_EQPT_TESSEO = 8.0;
     public const SUPPORT = 35.0;
     public const PREVISITE = 150.0;
     public const RACC_KO = 120.0;
@@ -437,16 +438,16 @@ class B2bPricingService
             /*
              * CONDITION 2 : T13 / POSE_EQPT.
              *
-             * T13 = En Cours => 15 €.
+             * T13 = En Cours => 15 € (Kyntus) / 8 € (Tisseo).
              * Applicable à TERMINEE_OK et TERMINEE_NOK.
              */
             if (
                 trim((string) ($l['t13'] ?? '')) === 'En Cours'
             ) {
-                $p['pose_eqpt'] = $this->s(
-                    'b2b_pose_eqpt',
-                    self::POSE_EQPT
-                );
+                // Tesseo (Tisseo) : 8 € ; Kyntus : 15 €.
+                $p['pose_eqpt'] = $this->societe === 'tesseo'
+                    ? $this->s('b2b_tess_pose_eqpt', self::POSE_EQPT_TESSEO)
+                    : $this->s('b2b_pose_eqpt', self::POSE_EQPT);
 
                 $stats['pose_eqpt']++;
             }
