@@ -11,6 +11,7 @@ use App\Http\Controllers\EpExportController;
 use App\Http\Controllers\EpEnrichController;
 use App\Http\Controllers\B2bController;
 use App\Http\Controllers\FactureB2bController;
+use App\Http\Controllers\B2bSavMonthController;
 use App\Http\Controllers\AdminFactureSettingsController;
 use App\Http\Controllers\ExportController;
 
@@ -242,6 +243,21 @@ Route::middleware([CheckAuth::class, ManagerOnly::class])->group(function () {
 
     Route::post('/b2b-sav/generate', [FactureB2bController::class, 'generate'])
         ->name('b2b.sav.generate');
+
+    // Suivi du mois (cumul des factures générées jour par jour)
+    Route::get('/b2b-sav/mois', [B2bSavMonthController::class, 'month'])
+        ->name('b2b.sav.month');
+
+    Route::get('/b2b-sav/mois/export', [B2bSavMonthController::class, 'downloadMonth'])
+        ->name('b2b.sav.month.export');
+
+    Route::get('/b2b-sav/passages/{run}', [B2bSavMonthController::class, 'downloadRun'])
+        ->whereNumber('run')
+        ->name('b2b.sav.run.download');
+
+    Route::delete('/b2b-sav/passages/{run}', [B2bSavMonthController::class, 'destroy'])
+        ->whereNumber('run')
+        ->name('b2b.sav.run.destroy');
 
 
     // B2B RACC
