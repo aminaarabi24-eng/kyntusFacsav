@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Facture;
 use App\Services\EpExportService;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Row;
@@ -12,6 +13,8 @@ use OpenSpout\Common\Entity\Style\Color;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Reader\XLSX\Reader as XlsxReader;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx as PsXlsxWriter;
 
 class EpExportController extends Controller
 {
@@ -361,16 +364,19 @@ class EpExportController extends Controller
          */
         if ($request->hasFile('export_file')) {
             $request->validate([
-                'export_file' => 'required|file|mimes:xlsx|max:307200',
+                // « extensions » (nom du fichier) et non « mimes » : PHP détecte parfois un export .xlsx
+                // de l'autre plateforme comme application/zip, ce qui le faisait refuser à tort.
+                'export_file' => 'required|file|extensions:xlsx,xlsm,xls,csv,txt|max:307200',
             ], [
-                'export_file.mimes' => "Le fichier d'export doit être au format Excel (.xlsx).",
+                'export_file.extensions' => "Le fichier d'export doit être au format Excel (.xlsx, .xls) ou CSV (fichier reçu : "
+                    . $request->file('export_file')->getClientOriginalName() . ').',
                 'export_file.max' => "Le fichier d'export est trop volumineux.",
             ]);
 
-            $request->file('export_file')->storeAs(
-                'eps_exports',
-                'export_' . $key . '.xlsx',
-                'local'
+            // Converti en .xlsx si besoin (ancien .xls, CSV...), pour que la lecture fonctionne toujours.
+            $this->storeUploadedAsXlsx(
+                $request->file('export_file'),
+                'eps_exports/export_' . $key . '.xlsx'
             );
         }
 
@@ -387,6 +393,48 @@ class EpExportController extends Controller
             Storage::disk('local')->path($relative),
             $codes
         );
+    }
+
+    /**
+     * Enregistre un fichier envoyé au format .xlsx.
+     *  - XLSX / XLSM (archive ZIP) : conservé tel quel, même si PHP en détecte un autre type MIME.
+     *  - autre format (ancien .xls, CSV/TXT, .xls en HTML...) : converti en .xlsx.
+     */
+    private function storeUploadedAsXlsx(UploadedFile $file, string $relative): void
+    {
+        $disk = Storage::disk('local');
+        $dir = dirname($relative);
+        $disk->makeDirectory($dir);
+
+        $source = $file->getRealPath();
+        $head = (string) @file_get_contents($source, false, null, 0, 4);
+
+        if (str_starts_with($head, 'PK')) {
+            $disk->putFileAs($dir, $file, basename($relative));
+
+            return;
+        }
+
+        try {
+            $reader = IOFactory::createReaderForFile($source);
+
+            if (method_exists($reader, 'setReadDataOnly')) {
+                $reader->setReadDataOnly(true);
+            }
+
+            $spreadsheet = $reader->load($source);
+
+            (new PsXlsxWriter($spreadsheet))->save($disk->path($relative));
+
+            $spreadsheet->disconnectWorksheets();
+        } catch (\Throwable $e) {
+            report($e);
+
+            throw new \RuntimeException(
+                'Format non reconnu (fichier « ' . $file->getClientOriginalName() . ' »). '
+                . 'Ouvrez-le dans Excel puis « Enregistrer sous » .xlsx. (' . $e->getMessage() . ')'
+            );
+        }
     }
 
     /**
@@ -442,19 +490,16 @@ class EpExportController extends Controller
 
             if ($sent !== null) {
                 $request->validate([
-                    'invoice_file' => 'required|file|mimes:xlsx|max:307200',
+                    'invoice_file' => 'required|file|extensions:xlsx,xlsm,xls,csv,txt|max:307200',
                 ], [
-                    'invoice_file.mimes' => 'La facture doit être au format Excel (.xlsx).',
+                    'invoice_file.extensions' => 'La facture doit être au format Excel (.xlsx, .xls) ou CSV (fichier reçu : '
+                        . $sent->getClientOriginalName() . ').',
                     'invoice_file.max' => 'La facture est trop volumineuse.',
                 ]);
 
                 $token = bin2hex(random_bytes(8));
 
-                Storage::disk('local')->putFileAs(
-                    'eps_invoices',
-                    $sent,
-                    $token . '.xlsx'
-                );
+                $this->storeUploadedAsXlsx($sent, 'eps_invoices/' . $token . '.xlsx');
 
                 $name = mb_substr(basename($sent->getClientOriginalName()), 0, 150);
             } else {
