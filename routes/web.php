@@ -14,6 +14,7 @@ use App\Http\Controllers\FactureB2bController;
 use App\Http\Controllers\B2bSavMonthController;
 use App\Http\Controllers\AdminFactureSettingsController;
 use App\Http\Controllers\ExportController;
+use App\Http\Controllers\FacturePrestaController;
 
 use App\Http\Middleware\CheckAuth;
 use App\Http\Middleware\AdminOnly;
@@ -204,6 +205,17 @@ Route::middleware([CheckAuth::class, ManagerOnly::class])->group(function () {
     Route::post('/exports/{batch}/calcul', [ExportController::class, 'saveCalc'])
         ->whereNumber('batch')
         ->name('exports.calc');
+
+
+    // --------------------------------------
+    // FACTURE PRESTA
+    // --------------------------------------
+
+    Route::get('/presta', [FacturePrestaController::class, 'index'])
+        ->name('presta.index');
+
+    Route::post('/presta/generate', [FacturePrestaController::class, 'generate'])
+        ->name('presta.generate');
 
 
     // --------------------------------------

@@ -76,7 +76,8 @@
             foreach ($groups as $g => $its) { foreach ($its as $k => $v) { $flat[$k] = $v; } }
             $isB2b = fn ($g) => str_starts_with($g, 'B2B');
             $isGrille = fn ($g) => str_starts_with($g, 'B2B RACC · Grille');
-            $paneOf = fn ($g) => str_starts_with($g, 'B2B SAV') ? 'b2b-sav' : (str_starts_with($g, 'B2B') ? 'b2b-racc' : 'sav');
+            $isPresta = fn ($g) => str_starts_with($g, 'PRESTA');
+            $paneOf = fn ($g) => $isPresta($g) ? 'presta' : (str_starts_with($g, 'B2B SAV') ? 'b2b-sav' : (str_starts_with($g, 'B2B') ? 'b2b-racc' : 'sav'));
             $hasB2bSav = collect($groups)->keys()->contains(fn ($g) => str_starts_with($g, 'B2B SAV'));
             $cell = function ($key) use ($flat, $errors) {
                 $it = $flat[$key] ?? null;
@@ -91,13 +92,14 @@
                 ['FAÇADE', '', 'b2b_fac_inst_p', 'b2b_fac_mat_p', 'b2b_fac_inst_g', 'b2b_fac_mat_g'],
                 ['SOUTERRAIN', '', 'b2b_sou_inst_p', 'b2b_sou_mat_p', 'b2b_sou_inst_g', 'b2b_sou_mat_g'],
             ];
-            $nbSav = collect($groups)->keys()->reject(fn ($g) => $isB2b($g))->count();
+            $nbSav = collect($groups)->keys()->reject(fn ($g) => $isB2b($g) || $isPresta($g))->count();
         @endphp
 
         <div class="tabs" id="tabs">
             <button type="button" class="tab-btn active" data-tab="sav"><i class="fa-solid fa-screwdriver-wrench"></i> Facture SAV</button>
             <button type="button" class="tab-btn b2b" data-tab="b2b-racc"><i class="fa-solid fa-building"></i> Facture B2B RACC</button>
             <button type="button" class="tab-btn b2b" data-tab="b2b-sav"><i class="fa-solid fa-screwdriver-wrench"></i> Facture B2B SAV</button>
+            <button type="button" class="tab-btn" data-tab="presta"><i class="fa-solid fa-toolbox"></i> Facture PRESTA</button>
         </div>
 
         @foreach($groups as $group => $items)
@@ -139,8 +141,8 @@
                 @continue
             @endif
 
-            <div class="cardx {{ $isB2b($group) ? 'b2b' : 'sav' }} tab-pane-x" data-pane="{{ $paneOf($group) }}" @if($isB2b($group)) hidden @endif>
-                <h2>{{ $isB2b($group) ? trim(preg_replace('/^B2B (RACC|SAV) ·/u', '', $group)) : $group }}</h2>
+            <div class="cardx {{ $isB2b($group) ? 'b2b' : 'sav' }} tab-pane-x" data-pane="{{ $paneOf($group) }}" @if($paneOf($group) !== 'sav') hidden @endif>
+                <h2>{{ ($isB2b($group) || $isPresta($group)) ? trim(preg_replace('/^(B2B (RACC|SAV)|PRESTA) ·/u', '', $group)) : $group }}</h2>
                 <div class="row g-3">
                     @foreach($items as $key => $it)
                         @php $multi = in_array($it['type'], ['list','map','tiers']); @endphp
@@ -148,7 +150,7 @@
                             <label for="s_{{ $key }}">{{ $it['label'] }} @if($it['modified'])<span class="mod">modifié</span>@endif</label>
                             @if($it['type'] === 'tiers')
                                 <table class="table table-sm align-middle mb-1" style="max-width:520px">
-                                    <thead><tr><th>SAV MC de</th><th>à</th><th>INSTALLATION (€)</th></tr></thead>
+                                    <thead><tr><th>{{ $key === 'presta_tranches' ? 'Nombre de' : 'SAV MC de' }}</th><th>à</th><th>INSTALLATION (€)</th></tr></thead>
                                     <tbody>
                                     @foreach($it['rows'] as $n => $row)
                                         <tr>
@@ -222,7 +224,7 @@
         var saved = 'sav';
         try { saved = sessionStorage.getItem('paramTab') || 'sav'; } catch (e) {}
         // si une erreur concerne le B2B, ouvrir cet onglet
-        ['b2b-racc', 'b2b-sav', 'sav'].forEach(function (p) {
+        ['b2b-racc', 'b2b-sav', 'presta', 'sav'].forEach(function (p) {
             if (document.querySelector('.tab-pane-x[data-pane="' + p + '"] .is-invalid')) saved = p;
         });
         if (saved === 'b2b') saved = 'b2b-racc';

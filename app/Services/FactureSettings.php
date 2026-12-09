@@ -52,6 +52,10 @@ class FactureSettings
         $s2 = 'B2B SAV · Problème d\'accès PBO / PM';
         $s3 = 'B2B SAV · RET4a';
         $s4 = 'B2B SAV · Reprise RACC (RET1b) selon le type de desserte';
+        $p1 = 'PRESTA · Prix fixes';
+        $p2 = 'PRESTA · Audit Adduction';
+        $p3 = 'PRESTA · Remise en état PM';
+        $p4 = 'PRESTA · REC PM / Audit PM';
 
         $schema = [
             // ---------------- Étape 1 ----------------
@@ -156,6 +160,28 @@ class FactureSettings
             'b2b_sav_price_aerien' => ['number', $s4, 'AÉRIEN · INSTALLATION', 'CODE_RESULTAT = RET1b, type dessete = AERIEN.', 250.0],
             'b2b_sav_price_facade' => ['number', $s4, 'FAÇADE · INSTALLATION', 'CODE_RESULTAT = RET1b, type dessete = FACADE.', 218.0],
             'b2b_sav_price_interieure' => ['number', $s4, 'INTÉRIEUR · INSTALLATION', 'CODE_RESULTAT = RET1b, type dessete = INTERIEUR.', 99.0],
+
+            // ---------------- PRESTA ----------------
+            'presta_deplacement' => ['number', $p1, 'DEPLACEMENT', 'Déplacement d\'un technicien : toutes les lignes TERMINEE_NOK, et les prestations terminées OK (sauf Expertise et Audit PM).', 49],
+            'presta_jarretiere' => ['number', $p1, 'Prix par jarretière (Désaturation)', 'JARRETIERES = nombre de jarretières (COMPLEMENT D INFO) × ce prix.', 5],
+            'presta_expertise' => ['number', $p1, 'Expertise (INSTALLATION)', 'Expertise terminée OK : installation, sans déplacement.', 92],
+
+            'presta_audit_global' => ['number', $p2, 'Contrôle global PM + photos', 'Prix par « global_PM » dans COMPLEMENT D INFO.', 15],
+            'presta_audit_port' => ['number', $p2, 'Relevé atténuation au port de collecte', 'Prix par « port_coll » dans COMPLEMENT D INFO.', 13],
+            'presta_audit_coupleur' => ['map', $p2, 'Relevés par coupleur 1vX', 'Une ligne par coupleur : taille=prix (ex. 8=20 pour 1v8). 1v12 est facturé comme 1v8 ; ajoutez une ligne pour une autre taille.', [
+                '4' => 12, '8' => 20, '12' => 20, '16' => 30, '32' => 45, '64' => 60, '128' => 100,
+            ]],
+
+            'presta_re_install' => ['number', $p3, 'INSTALLATION par coupleur', 'Prix d\'installation de chaque coupleur remplacé.', 25],
+            'presta_re_materiel' => ['map', $p3, 'MATERIEL par coupleur 1vX', 'Une ligne par coupleur : taille=prix (ex. 16=40 pour 1v16). 1v4 est facturé comme 1v8.', [
+                '2' => 22, '4' => 28, '8' => 28, '16' => 40, '32' => 96, '64' => 140, '128' => 285,
+            ]],
+
+            'presta_tranches' => ['tiers', $p4, 'INSTALLATION selon le nombre (COMPLEMENT D INFO)', 'Utilisé par REC PM (déplacement en plus) et Audit PM (sans déplacement). Exemple : de 0 à 32 → 89 €. Les 2 lignes vides servent à ajouter une tranche.', [
+                ['min' => 0, 'max' => 32, 'value' => 89],
+                ['min' => 33, 'max' => 64, 'value' => 189],
+                ['min' => 65, 'max' => 9999, 'value' => 329],
+            ]],
 
             // ---------------- Tisseo ----------------
             'tisseo_installation' => ['map', $g7, 'Installation', 'Une ligne par tarif : valeur Kyntus=valeur Tisseo (ex. 68=92.93).', [

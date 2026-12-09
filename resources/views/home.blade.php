@@ -883,6 +883,22 @@
         </div>
         @endif
 
+        <div class="col-md-6 col-lg-4 module-col" style="--i: 7;">
+            <a href="{{ route('presta.index') }}" class="module-card">
+                <i class="fa-solid fa-screwdriver-wrench module-watermark" aria-hidden="true"></i>
+                <div class="module-head">
+                    <div class="module-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                    <span class="module-index">08</span>
+                </div>
+                <h5>Facture PRESTA</h5>
+                <p>Calcul des prestations (jarretières, installation, matériel, déplacement) et écarts.</p>
+                <span class="module-link">
+                    Accéder
+                    <span class="module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                </span>
+            </a>
+        </div>
+
     </div>
 </main>
 
