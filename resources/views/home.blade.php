@@ -408,6 +408,16 @@
     }
 
     .module-card {
+        /* ---- Couleur par défaut (bleu) : Factures SAV, Archives, Vérification EP,
+              Analyse Export, Complétion Contestation, Exports ---- */
+        --tone: #1e63e9;
+        --tone-dark: #0a1f44;
+        --tone-light: #3b82f6;
+        --tone-50: #eff6ff;
+        --tone-100: #dbeafe;
+        --tone-200: #bfdbfe;
+        --tone-rgb: 30, 99, 233;
+
         --mx: 50%;
         --my: 50%;
         display: flex;
@@ -431,6 +441,28 @@
             border-color 0.3s ease;
     }
 
+    /* ---- Espace B2B : bleu marine (même famille que le bleu royal) ---- */
+    .module-card.tone-navy {
+        --tone: #13316c;
+        --tone-dark: #0a1f44;
+        --tone-light: #1e63e9;
+        --tone-50: #eef2fa;
+        --tone-100: #dbe4f5;
+        --tone-200: #b9c8e8;
+        --tone-rgb: 19, 49, 108;
+    }
+
+    /* ---- Facture PRESTA : cyan (famille bleue, plus clair) ---- */
+    .module-card.tone-cyan {
+        --tone: #0891b2;
+        --tone-dark: #155e75;
+        --tone-light: #22d3ee;
+        --tone-50: #ecfeff;
+        --tone-100: #cffafe;
+        --tone-200: #a5f3fc;
+        --tone-rgb: 8, 145, 178;
+    }
+
     .module-card::after {
         content: "";
         position: absolute;
@@ -439,7 +471,7 @@
         border-radius: inherit;
         background: radial-gradient(
             340px circle at var(--mx) var(--my),
-            rgba(30, 99, 233, 0.095),
+            rgba(var(--tone-rgb), 0.095),
             transparent 65%
         );
         opacity: 0;
@@ -454,7 +486,7 @@
         left: 0;
         right: 0;
         height: 3.5px;
-        background: linear-gradient(90deg, var(--navy), var(--blue), var(--blue-light));
+        background: linear-gradient(90deg, var(--tone-dark), var(--tone), var(--tone-light));
         transform: scaleX(0);
         transform-origin: left;
         transition: transform 0.45s var(--ease-spring);
@@ -463,8 +495,8 @@
 
     .module-card:hover {
         transform: translateY(-7px);
-        border-color: var(--line-blue);
-        box-shadow: var(--shadow-blue);
+        border-color: rgba(var(--tone-rgb), 0.28);
+        box-shadow: 0 22px 48px -12px rgba(var(--tone-rgb), 0.24), 0 4px 14px -2px rgba(10, 31, 68, 0.06);
         color: var(--ink);
     }
 
@@ -477,8 +509,8 @@
 
     .module-card:focus-visible {
         outline: none;
-        border-color: var(--blue);
-        box-shadow: 0 0 0 4px rgba(30, 99, 233, 0.22), var(--shadow-blue);
+        border-color: var(--tone);
+        box-shadow: 0 0 0 4px rgba(var(--tone-rgb), 0.22), 0 22px 48px -12px rgba(var(--tone-rgb), 0.24);
     }
 
     .module-head {
@@ -502,9 +534,9 @@
     }
 
     .module-card:hover .module-index {
-        color: var(--blue);
-        background: var(--blue-50);
-        border-color: var(--blue-200);
+        color: var(--tone);
+        background: var(--tone-50);
+        border-color: var(--tone-200);
         transform: translateX(-2px);
     }
 
@@ -515,9 +547,9 @@
         display: grid;
         place-items: center;
         font-size: 20px;
-        color: var(--blue);
-        background: var(--blue-50);
-        border: 1px solid var(--blue-100);
+        color: var(--tone);
+        background: var(--tone-50);
+        border: 1px solid var(--tone-100);
         position: relative;
         transition:
             transform 0.4s var(--ease-bounce),
@@ -533,10 +565,10 @@
 
     .module-card:hover .module-icon {
         color: #fff;
-        background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+        background: linear-gradient(135deg, var(--tone-dark) 0%, var(--tone) 100%);
         border-color: transparent;
         transform: translateY(-2px) scale(1.06) rotate(-3deg);
-        box-shadow: 0 10px 22px rgba(30, 99, 233, 0.34);
+        box-shadow: 0 10px 22px rgba(var(--tone-rgb), 0.34);
     }
 
     .module-card:hover .module-icon i {
@@ -548,7 +580,7 @@
         right: -14px;
         bottom: -16px;
         font-size: 92px;
-        color: var(--blue);
+        color: var(--tone);
         opacity: 0.03;
         pointer-events: none;
         transform: rotate(-12deg) scale(0.92);
@@ -572,7 +604,7 @@
     }
 
     .module-card:hover h5 {
-        color: var(--blue);
+        color: var(--tone);
     }
 
     .module-card p {
@@ -597,8 +629,8 @@
     }
 
     .module-card:hover .module-link {
-        color: var(--blue);
-        border-top-color: var(--blue-100);
+        color: var(--tone);
+        border-top-color: var(--tone-100);
     }
 
     .module-arrow {
@@ -607,16 +639,171 @@
         border-radius: 50%;
         display: grid;
         place-items: center;
-        background: var(--blue-50);
-        color: var(--blue);
+        background: var(--tone-50);
+        color: var(--tone);
         font-size: 11px;
         transition: background 0.3s ease, color 0.3s ease, transform 0.35s var(--ease-bounce);
     }
 
     .module-card:hover .module-arrow {
-        background: var(--blue);
+        background: var(--tone);
         color: #fff;
         transform: translateX(4px);
+    }
+
+    /* ===================== CARTES : COULEUR COMPLÈTE ===================== */
+    .module-card {
+        background: linear-gradient(135deg, var(--tone-dark) 0%, var(--tone) 100%);
+        border-color: transparent;
+        color: #fff;
+        box-shadow: 0 14px 30px -10px rgba(var(--tone-rgb), 0.45);
+    }
+
+    .module-card:hover {
+        color: #fff;
+        border-color: transparent;
+        box-shadow: 0 22px 48px -12px rgba(var(--tone-rgb), 0.55);
+    }
+
+    .module-card:focus-visible {
+        border-color: transparent;
+        box-shadow: 0 0 0 4px rgba(var(--tone-rgb), 0.35), 0 22px 48px -12px rgba(var(--tone-rgb), 0.55);
+    }
+
+    .module-card::after {
+        background: radial-gradient(340px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.18), transparent 65%);
+    }
+
+    .module-card::before {
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.25));
+    }
+
+    .module-card h5,
+    .module-card:hover h5 { color: #fff; }
+
+    .module-card p { color: rgba(255, 255, 255, 0.84); }
+
+    .module-index {
+        color: rgba(255, 255, 255, 0.78);
+        background: rgba(255, 255, 255, 0.14);
+        border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .module-card:hover .module-index {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.24);
+        border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .module-icon {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.16);
+        border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .module-card:hover .module-icon {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.26);
+        border-color: rgba(255, 255, 255, 0.4);
+        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
+    }
+
+    .module-watermark { color: #fff; opacity: 0.08; }
+    .module-card:hover .module-watermark { opacity: 0.15; }
+
+    .module-link,
+    .module-card:hover .module-link {
+        color: #fff;
+        border-top-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .module-arrow {
+        background: rgba(255, 255, 255, 0.18);
+        color: #fff;
+    }
+
+    .module-card:hover .module-arrow {
+        background: #fff;
+        color: var(--tone);
+    }
+
+    /* ===================== CARTE BLANCHE (Exports RACC / SAV / PRESTA) ===================== */
+    .module-card.is-plain {
+        background: var(--surface);
+        border-color: var(--line);
+        color: var(--ink);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .module-card.is-plain:hover {
+        color: var(--ink);
+        border-color: rgba(var(--tone-rgb), 0.28);
+        box-shadow: 0 22px 48px -12px rgba(var(--tone-rgb), 0.24), 0 4px 14px -2px rgba(10, 31, 68, 0.06);
+    }
+
+    .module-card.is-plain:focus-visible {
+        border-color: var(--tone);
+        box-shadow: 0 0 0 4px rgba(var(--tone-rgb), 0.22), 0 22px 48px -12px rgba(var(--tone-rgb), 0.24);
+    }
+
+    .module-card.is-plain::after {
+        background: radial-gradient(340px circle at var(--mx) var(--my), rgba(var(--tone-rgb), 0.095), transparent 65%);
+    }
+
+    .module-card.is-plain::before {
+        background: linear-gradient(90deg, var(--tone-dark), var(--tone), var(--tone-light));
+    }
+
+    .module-card.is-plain h5 { color: var(--navy); }
+    .module-card.is-plain:hover h5 { color: var(--tone); }
+    .module-card.is-plain p { color: var(--muted); }
+
+    .module-card.is-plain .module-index {
+        color: rgba(15, 31, 61, 0.22);
+        background: var(--bg);
+        border-color: var(--line);
+    }
+
+    .module-card.is-plain:hover .module-index {
+        color: var(--tone);
+        background: var(--tone-50);
+        border-color: var(--tone-200);
+    }
+
+    .module-card.is-plain .module-icon {
+        color: var(--tone);
+        background: var(--tone-50);
+        border-color: var(--tone-100);
+    }
+
+    .module-card.is-plain:hover .module-icon {
+        color: #fff;
+        background: linear-gradient(135deg, var(--tone-dark) 0%, var(--tone) 100%);
+        border-color: transparent;
+        box-shadow: 0 10px 22px rgba(var(--tone-rgb), 0.34);
+    }
+
+    .module-card.is-plain .module-watermark { color: var(--tone); opacity: 0.03; }
+    .module-card.is-plain:hover .module-watermark { opacity: 0.075; }
+
+    .module-card.is-plain .module-link {
+        color: var(--navy-soft);
+        border-top-color: var(--line);
+    }
+
+    .module-card.is-plain:hover .module-link {
+        color: var(--tone);
+        border-top-color: var(--tone-100);
+    }
+
+    .module-card.is-plain .module-arrow {
+        background: var(--tone-50);
+        color: var(--tone);
+    }
+
+    .module-card.is-plain:hover .module-arrow {
+        background: var(--tone);
+        color: #fff;
     }
 
     /* ===================== LOGOUT FAB ===================== */
@@ -786,11 +973,27 @@
         </div>
 
         <div class="col-md-6 col-lg-4 module-col" style="--i: 1;">
+            <a href="{{ route('garanties.index') }}" class="module-card tone-cyan">
+                <i class="fa-solid fa-shield-halved module-watermark" aria-hidden="true"></i>
+                <div class="module-head">
+                    <div class="module-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                    <span class="module-index">02</span>
+                </div>
+                <h5>Gestion des Garanties</h5>
+                <p>Comparaison des fichiers et génération de 7 feuilles Excel par catégorie.</p>
+                <span class="module-link">
+                    Accéder
+                    <span class="module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                </span>
+            </a>
+        </div>
+
+        <div class="col-md-6 col-lg-4 module-col" style="--i: 2;">
             <a href="{{ route('archive.index') }}" class="module-card">
                 <i class="fa-solid fa-box-archive module-watermark" aria-hidden="true"></i>
                 <div class="module-head">
                     <div class="module-icon"><i class="fa-solid fa-box-archive"></i></div>
-                    <span class="module-index">02</span>
+                    <span class="module-index">03</span>
                 </div>
                 <h5>Archives</h5>
                 <p>Consultation et téléchargement des factures archivées.</p>
@@ -801,12 +1004,12 @@
             </a>
         </div>
 
-        <div class="col-md-6 col-lg-4 module-col" style="--i: 2;">
+        <div class="col-md-6 col-lg-4 module-col" style="--i: 3;">
             <a href="{{ route('eps.check') }}" class="module-card">
                 <i class="fa-solid fa-magnifying-glass-chart module-watermark" aria-hidden="true"></i>
                 <div class="module-head">
                     <div class="module-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
-                    <span class="module-index">03</span>
+                    <span class="module-index">04</span>
                 </div>
                 <h5>Vérification EP</h5>
                 <p>Contrôle et comparaison des données EP.</p>
@@ -817,12 +1020,12 @@
             </a>
         </div>
 
-        <div class="col-md-6 col-lg-4 module-col" style="--i: 3;">
+        <div class="col-md-6 col-lg-4 module-col" style="--i: 4;">
             <a href="{{ route('eps.export') }}" class="module-card">
                 <i class="fa-solid fa-file-export module-watermark" aria-hidden="true"></i>
                 <div class="module-head">
                     <div class="module-icon"><i class="fa-solid fa-file-export"></i></div>
-                    <span class="module-index">04</span>
+                    <span class="module-index">05</span>
                 </div>
                 <h5>Analyse Export</h5>
                 <p>Vérification des EP à partir des fichiers exportés.</p>
@@ -833,12 +1036,12 @@
             </a>
         </div>
 
-        <div class="col-md-6 col-lg-4 module-col" style="--i: 4;">
+        <div class="col-md-6 col-lg-4 module-col" style="--i: 5;">
             <a href="{{ route('eps.enrich') }}" class="module-card">
                 <i class="fa-solid fa-table-list module-watermark" aria-hidden="true"></i>
                 <div class="module-head">
                     <div class="module-icon"><i class="fa-solid fa-table-list"></i></div>
-                    <span class="module-index">05</span>
+                    <span class="module-index">06</span>
                 </div>
                 <h5>Complétion Contestation</h5>
                 <p>Enrichissement et complétion des fichiers de contestation.</p>
@@ -849,12 +1052,12 @@
             </a>
         </div>
 
-        <div class="col-md-6 col-lg-4 module-col" style="--i: 5;">
-            <a href="{{ route('b2b.index') }}" class="module-card">
+        <div class="col-md-6 col-lg-4 module-col" style="--i: 6;">
+            <a href="{{ route('b2b.index') }}" class="module-card tone-navy">
                 <i class="fa-solid fa-building module-watermark" aria-hidden="true"></i>
                 <div class="module-head">
                     <div class="module-icon"><i class="fa-solid fa-building"></i></div>
-                    <span class="module-index">06</span>
+                    <span class="module-index">07</span>
                 </div>
                 <h5>Espace B2B</h5>
                 <p>Gestion des imports, métrages et factures B2B.</p>
@@ -866,12 +1069,12 @@
         </div>
 
         @if($canViewExports)
-        <div class="col-md-6 col-lg-4 module-col" style="--i: 6;">
-            <a href="{{ route('exports.choix') }}" class="module-card">
+        <div class="col-md-6 col-lg-4 module-col" style="--i: 7;">
+            <a href="{{ route('exports.choix') }}" class="module-card is-plain">
                 <i class="fa-solid fa-file-excel module-watermark" aria-hidden="true"></i>
                 <div class="module-head">
                     <div class="module-icon"><i class="fa-solid fa-file-excel"></i></div>
-                    <span class="module-index">07</span>
+                    <span class="module-index">08</span>
                 </div>
                 <h5>Exports RACC / SAV / PRESTA</h5>
                 <p>Import Excel/CSV, calcul des totaux et archives détaillées.</p>
@@ -883,12 +1086,12 @@
         </div>
         @endif
 
-        <div class="col-md-6 col-lg-4 module-col" style="--i: 7;">
-            <a href="{{ route('presta.index') }}" class="module-card">
+        <div class="col-md-6 col-lg-4 module-col" style="--i: 8;">
+            <a href="{{ route('presta.index') }}" class="module-card tone-cyan">
                 <i class="fa-solid fa-screwdriver-wrench module-watermark" aria-hidden="true"></i>
                 <div class="module-head">
                     <div class="module-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
-                    <span class="module-index">08</span>
+                    <span class="module-index">09</span>
                 </div>
                 <h5>Facture PRESTA</h5>
                 <p>Calcul des prestations (jarretières, installation, matériel, déplacement) et écarts.</p>
@@ -931,7 +1134,7 @@
         onScroll();
     }
 
-    /* 2. Card cursor-tracking Royal Blue spotlight */
+    /* 2. Card cursor-tracking spotlight */
     if (!prefersReduced) {
         document.querySelectorAll('.module-card').forEach(card => {
             card.addEventListener('mousemove', (e) => {

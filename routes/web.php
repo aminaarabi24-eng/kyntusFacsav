@@ -15,6 +15,7 @@ use App\Http\Controllers\B2bSavMonthController;
 use App\Http\Controllers\AdminFactureSettingsController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FacturePrestaController;
+use App\Http\Controllers\GarantieController;
 
 use App\Http\Middleware\CheckAuth;
 use App\Http\Middleware\AdminOnly;
@@ -103,6 +104,21 @@ Route::middleware([CheckAuth::class, ManagerOnly::class])->group(function () {
 
     Route::post('/process-excel', [FactureController::class, 'processExcel'])
         ->name('process.excel');
+
+
+    // --------------------------------------
+    // GESTION DES GARANTIES
+    // --------------------------------------
+
+    Route::get('/garanties', [GarantieController::class, 'index'])
+        ->name('garanties.index');
+
+    Route::post('/garanties/traiter', [GarantieController::class, 'process'])
+        ->name('garanties.process');
+
+    Route::get('/garanties/download/{token}', [GarantieController::class, 'download'])
+        ->where('token', '[A-Za-z0-9]{24}')
+        ->name('garanties.download');
 
 
     // --------------------------------------
