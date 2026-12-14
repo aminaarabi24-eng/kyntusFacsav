@@ -220,6 +220,22 @@ class GarantieProcessor
             'tech' => $near(['tech', 'technicien']),
         ];
 
+        // Correspondance Id RDV -> FYT (colonnes adjacentes) pour reconstruire les FYT
+        // dont la formule Excel de la feuille catégories n'a pas de valeur mise en cache.
+        $fytById = [];
+        for ($c = 0; $c < count($head) - 1; $c++) {
+            if (in_array($head[$c] ?? '', ['id rdv', 'idrdv'], true)
+                && ($head[$c + 1] ?? '') === 'fyt') {
+                for ($r = $hr + 1; $r < count($rows); $r++) {
+                    $lookupId = self::norm(self::clean($rows[$r][$c] ?? ''));
+                    $lookupFyt = self::clean($rows[$r][$c + 1] ?? '');
+                    if ($lookupId !== '' && preg_match('/^FYT\\d+$/i', $lookupFyt)) {
+                        $fytById[$lookupId] = $lookupFyt;
+                    }
+                }
+            }
+        }
+
         // Tables annexes : « Id RDV | KYN | Sous traitant | Tech » (valeurs réelles) et « Number | Opened at | fermé »
         $tech = [];
         $tickets = [];
@@ -289,7 +305,7 @@ class GarantieProcessor
             ];
         }
 
-        return ['history' => $history, 'tech' => $tech, 'tickets' => $tickets, 'activ' => $activ];
+        return ['history' => $history, 'tech' => $tech, 'tickets' => $tickets, 'activ' => $activ, 'fytById' => $fytById];
     }
 
     // =====================================================================
@@ -303,6 +319,20 @@ class GarantieProcessor
      */
     public static function process(array $donnee1, array $donnee2): array
     {
+        // Restaurer les FYT absents/non calculés dans les cellules à formule de la feuille 1.
+        $fytById = $donnee2['fytById'] ?? [];
+        foreach ($donnee1 as &$categoryRows) {
+            foreach ($categoryRows as &$categoryRow) {
+                $currentFyt = trim((string) ($categoryRow[0] ?? ''));
+                $id = self::norm(trim((string) ($categoryRow[1] ?? '')));
+                if (!preg_match('/^FYT\\d+$/i', $currentFyt) && $id !== '' && isset($fytById[$id])) {
+                    $categoryRow[0] = $fytById[$id];
+                }
+            }
+            unset($categoryRow);
+        }
+        unset($categoryRows);
+
         // Intitulé manquant -> intitulé le plus fréquent pour le même code clôture (ex. INR1f = Problème d'accès PM)
         $freq = [];
         foreach ($donnee2['history'] as $h) {
@@ -321,9 +351,14 @@ class GarantieProcessor
 
         $byId = [];
         $byFyt = [];
+        $lastByTicket = []; // proxy de la clôture du ticket si la colonne « Fermé » est vide
         foreach ($donnee2['history'] as $h) {
             $byId[$h['id']] = $h;
             $byFyt[$h['fyt']][] = $h;
+            $e = $h['valid'] ?? $h['debut'];
+            if ($h['ticket'] !== '' && $e !== null && $e > ($lastByTicket[$h['ticket']] ?? 0)) {
+                $lastByTicket[$h['ticket']] = $e;
+            }
         }
         foreach ($byFyt as &$list) {
             usort($list, fn ($a, $b) => $a['key'] <=> $b['key']);
@@ -356,9 +391,10 @@ class GarantieProcessor
                 if ($link) {
                     $linkTicket = $donnee2['tickets'][$link['ticket']] ?? [null, null];
                     $closed = $linkTicket[1] ?? $baseTicket[1];
-                    $days = self::computeDays($key, $base, $link, $baseTicket[0], $linkTicket[1]);
+                    $closeEst = $closed ?? ($lastByTicket[$link['ticket']] ?? null) ?? ($link['valid'] ?? $link['debut']);
+                    $days = self::computeDays($key, $base, $link, $baseTicket[0], $linkTicket[1] ?? null);
                     $etat = self::etatFor($key, $base, $link, $days);
-                    $line = array_merge($line, self::flat($link, null, true), [self::fmtDate($closed), $days, $etat]);
+                    $line = array_merge($line, self::flat($link, null, true), [self::fmtDate($closeEst), $days, $etat]);
                 } else {
                     $etat = self::etatFor($key, $base, null, '');
                     $line = array_merge($line, array_fill(0, 11, 'Vide'), [self::fmtDate($baseTicket[1]), '', $etat]);
@@ -568,6 +604,13 @@ class GarantieProcessor
     }
 
     /** « nb des Jours » selon la catégorie (jours ouvrés inclusifs, fériés français exclus). */
+    /**
+     * Formules du classeur de référence (NB.JOURS.OUVRES signé, fériés exclus) :
+     *  - Garantie RACC        : (Date d'activation ; Ouvert le)
+     *  - Garantie SAV         : (clôture du ticket lié ; Ouvert le)
+     *  - NOK POST RET / NOK COMPLEXE : (clôture du ticket lié ; Date de validation)
+     *  - Reprise RACC / Problème d'accès / Répétition : (Date de validation ; clôture du ticket lié)
+     */
     private static function computeDays(string $key, array $base, array $link, ?int $baseTicketOpened, ?int $linkTicketClosed): int|string
     {
         $bd = $base['debut'] ?? $base['valid'];
@@ -594,6 +637,16 @@ class GarantieProcessor
         }
     }
 
+    /** NB.JOURS.OUVRES(début ; fin) : négatif si début > fin. */
+    private static function ndSigned(?int $a, ?int $b): int|string
+    {
+        if (!$a || !$b) {
+            return '';
+        }
+
+        return ($a > $b ? -1 : 1) * self::networkDays($a, $b);
+    }
+
     /** NB.JOURS.OUVRES inclusif (début et fin comptés), fériés français exclus. */
     public static function networkDays(int $a, int $b): int
     {
@@ -602,7 +655,7 @@ class GarantieProcessor
         }
         $d1 = (int) floor($a / 86400);
         $d2 = (int) floor($b / 86400);
-        if ($d2 - $d1 > 800) {
+        if ($d2 - $d1 > 20000) {
             return (int) round(($d2 - $d1) * 5 / 7);
         }
 
@@ -629,8 +682,8 @@ class GarantieProcessor
     }
 
     /**
-     * Numéro du jour Unix du dimanche de Pâques (calendrier grégorien).
-     * Calcul autonome : ne dépend pas de l'extension PHP calendar/easter_days().
+     * Calcule le dimanche de Pâques (calendrier grégorien), sans extension calendar.
+     * Retourne le numéro du jour Unix pour rester compatible avec le calcul des fériés.
      */
     private static function easterSundayDayNumber(int $year): int
     {

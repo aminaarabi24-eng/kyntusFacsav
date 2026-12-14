@@ -61,8 +61,8 @@ class XlsxStream
             self::$noCache = 0;
             self::$noCacheSample = [];
             $rows = self::readSheet($path, $s['target'], $shared);
-            // Les formules sans valeur mise en cache sont lues comme cellules vides.
-            // Les FYT manquants seront reconstruits depuis les paires IdRDV/FYT de la feuille export.
+            // Ne pas bloquer l'import si des formules Excel n'ont pas de valeur mise en cache.
+            // Les FYT manquants sont reconstruits par GarantieProcessor à partir d'Id RDV.
             yield ['name' => $s['name'], 'rows' => $rows];
         }
 
