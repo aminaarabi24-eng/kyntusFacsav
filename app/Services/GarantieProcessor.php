@@ -220,21 +220,6 @@ class GarantieProcessor
             'tech' => $near(['tech', 'technicien']),
         ];
 
-        // Correspondances IdRDV -> FYT utilisées par les formules VLOOKUP de la feuille 1.
-        // On repère les paires adjacentes « IdRDV | FYT » dans la feuille export.
-        $fytById = [];
-        for ($c = 0; $c < count($head) - 1; $c++) {
-            if (in_array($head[$c], ['idrdv', 'id rdv'], true) && $head[$c + 1] === 'fyt') {
-                for ($r = $hr + 1; $r < count($rows); $r++) {
-                    $lookupId = trim((string) ($rows[$r][$c] ?? ''));
-                    $lookupFyt = trim((string) ($rows[$r][$c + 1] ?? ''));
-                    if ($lookupId !== '' && preg_match('/^FYT\\d+$/i', $lookupFyt)) {
-                        $fytById[mb_strtoupper($lookupId)] = $lookupFyt;
-                    }
-                }
-            }
-        }
-
         // Tables annexes : « Id RDV | KYN | Sous traitant | Tech » (valeurs réelles) et « Number | Opened at | fermé »
         $tech = [];
         $tickets = [];
@@ -304,7 +289,7 @@ class GarantieProcessor
             ];
         }
 
-        return ['history' => $history, 'tech' => $tech, 'tickets' => $tickets, 'activ' => $activ, 'fytById' => $fytById];
+        return ['history' => $history, 'tech' => $tech, 'tickets' => $tickets, 'activ' => $activ];
     }
 
     // =====================================================================
@@ -318,21 +303,6 @@ class GarantieProcessor
      */
     public static function process(array $donnee1, array $donnee2): array
     {
-        // Reconstituer les FYT non calculés dans la feuille 1 depuis la correspondance
-        // IdRDV -> FYT de la feuille 2, comme le VLOOKUP du fichier Excel source.
-        $fytById = $donnee2['fytById'] ?? [];
-        foreach ($donnee1 as $categoryKey => &$categoryRows) {
-            foreach ($categoryRows as &$categoryRow) {
-                $fyt = trim((string) ($categoryRow[0] ?? ''));
-                $id = mb_strtoupper(trim((string) ($categoryRow[1] ?? '')));
-                if (!preg_match('/^FYT\\d+$/i', $fyt) && $id !== '' && isset($fytById[$id])) {
-                    $categoryRow[0] = $fytById[$id];
-                }
-            }
-            unset($categoryRow);
-        }
-        unset($categoryRows);
-
         // Intitulé manquant -> intitulé le plus fréquent pour le même code clôture (ex. INR1f = Problème d'accès PM)
         $freq = [];
         foreach ($donnee2['history'] as $h) {
@@ -658,13 +628,37 @@ class GarantieProcessor
         return $n;
     }
 
+    /**
+     * Numéro du jour Unix du dimanche de Pâques (calendrier grégorien).
+     * Calcul autonome : ne dépend pas de l'extension PHP calendar/easter_days().
+     */
+    private static function easterSundayDayNumber(int $year): int
+    {
+        $a = $year % 19;
+        $b = intdiv($year, 100);
+        $c = $year % 100;
+        $d = intdiv($b, 4);
+        $e = $b % 4;
+        $f = intdiv($b + 8, 25);
+        $g = intdiv($b - $f + 1, 3);
+        $h = (19 * $a + $b - $d - $g + 15) % 30;
+        $i = intdiv($c, 4);
+        $k = $c % 4;
+        $l = (32 + 2 * $e + 2 * $i - $h - $k) % 7;
+        $m = intdiv($a + 11 * $h + 22 * $l, 451);
+        $month = intdiv($h + $l - 7 * $m + 114, 31);
+        $day = (($h + $l - 7 * $m + 114) % 31) + 1;
+
+        return (int) floor(gmmktime(0, 0, 0, $month, $day, $year) / 86400);
+    }
+
     private static function frHolidays(int $y): array
     {
         static $cache = [];
         if (isset($cache[$y])) {
             return $cache[$y];
         }
-        $easter = (int) floor(gmmktime(0, 0, 0, 3, 21, $y) / 86400) + easter_days($y);
+        $easter = self::easterSundayDayNumber($y);
         $fmt = fn (int $d) => gmdate('Y-m-d', $d * 86400);
 
         return $cache[$y] = [
