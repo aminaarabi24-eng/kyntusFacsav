@@ -120,6 +120,12 @@ Route::middleware([CheckAuth::class, ManagerOnly::class])->group(function () {
         ->where('token', '[A-Za-z0-9]{24}')
         ->name('garanties.download');
 
+    // Fichiers prêts pour Complétion Contestation : gsav (nb + etat) ou analyse
+    Route::get('/garanties/download/{token}/{kind}', [GarantieController::class, 'downloadPart'])
+        ->where('token', '[A-Za-z0-9]{24}')
+        ->where('kind', 'gsav|analyse')
+        ->name('garanties.download.part');
+
 
     // --------------------------------------
     // ARCHIVES DES FACTURES

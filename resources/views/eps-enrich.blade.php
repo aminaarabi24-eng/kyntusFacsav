@@ -427,6 +427,23 @@
                 <form id="enrich-form" action="{{ route('eps.enrich.run') }}" method="POST" enctype="multipart/form-data">
                     @csrf
 
+                    @if(!empty($garantie))
+                        <div class="alert-warn" style="background:#eff6ff; border-color:rgba(13,99,214,.35); color:#0b3a8f;">
+                            <label class="d-flex align-items-start gap-2 m-0" style="cursor:pointer;">
+                                <input type="checkbox" name="use_garantie" value="1" checked style="margin-top:3px;">
+                                <span>
+                                    <b>Utiliser le résultat « Gestion des Garanties »</b> du {{ $garantie['date'] }}
+                                    @if($garantie['n_gsav'] !== null)
+                                        — GSAV/GRACC : {{ $garantie['n_gsav'] }} EP · Analyse : {{ $garantie['n_analyse'] }} EP
+                                    @endif
+                                    <br>
+                                    <small>Remplace les fichiers GSAV/GRACC et Analyse (un fichier importé ci-dessous reste prioritaire).</small>
+                                </span>
+                            </label>
+                            <input type="hidden" name="garantie_token" value="{{ $garantie['token'] }}">
+                        </div>
+                    @endif
+
                     <div class="row g-3 mb-4">
 
                         <!-- FICHIER CONTESTATION -->
@@ -542,7 +559,7 @@
                         <span class="hint m-0">
                             <i class="fa-solid fa-circle-info me-1"></i>
                             Seules les cellules <b>vides</b> sont remplies : rien n'est écrasé.
-                            Importez au moins un des deux fichiers d'analyse.
+                            Importez au moins un des deux fichiers d'analyse, ou cochez le résultat Gestion des Garanties.
                         </span>
 
                         <button type="submit" class="btn-go" id="btn-run">

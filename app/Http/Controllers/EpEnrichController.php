@@ -25,7 +25,39 @@ class EpEnrichController extends Controller
         return view('eps-enrich', [
             'result' => session('result'),
             'rules'  => $this->rules(),
+            'garantie' => $this->garantieInfo((string) request('garantie', '')),
         ]);
+    }
+
+    /** Dernier résultat « Gestion des Garanties » (ou celui du token donné) : fichiers GSAV/GRACC + Analyse. */
+    private function garantieInfo(string $token = ''): ?array
+    {
+        $dir = storage_path('app/garantie');
+
+        if (!preg_match('/^[A-Za-z0-9]{24}$/', $token) || !is_file($dir . '/' . $token . '_gsav.xlsx') || !is_file($dir . '/' . $token . '_analyse.xlsx')) {
+            $token  = '';
+            $latest = 0;
+
+            foreach (glob($dir . '/*_gsav.xlsx') ?: [] as $f) {
+                if (filemtime($f) > $latest && is_file(str_replace('_gsav.xlsx', '_analyse.xlsx', $f))) {
+                    $latest = filemtime($f);
+                    $token  = basename($f, '_gsav.xlsx');
+                }
+            }
+
+            if ($token === '') {
+                return null;
+            }
+        }
+
+        $meta = json_decode((string) @file_get_contents($dir . '/' . $token . '_meta.json'), true) ?: [];
+
+        return [
+            'token'     => $token,
+            'date'      => date('d/m/Y H:i', filemtime($dir . '/' . $token . '_gsav.xlsx')),
+            'n_gsav'    => $meta['n_gsav'] ?? null,
+            'n_analyse' => $meta['n_analyse'] ?? null,
+        ];
     }
 
     public function run(Request $request, ContestationEnricher $enricher)
@@ -34,14 +66,27 @@ class EpEnrichController extends Controller
             'contestation_file' => 'required|file|mimes:xlsx|max:51200',
             'gsav_file'         => 'nullable|file|mimes:xlsx|max:51200',
             'analyse_file'      => 'nullable|file|mimes:xlsx|max:51200',
+            'garantie_token'    => ['nullable', 'regex:/^[A-Za-z0-9]{24}$/'],
         ], [
             'contestation_file.required' => 'Importez le fichier Contestation.',
             '*.mimes'                    => 'Les fichiers doivent être au format Excel (.xlsx).',
             '*.max'                      => 'Fichier trop volumineux (50 Mo maximum).',
         ]);
 
-        if (!$request->hasFile('gsav_file') && !$request->hasFile('analyse_file')) {
-            return back()->withInput()->with('error', "Importez au moins un fichier d'analyse (GSAV/GRACC ou Analyse).");
+        // Résultat « Gestion des Garanties » : sert de fichier GSAV/GRACC et Analyse s'ils ne sont pas importés
+        $gsavPath    = $request->hasFile('gsav_file') ? $request->file('gsav_file')->getRealPath() : null;
+        $analysePath = $request->hasFile('analyse_file') ? $request->file('analyse_file')->getRealPath() : null;
+
+        if ($request->boolean('use_garantie') && $request->filled('garantie_token')) {
+            $t = $request->input('garantie_token');
+            $g = storage_path('app/garantie/' . $t . '_gsav.xlsx');
+            $a = storage_path('app/garantie/' . $t . '_analyse.xlsx');
+            $gsavPath    = $gsavPath ?? (is_file($g) ? $g : null);
+            $analysePath = $analysePath ?? (is_file($a) ? $a : null);
+        }
+
+        if ($gsavPath === null && $analysePath === null) {
+            return back()->withInput()->with('error', "Importez au moins un fichier d'analyse (GSAV/GRACC ou Analyse), ou utilisez le résultat Gestion des Garanties.");
         }
 
         set_time_limit(0);
@@ -57,15 +102,15 @@ class EpEnrichController extends Controller
 
             // 2. Fichier GSAV / GRACC : idIntervention, nb, etat
             $gsav = [];
-            if ($request->hasFile('gsav_file')) {
-                [$h, $r] = $this->readTable($request->file('gsav_file')->getRealPath(), ContestationEnricher::EP_HEADERS, 'GSAV/GRACC');
+            if ($gsavPath !== null) {
+                [$h, $r] = $this->readTable($gsavPath, ContestationEnricher::EP_HEADERS, 'GSAV/GRACC');
                 $gsav = $this->indexGsav($h, $r);
             }
 
             // 3. Fichier analyse : idIntervention, analyse
             $analyse = [];
-            if ($request->hasFile('analyse_file')) {
-                [$h, $r] = $this->readTable($request->file('analyse_file')->getRealPath(), ContestationEnricher::EP_HEADERS, 'Analyse');
+            if ($analysePath !== null) {
+                [$h, $r] = $this->readTable($analysePath, ContestationEnricher::EP_HEADERS, 'Analyse');
                 $analyse = $this->indexAnalyse($h, $r);
             }
 
@@ -97,8 +142,8 @@ class EpEnrichController extends Controller
             'missing_columns' => $s['missing_columns'],
             'no_decision'     => array_slice($s['no_decision'], 0, 500),
             'n_no_decision'   => count($s['no_decision']),
-            'used_gsav'       => $request->hasFile('gsav_file'),
-            'used_analyse'    => $request->hasFile('analyse_file'),
+            'used_gsav'       => $gsavPath !== null,
+            'used_analyse'    => $analysePath !== null,
         ]);
     }
 

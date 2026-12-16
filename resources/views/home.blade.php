@@ -463,6 +463,28 @@
         --tone-rgb: 8, 145, 178;
     }
 
+    /* ---- Espace B2B : violet (métier différent de SAV) ---- */
+    .module-card.tone-violet {
+        --tone: #7c3aed;
+        --tone-dark: #4c1d95;
+        --tone-light: #a78bfa;
+        --tone-50: #f5f3ff;
+        --tone-100: #ede9fe;
+        --tone-200: #ddd6fe;
+        --tone-rgb: 124, 58, 237;
+    }
+
+    /* ---- Facture PRESTA : vert émeraude (métier différent) ---- */
+    .module-card.tone-emerald {
+        --tone: #059669;
+        --tone-dark: #065f46;
+        --tone-light: #34d399;
+        --tone-50: #ecfdf5;
+        --tone-100: #d1fae5;
+        --tone-200: #a7f3d0;
+        --tone-rgb: 5, 150, 105;
+    }
+
     .module-card::after {
         content: "";
         position: absolute;
@@ -973,27 +995,11 @@
         </div>
 
         <div class="col-md-6 col-lg-4 module-col" style="--i: 1;">
-            <a href="{{ route('garanties.index') }}" class="module-card tone-cyan">
-                <i class="fa-solid fa-shield-halved module-watermark" aria-hidden="true"></i>
-                <div class="module-head">
-                    <div class="module-icon"><i class="fa-solid fa-shield-halved"></i></div>
-                    <span class="module-index">02</span>
-                </div>
-                <h5>Gestion des Garanties</h5>
-                <p>Comparaison des fichiers et génération de 7 feuilles Excel par catégorie.</p>
-                <span class="module-link">
-                    Accéder
-                    <span class="module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
-                </span>
-            </a>
-        </div>
-
-        <div class="col-md-6 col-lg-4 module-col" style="--i: 2;">
             <a href="{{ route('archive.index') }}" class="module-card">
                 <i class="fa-solid fa-box-archive module-watermark" aria-hidden="true"></i>
                 <div class="module-head">
                     <div class="module-icon"><i class="fa-solid fa-box-archive"></i></div>
-                    <span class="module-index">03</span>
+                    <span class="module-index">02</span>
                 </div>
                 <h5>Archives</h5>
                 <p>Consultation et téléchargement des factures archivées.</p>
@@ -1004,12 +1010,12 @@
             </a>
         </div>
 
-        <div class="col-md-6 col-lg-4 module-col" style="--i: 3;">
+        <div class="col-md-6 col-lg-4 module-col" style="--i: 2;">
             <a href="{{ route('eps.check') }}" class="module-card">
                 <i class="fa-solid fa-magnifying-glass-chart module-watermark" aria-hidden="true"></i>
                 <div class="module-head">
                     <div class="module-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
-                    <span class="module-index">04</span>
+                    <span class="module-index">03</span>
                 </div>
                 <h5>Vérification EP</h5>
                 <p>Contrôle et comparaison des données EP.</p>
@@ -1020,15 +1026,31 @@
             </a>
         </div>
 
-        <div class="col-md-6 col-lg-4 module-col" style="--i: 4;">
+        <div class="col-md-6 col-lg-4 module-col" style="--i: 3;">
             <a href="{{ route('eps.export') }}" class="module-card">
                 <i class="fa-solid fa-file-export module-watermark" aria-hidden="true"></i>
                 <div class="module-head">
                     <div class="module-icon"><i class="fa-solid fa-file-export"></i></div>
-                    <span class="module-index">05</span>
+                    <span class="module-index">04</span>
                 </div>
                 <h5>Analyse Export</h5>
                 <p>Vérification des EP à partir des fichiers exportés.</p>
+                <span class="module-link">
+                    Accéder
+                    <span class="module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                </span>
+            </a>
+        </div>
+
+        <div class="col-md-6 col-lg-4 module-col" style="--i: 4;">
+            <a href="{{ route('garanties.index') }}" class="module-card">
+                <i class="fa-solid fa-shield-halved module-watermark" aria-hidden="true"></i>
+                <div class="module-head">
+                    <div class="module-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                    <span class="module-index">05</span>
+                </div>
+                <h5>Gestion des Garanties</h5>
+                <p>Comparaison des fichiers et génération de 7 feuilles Excel par catégorie.</p>
                 <span class="module-link">
                     Accéder
                     <span class="module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
@@ -1053,7 +1075,7 @@
         </div>
 
         <div class="col-md-6 col-lg-4 module-col" style="--i: 6;">
-            <a href="{{ route('b2b.index') }}" class="module-card tone-navy">
+            <a href="{{ route('b2b.index') }}" class="module-card tone-violet">
                 <i class="fa-solid fa-building module-watermark" aria-hidden="true"></i>
                 <div class="module-head">
                     <div class="module-icon"><i class="fa-solid fa-building"></i></div>
@@ -1069,29 +1091,14 @@
         </div>
 
         @if($canViewExports)
-        <div class="col-md-6 col-lg-4 module-col" style="--i: 7;">
-            <a href="{{ route('exports.choix') }}" class="module-card is-plain">
-                <i class="fa-solid fa-file-excel module-watermark" aria-hidden="true"></i>
-                <div class="module-head">
-                    <div class="module-icon"><i class="fa-solid fa-file-excel"></i></div>
-                    <span class="module-index">08</span>
-                </div>
-                <h5>Exports RACC / SAV / PRESTA</h5>
-                <p>Import Excel/CSV, calcul des totaux et archives détaillées.</p>
-                <span class="module-link">
-                    Accéder
-                    <span class="module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
-                </span>
-            </a>
-        </div>
         @endif
 
-        <div class="col-md-6 col-lg-4 module-col" style="--i: 8;">
-            <a href="{{ route('presta.index') }}" class="module-card tone-cyan">
+        <div class="col-md-6 col-lg-4 module-col" style="--i: 7;">
+            <a href="{{ route('presta.index') }}" class="module-card tone-emerald">
                 <i class="fa-solid fa-screwdriver-wrench module-watermark" aria-hidden="true"></i>
                 <div class="module-head">
                     <div class="module-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
-                    <span class="module-index">09</span>
+                    <span class="module-index">08</span>
                 </div>
                 <h5>Facture PRESTA</h5>
                 <p>Calcul des prestations (jarretières, installation, matériel, déplacement) et écarts.</p>

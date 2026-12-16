@@ -90,7 +90,7 @@ class GarantieController extends Controller
             if (!is_dir($dir)) {
                 @mkdir($dir, 0775, true);
             }
-            foreach (glob($dir . '/*.xlsx') ?: [] as $old) {
+            foreach (array_merge(glob($dir . '/*.xlsx') ?: [], glob($dir . '/*.json') ?: []) as $old) {
                 if (filemtime($old) < time() - 86400) {
                     @unlink($old);
                 }
@@ -102,6 +102,9 @@ class GarantieController extends Controller
             $writer->save($tmpPath);
             $book->disconnectWorksheets();
             $book = null;
+
+            // Fichiers prêts pour « Complétion Contestation » (GSAV/GRACC + Analyse)
+            $counts = $this->writeContestationInputs($res['sheets'], $dir, $token);
 
             // Aperçu à l'écran : 200 lignes max par catégorie
             $tabs = [];
@@ -125,6 +128,8 @@ class GarantieController extends Controller
             return view('garanties.index', [
                 'result' => [
                     'token' => $token,
+                    'n_gsav' => $counts['n_gsav'],
+                    'n_analyse' => $counts['n_analyse'],
                     'tabs' => $tabs,
                 ],
             ]);
@@ -150,6 +155,64 @@ class GarantieController extends Controller
         return response()->download($path, 'GARANTIES_' . now()->format('Ymd_His') . '.xlsx', [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ]);
+    }
+
+    /** Télécharge l'un des 2 fichiers destinés à « Complétion Contestation » : gsav ou analyse. */
+    public function downloadPart(string $token, string $kind)
+    {
+        abort_unless(preg_match('/^[A-Za-z0-9]{24}$/', $token) === 1 && in_array($kind, ['gsav', 'analyse'], true), 404);
+        $path = storage_path('app/garantie/' . $token . '_' . $kind . '.xlsx');
+        abort_unless(is_file($path), 404, 'Fichier expiré : relancez le traitement.');
+
+        $name = ($kind === 'gsav' ? 'GSAV_GRACC_' : 'Analyse_') . now()->format('Ymd_His') . '.xlsx';
+
+        return response()->download($path, $name, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    /**
+     * Fichier GSAV/GRACC : idIntervention | nb | etat   (Garantie RACC + Garantie SAV)
+     * Fichier Analyse    : idIntervention | analyse     (les 5 autres catégories : Etat)
+     * Même format que les fichiers préparés à la main : « Complétion Contestation » les lit tels quels.
+     */
+    private function writeContestationInputs(array $sheets, string $dir, string $token): array
+    {
+        $gsav = [['idIntervention', 'nb', 'etat']];
+        $analyse = [['idIntervention', 'analyse']];
+
+        foreach ($sheets as $key => $s) {
+            $n = count($s['header']);
+            foreach ($s['rows'] as $r) {
+                $id = trim((string) ($r[1] ?? ''));
+                $etat = trim((string) ($r[$n - 1] ?? ''));
+                if ($id === '' || $etat === '' || str_starts_with($etat, 'À VÉRIFIER')) {
+                    continue;
+                }
+                if (in_array($key, ['garantie_racc', 'garantie_sav'], true)) {
+                    $days = $r[$n - 2] ?? '';
+                    $gsav[] = [$id, $days === '' ? null : $days, $etat];
+                } else {
+                    $analyse[] = [$id, $etat];
+                }
+            }
+        }
+
+        foreach (['gsav' => $gsav, 'analyse' => $analyse] as $name => $data) {
+            $book = new Spreadsheet();
+            $book->getActiveSheet()->setTitle($name === 'gsav' ? 'GSAV_GRACC' : 'Analyse');
+            $book->getActiveSheet()->fromArray(self::protectFormulas($data), null, 'A1', true);
+            $book->getActiveSheet()->getStyle('A1:C1')->getFont()->setBold(true);
+            $w = new Xlsx($book);
+            $w->setPreCalculateFormulas(false);
+            $w->save($dir . '/' . $token . '_' . $name . '.xlsx');
+            $book->disconnectWorksheets();
+        }
+
+        $counts = ['n_gsav' => count($gsav) - 1, 'n_analyse' => count($analyse) - 1];
+        @file_put_contents($dir . '/' . $token . '_meta.json', json_encode($counts));
+
+        return $counts;
     }
 
     private function writeRecap($sheet, array $stats): void
