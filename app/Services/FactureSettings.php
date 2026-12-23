@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Paramètres de calcul des factures (RACC / SAV / Tisseo).
+ * Paramètres de calcul des factures (RACC / SAV / Tisseo / ID BUNDLE).
  * Les valeurs par défaut = les règles historiques : si rien n'est
  * modifié en base, le calcul reste strictement identique.
  */
@@ -16,7 +16,7 @@ class FactureSettings
 
     /**
      * key => [type, groupe, libellé, aide, valeur par défaut]
-     * types : number | text | list | map | tiers
+     * types : number | text | regex | bool | list | numlist | map | tiers | bundle_rows
      */
     /** Règles fixes (non affichées dans la page Paramétrage : seuls les prix sont modifiables). */
     private const HIDDEN = [
@@ -25,7 +25,7 @@ class FactureSettings
         'ret4a_code', 'ret4a_modele', 'nok_codes',
     ];
 
-    /** Paramètres affichés dans la page Paramétrage (prix uniquement). */
+    /** Paramètres affichés dans la page Paramétrage. */
     public static function schema(): array
     {
         return array_diff_key(self::fullSchema(), array_flip(self::HIDDEN));
@@ -56,6 +56,9 @@ class FactureSettings
         $p2 = 'PRESTA · Audit Adduction';
         $p3 = 'PRESTA · Remise en état PM';
         $p4 = 'PRESTA · REC PM / Audit PM';
+        $bd1 = 'ID BUNDLE · Montants « payé avec déplacement »';
+        $bd2 = 'ID BUNDLE · Conditions & règles de détection';
+        $bd3 = 'ID BUNDLE · Paiements manuels & exceptions';
 
         $schema = [
             // ---------------- Étape 1 ----------------
@@ -193,6 +196,27 @@ class FactureSettings
             'tisseo_exc_installation' => ['number', $g7, 'Exception · Installation', 'Installation concernée par l\'exception.', 180],
             'tisseo_exc_code' => ['text', $g7, 'Exception · Code clôture', 'Code de clôture concerné.', 'RET1b'],
             'tisseo_exc_value' => ['number', $g7, 'Exception · Prix Tisseo', 'Prix appliqué quand les deux conditions sont réunies.', 177.09],
+
+            // ---------------- ID BUNDLE (SAV Groupé) ----------------
+            'bundle_montants_deplacement' => ['numlist', $bd1, 'Liste complète des tarifs (MT €) considérés « payé avec déplacement »', 'Les 85 montants d\'origine (formule FILTER du classeur) sont pré-chargés. Ajoutez ou retirez un prix ici : pris en compte immédiatement à la prochaine analyse.', [
+                10.78, 13.6, 14.08, 16.5, 18.59, 19.8, 30, 49, 50, 53.9, 67, 68, 70, 70.4, 77.05, 80.5, 86, 89,
+                92.93, 93.25, 98.9, 99, 102.3, 102.35, 108, 110, 110.4, 111, 113, 113.41, 124.2, 127.65, 139.7,
+                143, 147.93, 178.73, 180, 187.61, 188, 188.1, 196.2, 199.21, 218, 220, 221, 225.5, 233.73, 250,
+                250.7, 254.15, 264.53, 265.8, 273, 275.27, 276, 282, 285.01, 293, 297.48, 303, 306, 313.95, 317.4,
+                319.53, 325, 328.22, 348.45, 351.6, 351.9, 352, 361.07, 383.28, 437.8, 446.87, 469.08, 477.61,
+                523.6, 545.65, 580, 759, 844.8, 930.6, 1089, 1174.8, 1260.6,
+            ]],
+            'bundle_exclude_self' => ['bool', $bd2, 'Exclure l\'intervention elle-même', 'Oui = il faut une AUTRE intervention du même Bundle ID payée avec déplacement.', true],
+            'bundle_manual_override' => ['bool', $bd2, 'Priorité aux saisies manuelles / paramétrage', 'Non = base Excel prioritaire (les saisies comblent uniquement les Introuvables). Oui = les saisies remplacent Excel.', false],
+            'bundle_sample_rows' => ['number', $bd2, 'Lignes d\'échantillon (détection colonnes)', 'Nombre de lignes examinées pour repérer les 3 blocs bundle (10 à 50 000).', 500],
+            'bundle_titre' => ['text', $bd2, 'Titre de l\'onglet Excel', 'Nom affiché dans le récapitulatif et dans l\'onglet généré (max 31 caractères dans Excel).', 'SAV Groupé Bundle'],
+            'bundle_rdv_regex' => ['regex', $bd2, 'Format Id RDV (regex)', 'Motif permettant de reconnaître un Id RDV (défaut : LOR- / EPS-).', '/^(LOR|EPS)-\d{6,}[A-Z]?$/i'],
+            'bundle_id_regex' => ['regex', $bd2, 'Format Bundle ID (regex)', 'Motif permettant de reconnaître un ID BUNDLE (défaut : 08p…).', '/^08p[a-z0-9]{12,15}$/i'],
+            'bundle_periode_regex' => ['regex', $bd2, 'Format Période (regex)', 'Motif permettant de reconnaître une période de paiement (défaut : 2026-M12).', '/^\d{4}-M\d{1,2}$/i'],
+            'bundle_msg_valide' => ['text', $bd2, 'Message si Validé', 'Utilisez {link} pour afficher l\'Id RDV (ou la source) payé avec déplacement.', 'Validé - {link} avec le meme bundle id payé avec Déjà payé avec Déplacement'],
+            'bundle_msg_contestable' => ['text', $bd2, 'Message si Contestable (aucun lien payé)', 'Texte écrit dans la colonne Commentaire / Analyse quand aucune intervention ne valide le bundle.', 'Contestable - Aucune intervention avec le meme bundle id payé avec Déplacement'],
+            'bundle_msg_no_bundle' => ['text', $bd2, 'Message si sans Bundle ID', 'Texte écrit quand la ligne vérifiée n\'est associée à aucun Bundle ID.', "Contestable — Cette intervention n'est associée à aucun Bundle ID."],
+            'bundle_paiements' => ['bundle_rows', $bd3, 'Paiements / exceptions par ID BUNDLE ou Id RDV (EPS)', 'Si Id RDV est renseigné : enregistre/complète son MT et sa Période. Si seul ID BUNDLE est renseigné (Id RDV vide) : valide ce bundle quand le MT est dans la liste ci-dessus.', []],
         ];
 
         // ---------------- B2B RACC Tesseo : mêmes règles, prix propres à Tesseo ----------------
@@ -270,7 +294,10 @@ class FactureSettings
     public static function toText(string $type, mixed $value): string
     {
         switch ($type) {
+            case 'bool':
+                return $value ? '1' : '0';
             case 'list':
+            case 'numlist':
                 return implode("\n", (array) $value);
             case 'map':
                 $out = [];
@@ -284,6 +311,16 @@ class FactureSettings
                     $out[] = $t['min'] . '-' . $t['max'] . '=' . $t['value'];
                 }
                 return implode("\n", $out);
+            case 'bundle_rows':
+                $out = [];
+                foreach ((array) $value as $r) {
+                    $bundle = trim((string) ($r['bundle'] ?? ''));
+                    $eps = trim((string) ($r['eps'] ?? ''));
+                    $id = ($bundle !== '' && $eps !== '') ? "$bundle / $eps" : ($bundle !== '' ? $bundle : ($eps !== '' ? $eps : '-'));
+                    $per = !empty($r['periode']) ? ' (' . $r['periode'] . ')' : '';
+                    $out[] = $id . '=' . ($r['mt'] ?? '') . $per;
+                }
+                return implode("\n", $out);
             default:
                 return (string) $value;
         }
@@ -293,7 +330,7 @@ class FactureSettings
     public static function parse(string $type, ?string $raw): array
     {
         $raw = trim((string) $raw);
-        $num = fn ($s) => is_numeric($n = str_replace([',', ' '], ['.', ''], trim($s))) ? (float) $n : null;
+        $num = fn ($s) => is_numeric($n = str_replace([',', ' ', "\xC2\xA0"], ['.', '', ''], trim($s))) ? (float) $n : null;
         $lines = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $raw)), fn ($l) => $l !== ''));
 
         switch ($type) {
@@ -304,9 +341,41 @@ class FactureSettings
             case 'text':
                 return $raw === '' ? [null, 'Valeur obligatoire.'] : [$raw, null];
 
+            case 'regex':
+                if ($raw === '' || @preg_match($raw, '') === false) {
+                    return [null, 'Expression régulière invalide (ex. /^(LOR|EPS)-\d{6,}[A-Z]?$/i).'];
+                }
+                return [$raw, null];
+
+            case 'bool':
+                $low = strtolower($raw);
+                if (in_array($low, ['1', 'true', 'oui', 'yes', 'on'], true)) {
+                    return [true, null];
+                }
+                if (in_array($low, ['0', 'false', 'non', 'no', 'off'], true)) {
+                    return [false, null];
+                }
+                return [null, 'Choisissez Oui ou Non.'];
+
             case 'list':
                 $lines = array_values(array_unique($lines));
                 return $lines ? [$lines, null] : [null, 'Au moins un code est requis.'];
+
+            case 'numlist':
+                $vals = [];
+                foreach ($lines as $l) {
+                    $n = $num($l);
+                    if ($n === null) {
+                        return [null, "Montant invalide : « $l » (ex. 92.93)."];
+                    }
+                    if ($n < 0) {
+                        return [null, "Montant négatif interdit : « $l »."];
+                    }
+                    $vals[] = round($n, 4);
+                }
+                $vals = array_values(array_unique($vals, SORT_NUMERIC));
+                sort($vals, SORT_NUMERIC);
+                return $vals ? [$vals, null] : [null, 'Au moins un montant est requis.'];
 
             case 'map':
                 $map = [];
@@ -332,6 +401,9 @@ class FactureSettings
                     $tiers[] = ['min' => $min, 'max' => $max, 'value' => $num($m[3])];
                 }
                 return $tiers ? [$tiers, null] : [null, 'Au moins une tranche est requise.'];
+
+            case 'bundle_rows':
+                return [[], null];
         }
 
         return [null, 'Type inconnu.'];

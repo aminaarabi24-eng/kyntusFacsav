@@ -116,6 +116,10 @@ Route::middleware([CheckAuth::class, ManagerOnly::class])->group(function () {
     Route::post('/garanties/traiter', [GarantieController::class, 'process'])
         ->name('garanties.process');
 
+    // Enregistrement manuel des Id RDV (EPS) Introuvables (SAV Groupé Bundle)
+    Route::post('/garanties/manual', [GarantieController::class, 'saveManual'])
+        ->name('garanties.manual.save');
+
     Route::get('/garanties/download/{token}', [GarantieController::class, 'download'])
         ->where('token', '[A-Za-z0-9]{24}')
         ->name('garanties.download');
