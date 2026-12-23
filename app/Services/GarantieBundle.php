@@ -143,7 +143,7 @@ class GarantieBundle
 
             foreach ($entries as $rawId =>$row) {
                 $id = mb_strtoupper(trim((string)$rawId));
-                if (preg_match($rdvRegex, $id) !== 1 \vert{}\vert{} !is_array($row)) {
+                if (preg_match($rdvRegex, $id) !== 1 || !is_array($row)) {
                     continue;
                 }
 
@@ -153,7 +153,7 @@ class GarantieBundle
                 }
 
                 $mt = self::amount($rawMt);
-                if (!is_numeric($mt) \vert{}\vert{} (float)$mt < 0) {
+                if (!is_numeric($mt) || (float)$mt < 0) {
                     $invalid[] =$id;
                     continue;
                 }
