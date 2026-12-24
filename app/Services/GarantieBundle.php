@@ -444,6 +444,7 @@ class GarantieBundle
         $pairs = [];
         $dated = [];
         $bases = [];
+        $cands = [];
         foreach ($rows as $v) {
             foreach ($v as $c => $x) {
                 if (!is_string($x) || $x === '') {
@@ -461,6 +462,8 @@ class GarantieBundle
                     && preg_match($cfg['periode_regex'], self::text($v[$c + 2] ?? null))
                 ) {
                     $bases[$c] = true;
+                } elseif (self::isRdv($x, $cfg['rdv_regex']) && self::isName($v[$c + 1] ?? null, $cfg['periode_regex'])) {
+                    $cands[$c] = ($cands[$c] ?? 0) + 1; // candidat : « EPS | Sous traitant »
                 }
             }
         }
@@ -476,7 +479,27 @@ class GarantieBundle
             return null;
         }
 
-        return ['check' => $check, 'all' => $all, 'base' => array_key_first($bases)];
+        // Tableau d'appoint « EPS | Sous traitant » : toute colonne EPS suivie d'un nom, hors blocs déjà connus
+        foreach (array_keys($pairs) as $p) {
+            unset($cands[$p + 1]);
+        }
+        foreach (array_keys($bases) as $b) {
+            unset($cands[$b]);
+        }
+        arsort($cands);
+
+        return ['check' => $check, 'all' => $all, 'base' => array_key_first($bases), 'st' => array_key_first($cands)];
+    }
+
+    /** Texte non vide qui n'est ni un nombre, ni une date, ni une période. */
+    private static function isName($v, string $periodeRegex): bool
+    {
+        if (!is_string($v)) {
+            return false;
+        }
+        $v = trim($v);
+
+        return $v !== '' && !is_numeric(self::amount($v)) && !self::isDate($v) && preg_match($periodeRegex, $v) !== 1;
     }
 
     private static function isRdv($v, string $rdvRegex): bool
@@ -523,7 +546,9 @@ class GarantieBundle
             $buffer = [];
             $check = $all = $paid = [];
 
-            $add = function (array $v) use (&$cols, &$check, &$all, &$paid, $cfg) {
+            $stMap = [];
+
+            $add = function (array $v) use (&$cols, &$check, &$all, &$paid, &$stMap, $cfg) {
                 foreach (['check', 'all'] as $bloc) {
                     $c = $cols[$bloc];
                     if (!self::isRdv($v[$c + 1] ?? null, $cfg['rdv_regex'])) {
@@ -539,6 +564,15 @@ class GarantieBundle
                         $line[] = $st === '' ? '0' : $st;
                         $line[] = self::date($v[$c + 4] ?? null);
                         $all[] = $line;
+                    }
+                }
+
+                $s = $cols['st'] ?? null;
+                if ($s !== null && self::isRdv($v[$s] ?? null, $cfg['rdv_regex'])) {
+                    $name = self::text($v[$s + 1] ?? null);
+                    $key = mb_strtoupper(trim($v[$s]));
+                    if ($name !== '' && !isset($stMap[$key])) {
+                        $stMap[$key] = $name;
                     }
                 }
 
@@ -582,6 +616,14 @@ class GarantieBundle
                 if (!$paid) {
                     throw new RuntimeException('SAV Groupé : la base de paiement (EPS / MT / Periode) est vide.', 1001);
                 }
+
+                // « Sous traitant » vide dans le bloc de toutes les interventions : repris du tableau d'appoint
+                foreach ($all as &$line) {
+                    if (($line[3] === '0' || $line[3] === '') && isset($stMap[$line[1]])) {
+                        $line[3] = $stMap[$line[1]];
+                    }
+                }
+                unset($line);
 
                 return [$check, $all, $paid];
             }
