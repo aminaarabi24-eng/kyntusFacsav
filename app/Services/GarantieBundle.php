@@ -270,6 +270,21 @@ class GarantieBundle
 
         usort($check, fn ($a, $b) => strcasecmp($a[0], $b[0])); // « ID BUNDLE A-Z »
 
+        // Titre selon la typologie dominante des interventions à vérifier : RACC > SAV => « RACC Groupé »
+        $nRacc = 0;
+        $nSav = 0;
+        foreach ($check as $line) {
+            $t = (string) ($line[2] ?? '');
+            if (stripos($t, 'racc') !== false) {
+                $nRacc++;
+            } elseif (stripos($t, 'sav') !== false) {
+                $nSav++;
+            }
+        }
+        if ($nRacc > $nSav) {
+            $cfg['title'] = preg_replace('/\bSAV\b/u', 'RACC', $cfg['title']);
+        }
+
         // Un groupe par bundle ; le 2e, 3e… intervention vérifiée d'un même bundle
         // répète le groupe à la suite, comme dans le classeur de référence.
         $passes = [];
