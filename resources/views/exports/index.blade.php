@@ -423,7 +423,7 @@
         <div class="navbar-inner">
             <a href="{{ $isManager ? route('exports.index') : route('home') }}" class="brand">
                 <span class="brand-ico"><i class="fa-solid fa-file-excel"></i></span>
-                <span>Gestion des Factures SAV</span>
+                <span>{{ config('app.name') }}</span>
             </a>
 
             <div class="nav-right">

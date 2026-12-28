@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Connexion - System Facturation</title>
-
+    @include('partials.favicon')
     <!-- Bootstrap 5 -->
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
@@ -473,7 +473,7 @@
             </div>
 
             <h3 class="login-title">
-                Gestion des Factures SAV
+                {{ config('app.name') }}
             </h3>
 
             <p class="login-subtitle">
@@ -578,7 +578,7 @@
         <!-- Footer -->
         <div class="footer">
             <i class="bi bi-lock-fill"></i>Connexion sécurisée<br>
-            © 2026 Gestion des Factures SAV · Tous droits réservés
+            © 2026 {{ config('app.name') }} · Tous droits réservés
         </div>
 
     </div>

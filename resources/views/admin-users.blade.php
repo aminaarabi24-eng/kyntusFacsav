@@ -891,7 +891,7 @@
 
             <span class="navbar-brand">
                 <div class="brand-icon"><i class="fa-solid fa-file-excel"></i></div>
-                Gestion des Factures SAV
+                {{ config('app.name') }}
             </span>
 
             <div class="nav-right">

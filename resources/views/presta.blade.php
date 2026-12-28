@@ -1254,6 +1254,7 @@
         .upload-single { max-width: 560px; margin: 0 auto; }
     </style>
 
+@include('partials.theme')
 </head>
 
 <body class="d-flex flex-column">
@@ -1281,38 +1282,7 @@
     </div>
 
     <!-- NAVBAR -->
-    <nav class="navbar navbar-custom">
-        <div class="container-fluid">
-
-            <span class="navbar-brand">
-                <div class="brand-icon">
-                    <i class="fa-solid fa-screwdriver-wrench"></i>
-                </div>
-                <span class="brand-text">Facture PRESTA</span>
-            </span>
-
-            <div class="nav-right">
-                <span class="nav-pill">
-                    <span class="dot"></span>
-                    Session active
-                </span>
-
-                <a href="{{ route('home') }}" class="btn-nav">
-                    <i class="fa-solid fa-house"></i>
-                    Accueil
-                </a>
-
-                <form action="{{ route('logout') }}" method="POST" class="d-inline m-0">
-                    @csrf
-                    <button type="submit" class="btn-logout">
-                        <i class="fa-solid fa-right-from-bracket"></i>
-                        Déconnexion
-                    </button>
-                </form>
-            </div>
-
-        </div>
-    </nav>
+    @include('partials.navbar')
 
     <!-- CONTENU PRINCIPAL -->
     <div class="container my-auto position-relative main-wrap" style="z-index: 10;">

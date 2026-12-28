@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2a1648"/>
+      <stop offset="55%" stop-color="#1d0e36"/>
+      <stop offset="100%" stop-color="#120824"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="256" y1="102" x2="256" y2="434" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f792cb"/>
+      <stop offset="38%" stop-color="#cf5cd1"/>
+      <stop offset="74%" stop-color="#8a3bd6"/>
+      <stop offset="100%" stop-color="#5b21b6"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="258" y1="72" x2="198" y2="222" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="58%" stop-color="#e2e4f4"/>
+      <stop offset="100%" stop-color="#9089b8"/>
+    </linearGradient>
+    <linearGradient id="body" x1="256" y1="186" x2="256" y2="396" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff8ec9"/>
+      <stop offset="48%" stop-color="#f472b6"/>
+      <stop offset="82%" stop-color="#b84fd8"/>
+      <stop offset="100%" stop-color="#6d28d9"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="268" y1="226" x2="262" y2="384" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffe2f4" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#ff8ec9" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect x="4" y="4" width="504" height="504" rx="112" fill="none" stroke="#9d4edd" stroke-opacity="0.28" stroke-width="6"/>
+  <path d="M256 434 C242 406 204 388 158 378 C140 374 128 366 124 356 C142 362 158 360 166 356 C134 348 102 328 84 294 C96 294 114 302 126 302 C92 276 76 244 76 210 C76 196 80 186 84 180 C92 208 106 238 130 262 C110 218 100 156 149 102 C134 156 138 228 190 278 C218 304 238 334 256 364 L256 434 Z" fill="url(#wing)"/>
+  <path d="M256 434 C270 406 308 388 354 378 C372 374 384 366 388 356 C370 362 354 360 346 356 C378 348 410 328 428 294 C416 294 398 302 386 302 C420 276 436 244 436 210 C436 196 432 186 428 180 C420 208 406 238 382 262 C402 218 412 156 363 102 C378 156 374 228 322 278 C294 304 274 334 256 364 L256 434 Z" fill="url(#wing)"/>
+  <path d="M258 72 C278 96 286 122 270 144 C254 166 220 176 202 222 C188 196 188 168 208 148 C228 128 258 112 258 72 Z" fill="url(#flame)"/>
+  <path d="M256 396 C232 362 218 322 224 288 C230 258 238 238 233 222 L220 225 C226 216 232 212 229 208 L220 206 C234 202 245 194 258 190 C276 184 294 185 314 190 C302 197 294 201 290 205 C280 218 276 232 280 252 C286 278 294 300 288 326 C282 352 268 374 256 396 Z" fill="url(#body)"/>
+  <path d="M256 384 C268 352 276 322 270 290 C264 264 256 244 262 226 C272 246 286 278 282 316 C278 346 266 368 256 384 Z" fill="url(#shine)"/>
+</svg>

@@ -1276,6 +1276,7 @@
         }
 
     </style>
+@include('partials.theme')
 </head>
 
 <body class="d-flex flex-column">
@@ -1303,68 +1304,8 @@
     </div>
 
     <!-- NAVBAR -->
-    <nav class="navbar navbar-custom">
-        <div class="container-fluid">
 
-            <span class="navbar-brand">
-                <div class="brand-icon">
-                    <i class="fa-solid fa-file-excel"></i>
-                </div>
-                <span class="brand-text">Gestion des Factures SAV</span>
-            </span>
-
-            <div class="nav-right">
-
-                <a href="{{ route('home') }}"
-                   class="btn-nav {{ request()->routeIs('home') ? 'active' : '' }}">
-                    <i class="fa-solid fa-house"></i>
-                    Accueil
-                </a>
-
-                <a href="{{ route('factures.index') }}"
-                   class="btn-nav {{ request()->routeIs('factures.*') || request()->routeIs('process.excel') ? 'active' : '' }}">
-                    <i class="fa-solid fa-file-invoice-dollar"></i>
-                    Traitement
-                </a>
-
-                <a href="{{ route('archive.index') }}"
-                   class="btn-nav {{ request()->routeIs('archive.*') ? 'active' : '' }}">
-                    <i class="fa-solid fa-box-archive"></i>
-                    Archive
-                </a>
-
-                <a href="{{ route('eps.check') }}"
-                   class="btn-nav {{ request()->routeIs('eps.check') ? 'active' : '' }}">
-                    <i class="fa-solid fa-magnifying-glass-dollar"></i>
-                    Vérification EP
-                </a>
-
-                <a href="{{ route('eps.export') }}"
-                   class="btn-nav {{ request()->routeIs('eps.export') ? 'active' : '' }}">
-                    <i class="fa-solid fa-file-import"></i>
-                    Vérification (Export)
-                </a>
-
-                <a href="{{ route('eps.enrich') }}"
-                   class="btn-nav {{ request()->routeIs('eps.enrich') ? 'active' : '' }}">
-                    <i class="fa-solid fa-table-list"></i>
-                    Complétion Contestation
-                </a>
-
-                <span class="nav-sep"></span>
-
-                <form action="{{ route('logout') }}" method="POST" class="d-inline m-0">
-                    @csrf
-                    <button type="submit" class="btn-logout">
-                        <i class="fa-solid fa-right-from-bracket"></i>
-                        Déconnexion
-                    </button>
-                </form>
-            </div>
-
-        </div>
-    </nav>
-
+ @include('partials.navbar')
     <!-- CONTENU PRINCIPAL -->
     <div class="container my-auto position-relative main-wrap" style="z-index: 10;">
         <div class="row justify-content-center">

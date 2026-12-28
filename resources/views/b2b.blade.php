@@ -812,6 +812,7 @@
         .link-soft:hover { text-decoration: underline; }
         .link-danger { background: none; border: none; padding: 0; color: #ef4444; font-weight: 700; font-size: 12.5px; }
     </style>
+@include('partials.theme')
 </head>
 
 <body class="d-flex flex-column">
@@ -831,28 +832,7 @@
         <h6>Traitement en cours...</h6>
     </div>
 
-    <nav class="navbar navbar-custom">
-        <div class="container-fluid">
-
-            <span class="navbar-brand">
-                <div class="brand-icon"><i class="fa-solid fa-file-excel"></i></div>
-                Gestion des Factures SAV
-            </span>
-
-            <div class="nav-right">
-
-                {{-- Bouton Accueil --}}
-                <a href="{{ route('home') }}" class="btn-nav">
-                    <i class="fa-solid fa-house"></i> Accueil
-                </a>
-
-                {{-- Boutons B2B RACC / B2B SAV --}}
-                @include('b2b-nav', ['active' => 'racc'])
-
-            </div>
-
-        </div>
-    </nav>
+   @include('partials.navbar')
 
     <div class="container main-wrap">
 

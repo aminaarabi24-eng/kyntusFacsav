@@ -863,6 +863,7 @@
             }
         }
     </style>
+@include('partials.theme')
 </head>
 <body>
 
@@ -883,6 +884,8 @@
     <div class="d-flex gap-2 flex-wrap align-items-center">
         <a href="{{ route('home') }}" class="btn-nav"><i class="fa-solid fa-house"></i> Accueil</a>
         @includeIf('b2b-nav', ['active' => 'sav'])
+        <button type="button" class="theme-toggle" data-theme-toggle title="Mode sombre / clair" aria-label="Changer de thème"><i class="fa-solid fa-moon"></i></button>
+
         <form action="{{ route('logout') }}" method="POST" class="m-0">
             @csrf
             <button type="submit" class="btn-logout"><i class="fa-solid fa-right-from-bracket"></i> Déconnexion</button>

@@ -45,7 +45,7 @@
 </head>
 <body>
 <div class="topbar">
-    <span class="brand"><i class="fa-solid fa-file-excel"></i> Gestion des Factures SAV</span>
+    <span class="brand"><i class="fa-solid fa-file-excel"></i> {{ config('app.name') }}</span>
     <div class="d-flex gap-2 flex-wrap">
         @if(session('role') !== 'manager')
             <a href="{{ route('home') }}" class="btn-nav"><i class="fa-solid fa-house"></i> Accueil</a>

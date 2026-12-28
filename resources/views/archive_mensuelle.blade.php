@@ -947,57 +947,7 @@
     </div>
 
     <!-- NAVBAR -->
-    <nav class="navbar navbar-custom">
-        <div class="container-fluid">
-
-            <span class="navbar-brand">
-                <div class="brand-icon">
-                    <i class="fa-solid fa-file-excel"></i>
-                </div>
-                <span class="brand-text">Gestion des Factures SAV</span>
-            </span>
-
-            <div class="nav-right">
-                <a href="{{ route('home') }}" class="btn-nav">
-                    <i class="fa-solid fa-house"></i> Accueil
-                </a>
-                <a href="{{ route('factures.index') }}" class="btn-nav">
-                    <i class="fa-solid fa-file-invoice-dollar"></i>
-                    Traitement
-                </a>
-                
-
-                <a href="{{ route('archive.index') }}" class="btn-nav primary">
-                    <i class="fa-solid fa-box-archive"></i>
-                    Archive
-                </a>
-                
-
-
-                <a href="{{ route('eps.check') }}" class="btn-nav">
-                    <i class="fa-solid fa-magnifying-glass-dollar"></i>
-                    Vérification EP
-                </a>
-                <a href="{{ url('/verification-eps-export') }}" class="btn-nav">
-                    <i class="fa-solid fa-file-import"></i>
-                    Vérification (Export)
-                </a>
-
-                <a href="{{ route('eps.enrich') }}" class="btn-nav">
-                    <i class="fa-solid fa-table-list"></i> Complétion Contestation
-                </a>
-
-                <form action="{{ route('logout') }}" method="POST" class="d-inline m-0">
-                    @csrf
-                    <button type="submit" class="btn-logout">
-                        <i class="fa-solid fa-right-from-bracket"></i>
-                        Déconnexion
-                    </button>
-                </form>
-            </div>
-
-        </div>
-    </nav>
+    @include('partials.navbar')
 
     <!-- CONTENU -->
     <div class="container my-auto position-relative main-wrap" style="z-index: 10;">
