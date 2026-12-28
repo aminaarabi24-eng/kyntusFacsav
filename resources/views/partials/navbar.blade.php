@@ -1,8 +1,8 @@
 {{--
     resources/views/partials/navbar.blade.php
     Barre de navigation autonome (Floating Glass Dock + menu déroulant EP).
-    Mode shell fixe intégré : le favicon (onglet) et la navbar restent 100% fixes
-    sans rechargement ni cercle qui tourne lors du passage d'une page à l'autre.
+    Mode shell fixe intégré : le favicon (onglet) reste fixe sans rechargement,
+    et la barre se masque automatiquement sur la page d'Accueil (pas de double barre).
 --}}
 @php
     if (isset($active) && $active !== '') {
@@ -28,6 +28,7 @@
     $navBrand = $brand ?? config('app.name');
     $navSubtitle = $subtitle ?? 'Plateforme SAV';
     $isToolsActive = in_array($navActive, ['eps-check', 'eps-export', 'eps-enrich'], true);
+    $homePath = rtrim((string) (parse_url(route('home'), PHP_URL_PATH) ?: '/'), '/') ?: '/';
 
     $toolsItems = [
         [
@@ -96,6 +97,11 @@
         top: 0;
         left: 0;
         right: 0;
+    }
+
+    /* Masquée automatiquement sur l'Accueil (ou page ayant sa propre barre) */
+    .sav-nb.is-home-hidden {
+        display: none !important;
     }
 
     html[data-theme="dark"] .sav-nb {
@@ -472,11 +478,11 @@
         transform: translateX(2px);
     }
 
-    /* Burger mobile */
-    .sav-nb-burger {
+    /* Burger mobile (masqué sur desktop — spécificité alignée) */
+    .sav-nb .sav-nb-burger {
         display: none;
     }
-    .sav-nb-burger:hover {
+    .sav-nb .sav-nb-burger:hover {
         transform: translateY(-1px) !important;
     }
 
@@ -542,7 +548,7 @@
         .sav-nb-sep {
             display: none;
         }
-        .sav-nb-burger {
+        .sav-nb .sav-nb-burger {
             display: inline-flex;
         }
     }
@@ -569,7 +575,7 @@
     }
 </style>
 
-<header class="sav-nb" id="savNavbar">
+<header class="sav-nb {{ $navActive === 'home' ? 'is-home-hidden' : '' }}" id="savNavbar" data-nav-active="{{ $navActive }}">
     <div class="sav-nb-inner">
         {{-- Identité (ancien logo teal restauré) --}}
         <a href="{{ route('home') }}" class="sav-nb-brand" title="Retour à l'accueil">
@@ -723,6 +729,8 @@
         } catch (e) {}
         if (inFrame) return;
 
+        var homePath = (@json($homePath) || '/').replace(/\/+$/, '') || '/';
+
         /* Ombre douce au scroll */
         function onScroll() {
             nav.classList.toggle('is-scrolled', window.scrollY > 8);
@@ -776,8 +784,8 @@
         });
 
         /* =========================================================
-           SHELL PERSISTANT : favicon & navbar restent 100% fixes
-           (pas de refresh ni de cercle qui tourne dans l'onglet)
+           SHELL PERSISTANT : favicon fixe + masquage automatique
+           de cette barre sur l'Accueil (pas de double navbar)
         ========================================================= */
         var frame = null;
         var shellReady = false;
@@ -797,7 +805,8 @@
 
         function syncFrameBounds() {
             if (!frame) return;
-            var h = nav.offsetHeight || 64;
+            var hidden = nav.classList.contains('is-home-hidden');
+            var h = hidden ? 0 : (nav.offsetHeight || 64);
             frame.style.top = h + 'px';
             frame.style.height = Math.max(0, window.innerHeight - h) + 'px';
         }
@@ -835,6 +844,22 @@
                 map[actives[i].getAttribute('data-nav-key')] = true;
             }
             setActiveByKeys(map);
+        }
+
+        function syncThemeFromStorage() {
+            try {
+                var dark = localStorage.getItem('sav_theme') === 'dark';
+                var root = document.documentElement;
+                if (dark) {
+                    root.setAttribute('data-theme', 'dark');
+                    root.setAttribute('data-bs-theme', 'dark');
+                } else {
+                    root.removeAttribute('data-theme');
+                    root.removeAttribute('data-bs-theme');
+                }
+                var ico = nav.querySelector('[data-theme-toggle] i');
+                if (ico) ico.className = dark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+            } catch (e) {}
         }
 
         function syncThemeToFrame(frameDoc) {
@@ -890,16 +915,18 @@
             }
             if (!frameUrl || frameUrl === 'about:blank' || !frameDoc || !frameDoc.body) return;
 
-            /* Si la session expire ou redirige vers /login, on sort du shell */
             var fPath = '';
             try { fPath = frame.contentWindow.location.pathname || ''; } catch (e) {}
-            var isLogin = /\/login\/?$/i.test(fPath) || (frameDoc.querySelector('input[type="password"]') && !frameDoc.getElementById('savNavbar'));
+            var innerNav = frameDoc.getElementById('savNavbar');
+
+            /* Si la session expire ou redirige vers /login, on sort du shell */
+            var isLogin = /\/login\/?$/i.test(fPath) || (frameDoc.querySelector('input[type="password"]') && !innerNav);
             if (isLogin) {
                 window.location.href = frameUrl;
                 return;
             }
 
-            /* Première ouverture : on masque/retire l'ancien contenu sans flash */
+            /* Première ouverture : on retire l'ancien contenu sans flash */
             frame.style.opacity = '1';
             frame.style.pointerEvents = 'auto';
             if (!shellReady) {
@@ -916,13 +943,22 @@
                 document.body.style.paddingTop = '0';
             }
 
+            /* Masque cette barre sur l'Accueil (ou toute page sans #savNavbar) */
+            var normPath = (fPath || '/').replace(/\/+$/, '') || '/';
+            var isHome = (normPath === homePath) || (innerNav && innerNav.getAttribute('data-nav-active') === 'home');
+            var hideNav = isHome || !innerNav;
+            nav.classList.toggle('is-home-hidden', hideNav);
+            if (hideNav) nav.classList.remove('is-scrolled');
+
             syncFrameBounds();
             if (frameDoc.title) document.title = frameDoc.title;
+            syncThemeFromStorage();
             syncThemeToFrame(frameDoc);
-            syncActiveFromFrame(frameDoc);
+            if (!hideNav) syncActiveFromFrame(frameDoc);
 
             /* Ombre navbar au scroll du panneau interne */
             function onFrameScroll() {
+                if (nav.classList.contains('is-home-hidden')) return;
                 try {
                     nav.classList.toggle('is-scrolled', (frame.contentWindow.scrollY || 0) > 8);
                 } catch (e) {}
@@ -941,6 +977,13 @@
                 e.preventDefault();
                 navigate(a.href, false, a);
             });
+            /* Sort proprement du frame lors d'un clic sur Déconnexion depuis l'Accueil */
+            frameDoc.addEventListener('submit', function (e) {
+                var form = e.target;
+                if (form && form.action && /\/logout(\?|$)/i.test(form.action)) {
+                    form.target = '_top';
+                }
+            });
             frameDoc.addEventListener('keydown', function (e) {
                 if (e.key === 'Escape') {
                     setDrop(false);
@@ -948,7 +991,7 @@
                 }
             });
 
-            /* Synchronise la barre d'adresse (sans double entrée d'historique) */
+            /* Synchronise la barre d'adresse */
             try {
                 if (shellNav && !fromPopState) {
                     if (frameUrl !== window.location.href) {
@@ -969,7 +1012,7 @@
                 history.replaceState({ savUrl: window.location.href }, '', window.location.href);
             } catch (e) {}
 
-            var h = nav.offsetHeight || 64;
+            var h = nav.classList.contains('is-home-hidden') ? 0 : (nav.offsetHeight || 64);
             document.body.style.paddingTop = h + 'px';
             nav.classList.add('is-shell-top');
 
