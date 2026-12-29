@@ -8,31 +8,31 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root { --navy:#0a1f44; --blue:#1e63e9; --blue-50:#eff6ff; --blue-100:#dbeafe; --muted:#64748b; --line:rgba(15,31,61,.09); }
+        :root { --navy:#0a1f44; --blue:#1e63e9; --blue-50:#eff6ff; --blue-100:#dbeafe; --muted:#64748b; --line:rgba(6,46,43,.09); }
         body { background:#f8faff; color:#0f1f3d; font-family:'Inter',sans-serif; min-height:100vh; }
         .top { background:#fff; border-bottom:1px solid var(--line); padding:13px 24px; position:sticky; top:0; z-index:50; }
-        .brand { font-family:'Manrope',sans-serif; font-weight:800; color:var(--navy); display:flex; align-items:center; gap:10px; }
+        .brand { font-family:'Manrope',sans-serif; font-weight:800; color:var(--head); display:flex; align-items:center; gap:10px; }
         .brand i { width:38px; height:38px; border-radius:11px; display:grid; place-items:center; color:#fff; background:linear-gradient(135deg,var(--navy),var(--blue)); }
         .btn-nav { border:1px solid var(--line); background:#fff; color:#334155; border-radius:999px; padding:8px 15px; font-size:12.5px; font-weight:600; text-decoration:none; }
-        .btn-nav:hover { background:var(--blue-50); color:var(--navy); }
+        .btn-nav:hover { background:var(--blue-50); color:var(--head); }
         .wrap { max-width:1040px; margin:32px auto 70px; padding:0 16px; }
-        h1 { font-family:'Manrope',sans-serif; font-weight:800; font-size:28px; color:var(--navy); }
-        .cardx { background:#fff; border:1px solid var(--line); border-radius:20px; box-shadow:0 12px 30px -8px rgba(10,31,68,.08); padding:24px 26px; margin-bottom:22px; }
-        .cardx h2 { font-family:'Manrope',sans-serif; font-size:16px; font-weight:800; color:var(--navy); margin-bottom:16px; }
-        label { font-size:12.5px; font-weight:700; color:#13316c; }
+        h1 { font-family:'Manrope',sans-serif; font-weight:800; font-size:28px; color:var(--head); }
+        .cardx { background:#fff; border:1px solid var(--line); border-radius:20px; box-shadow:0 12px 30px -8px rgba(6,46,43,.08); padding:24px 26px; margin-bottom:22px; }
+        .cardx h2 { font-family:'Manrope',sans-serif; font-size:16px; font-weight:800; color:var(--head); margin-bottom:16px; }
+        label { font-size:12.5px; font-weight:700; color:var(--head); }
         .help { font-size:11.5px; color:var(--muted); margin-top:3px; }
         .form-control, .form-select { border-radius:12px; background:var(--blue-50); border:1.5px solid var(--line); font-size:13.5px; }
         textarea.form-control, .mono-input { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; }
-        .form-control:focus, .form-select:focus { background:#fff; border-color:var(--blue); box-shadow:0 0 0 4px rgba(30,99,233,.13); }
+        .form-control:focus, .form-select:focus { background:#fff; border-color:var(--blue); box-shadow:0 0 0 4px rgba(13,148,136,.13); }
         .mod { font-size:10.5px; font-weight:800; background:#fef3c7; color:#92400e; border-radius:999px; padding:2px 8px; margin-left:6px; }
-        .btn-save { background:linear-gradient(135deg,var(--navy),var(--blue)); color:#fff; border:0; border-radius:14px; padding:12px 26px; font-weight:700; box-shadow:0 10px 22px rgba(30,99,233,.28); }
+        .btn-save { background:linear-gradient(135deg,var(--navy),var(--blue)); color:#fff; border:0; border-radius:14px; padding:12px 26px; font-weight:700; box-shadow:0 10px 22px rgba(13,148,136,.28); }
         .btn-save:hover { color:#fff; filter:brightness(1.08); }
         .alert { border-radius:14px; font-size:13.5px; }
         table { font-size:12.5px; }
-        .tabs { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 22px; padding:6px; background:#fff; border:1px solid var(--line); border-radius:16px; width:fit-content; box-shadow:0 8px 22px -10px rgba(10,31,68,.12); }
+        .tabs { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 22px; padding:6px; background:#fff; border:1px solid var(--line); border-radius:16px; width:fit-content; box-shadow:0 8px 22px -10px rgba(6,46,43,.12); }
         .tab-btn { border:0; background:transparent; padding:10px 22px; border-radius:11px; font-weight:700; font-size:13.5px; color:#475569; display:flex; align-items:center; gap:8px; cursor:pointer; transition:all .2s; }
-        .tab-btn:hover { background:var(--blue-50); color:var(--navy); }
-        .tab-btn.active { background:linear-gradient(135deg,var(--navy),var(--blue)); color:#fff; box-shadow:0 8px 18px rgba(30,99,233,.28); }
+        .tab-btn:hover { background:var(--blue-50); color:var(--head); }
+        .tab-btn.active { background:linear-gradient(135deg,var(--navy),var(--blue)); color:#fff; box-shadow:0 8px 18px rgba(13,148,136,.28); }
         .tab-btn.b2b.active { background:linear-gradient(135deg,#065f46,#10b981); box-shadow:0 8px 18px rgba(16,185,129,.28); }
         .tab-btn.bundle.active { background:linear-gradient(135deg,#b45309,#f59e0b); box-shadow:0 8px 18px rgba(245,158,11,.28); }
         .tab-pane-x[hidden] { display:none !important; }
@@ -42,7 +42,7 @@
         .cardx.b2b h2 i, .cardx.sav h2 i, .cardx.bundle h2 i { margin-right:6px; }
         .grille th { font-size:11.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); font-weight:800; white-space:nowrap; }
         .grille td .form-control { min-width:92px; text-align:right; }
-        .grille .cat { font-weight:800; color:var(--navy); white-space:nowrap; }
+        .grille .cat { font-weight:800; color:var(--head); white-space:nowrap; }
         .grille .sub { font-size:11px; color:var(--muted); font-weight:600; }
         .bundle-table th { font-size:11.5px; text-transform:uppercase; letter-spacing:.4px; color:var(--muted); font-weight:800; white-space:nowrap; }
         .bundle-table td .form-control { min-width:110px; }
@@ -50,7 +50,7 @@
         .nl-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:6px 0 10px; }
         .nl-count { font-size:11.5px; font-weight:800; background:#fef3c7; color:#92400e; border:1px solid #fcd34d; border-radius:999px; padding:4px 11px; }
         .nl-chips { display:flex; flex-wrap:wrap; gap:6px; padding:12px; border:1.5px solid var(--line); border-radius:14px; background:#f8faff; max-height:240px; overflow-y:auto; }
-        .nl-chip { display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid #cbd5e1; color:var(--navy); border-radius:999px; padding:4px 10px; font-size:12.5px; font-weight:700; font-variant-numeric:tabular-nums; }
+        .nl-chip { display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid #cbd5e1; color:var(--head); border-radius:999px; padding:4px 10px; font-size:12.5px; font-weight:700; font-variant-numeric:tabular-nums; }
         .nl-chip.is-hit { background:#fef3c7; border-color:#f59e0b; color:#92400e; }
         .nl-chip button { border:0; background:transparent; color:#94a3b8; font-size:12px; line-height:1; padding:0; cursor:pointer; }
         .nl-chip button:hover { color:#dc2626; }
@@ -60,18 +60,26 @@
         .section-note { font-size:12.5px; color:var(--muted); margin:-8px 0 14px; }
         .savebar { position:sticky; bottom:14px; z-index:40; }
     </style>
+    @include('partials.theme')
+    <style>
+        /* Couleurs de la page alignées sur partials.theme */
+        :root { --navy:#062e2b; --blue:#0f766e; --head:#062e2b; --muted:var(--ink-500); }
+        .paid-pill { background:var(--teal-50); border-color:var(--line-strong); color:var(--teal-700); }
+
+        html[data-theme="dark"] { --head:#ecfdf5; }
+        html[data-theme="dark"] .cardx,
+        html[data-theme="dark"] .tabs { background:var(--d-card); border-color:var(--line); }
+        html[data-theme="dark"] .tab-btn:not(.active) { color:var(--ink-700); }
+        html[data-theme="dark"] .form-control,
+        html[data-theme="dark"] .form-select,
+        html[data-theme="dark"] .nl-chips,
+        html[data-theme="dark"] .nl-chip:not(.is-hit) { background-color:var(--d-surface); border-color:var(--line); color:var(--ink-900); }
+        html[data-theme="dark"] .paid-pill { color:var(--teal-300); }
+        html[data-theme="dark"] .bundle-table thead { --bs-table-bg:var(--d-surface); --bs-table-color:var(--ink-900); }
+    </style>
 </head>
 <body>
-<div class="top d-flex justify-content-between align-items-center flex-wrap gap-2">
-    <span class="brand"><i class="fa-solid fa-sliders"></i> Paramétrage des factures</span>
-    <div class="d-flex gap-2 flex-wrap">
-        <a href="{{ route('home') }}" class="btn-nav"><i class="fa-solid fa-house"></i> Accueil</a>
-        <a href="{{ route('admin.users') }}" class="btn-nav"><i class="fa-solid fa-users-gear"></i> Utilisateurs</a>
-        <form action="{{ route('logout') }}" method="POST" class="m-0">@csrf
-            <button class="btn-nav text-danger" type="submit"><i class="fa-solid fa-right-from-bracket"></i> Déconnexion</button>
-        </form>
-    </div>
-</div>
+@include('partials.navbar')
 
 <div class="wrap">
     <h1>Paramétrage des prix</h1>

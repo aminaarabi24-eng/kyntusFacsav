@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Facture B2B SAV - {{ config('app.name') }}</title>
 
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Outfit:wght@800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- FontAwesome Icons -->
@@ -54,7 +55,7 @@
             color: var(--ink-900);
             font-family: 'Inter', 'Segoe UI', -apple-system, Tahoma, sans-serif;
             position: relative;
-            overflow-x: hidden;
+            overflow-x: clip;
             -webkit-font-smoothing: antialiased;
         }
 
@@ -156,116 +157,6 @@
             50%  { transform: translate(-40px, -150px) scale(0.8); opacity: 0.35; }
             75%  { transform: translate(90px, -60px) scale(1.2);   opacity: 0.6; }
             100% { transform: translate(0, 0) scale(1);            opacity: 0.2; }
-        }
-
-        /* =====================================================
-           TOPBAR / NAVBAR (style Archive)
-        ===================================================== */
-        .topbar {
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-            padding: 12px 24px;
-            background: rgba(255, 255, 255, 0.82);
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
-            border-bottom: 1px solid var(--line);
-            box-shadow: 0 4px 24px rgba(13, 79, 179, 0.07);
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-weight: 700;
-            letter-spacing: -0.3px;
-            font-size: 18px;
-        }
-
-        .brand i {
-            width: 40px;
-            height: 40px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-            color: #ffffff;
-            background: linear-gradient(135deg, var(--blue-700) 0%, var(--blue-400) 100%);
-            box-shadow:
-                0 6px 18px rgba(13, 99, 214, 0.35),
-                0 0 0 1px rgba(255, 255, 255, 0.35) inset;
-        }
-
-        .brand-text {
-            background: linear-gradient(135deg, var(--blue-900), var(--blue-600));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .btn-nav {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 18px;
-            border-radius: 50px;
-            border: 1px solid var(--line-strong);
-            background: #ffffff;
-            color: var(--blue-700);
-            font-size: 13px;
-            font-weight: 600;
-            text-decoration: none;
-            cursor: pointer;
-            transition: all 0.25s ease;
-        }
-
-        .btn-nav:hover {
-            background: var(--blue-50);
-            border-color: var(--blue-500);
-            color: var(--blue-800);
-        }
-
-        .btn-nav.primary,
-        .btn-nav.active {
-            background: linear-gradient(135deg, var(--blue-700), var(--blue-400));
-            border-color: transparent;
-            color: #ffffff;
-            box-shadow: 0 10px 22px rgba(13, 99, 214, 0.32);
-        }
-
-        .btn-nav.primary:hover,
-        .btn-nav.active:hover {
-            color: #ffffff;
-            transform: translateY(-1px);
-            box-shadow: 0 14px 28px rgba(13, 99, 214, 0.42);
-        }
-
-        .btn-logout {
-            background: rgba(239, 68, 68, 0.07);
-            border: 1px solid rgba(239, 68, 68, 0.35);
-            color: #c62828;
-            padding: 8px 18px;
-            border-radius: 50px;
-            font-size: 13px;
-            font-weight: 600;
-            transition: all 0.25s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .btn-logout:hover {
-            background: #dc2626;
-            border-color: #dc2626;
-            color: #ffffff;
-            box-shadow: 0 8px 20px rgba(220, 38, 38, 0.3);
-            transform: translateY(-1px);
         }
 
         /* =====================================================
@@ -838,17 +729,7 @@
         }
         ::-webkit-scrollbar-thumb:hover { background: rgba(13, 99, 214, 0.55); }
 
-        .btn-nav:focus-visible,
-        .btn-logout:focus-visible,
-        .btn-primary-custom:focus-visible,
-        .btn-clear:focus-visible {
-            outline: 2px solid var(--blue-600);
-            outline-offset: 2px;
-        }
-
         @media (max-width: 768px) {
-            .topbar { padding: 10px 16px; }
-            .brand { font-size: 15px; }
             .wrap { padding: 22px 14px 48px; }
             .card-custom { padding: 22px 18px; border-radius: 22px; }
             .hero { padding: 24px 20px; border-radius: 22px; }
@@ -876,24 +757,10 @@
     <span class="circle"></span>
 </div>
 
-<div class="topbar">
-    <span class="brand">
-        <i class="fa-solid fa-file-invoice"></i>
-        <span class="brand-text">Gestion des Factures B2B</span>
-    </span>
-    <div class="d-flex gap-2 flex-wrap align-items-center">
-        <a href="{{ route('home') }}" class="btn-nav"><i class="fa-solid fa-house"></i> Accueil</a>
-        @includeIf('b2b-nav', ['active' => 'sav'])
-        <button type="button" class="theme-toggle" data-theme-toggle title="Mode sombre / clair" aria-label="Changer de thème"><i class="fa-solid fa-moon"></i></button>
-
-        <form action="{{ route('logout') }}" method="POST" class="m-0">
-            @csrf
-            <button type="submit" class="btn-logout"><i class="fa-solid fa-right-from-bracket"></i> Déconnexion</button>
-        </form>
-    </div>
-</div>
+@include('partials.navbar')
 
 <div class="wrap">
+
 
     @include('b2b-sav-month', ['part' => 'top'])
 
